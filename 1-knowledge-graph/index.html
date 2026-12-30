@@ -6,23 +6,25 @@
   <title>A.L.F.R.E.D. — Knowledge Graph</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121930;
-      --panel-2: #18213d;
-      --border: #28355c;
-      --text: #e8eefc;
-      --muted: #93a3c7;
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #2a364d;
+      --text: #f3f6fb;
+      --muted: #93a2bd;
+      --cyan: #38bdf8;
+      --amber: #ffb020;
+      --green: #34d399;
+      --purple: #a78bfa;
+      --pink: #f472b6;
       --danger: #ef4444;
-      --ok: #34d399;
-      --warn: #f59e0b;
-      --accent: #38bdf8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top center, #141f35 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -35,7 +37,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 18px;
+      padding: 13px 20px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
@@ -43,7 +45,7 @@
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -59,18 +61,80 @@
       transition: 0.15s ease;
     }
 
-    .back-link:hover { border-color: var(--accent); }
+    .back-link:hover { border-color: var(--cyan); }
 
-    header h1 { font-size: 17px; letter-spacing: 0.3px; }
-    .stats { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    header h1 { font-size: 18px; letter-spacing: 0.3px; }
+    header p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-    button, .btn-label {
+    main {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .backend-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .backend-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .route-pill {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .backend-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 11px;
+      padding: 8px 12px;
       border-radius: 8px;
       font-size: 12.5px;
       font-weight: 600;
@@ -78,222 +142,204 @@
       transition: 0.15s ease;
     }
 
-    button:hover, .btn-label:hover { border-color: var(--accent); }
+    button:hover { border-color: var(--cyan); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #06121f; }
-    button.primary:hover { background: #38bdf8; }
-    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--ok); color: #a7f3d0; }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #041320; }
+    button.primary:hover { background: var(--cyan); }
+    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
     button.ok:hover { background: rgba(52, 211, 153, 0.28); }
-    button.warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fde68a; }
-    button.warn:hover { background: rgba(245, 158, 11, 0.28); }
-    button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
-    button.danger:hover { background: rgba(239, 68, 68, 0.3); }
-    button.small { padding: 5px 9px; font-size: 11.5px; }
+    button.warn { background: rgba(255, 176, 32, 0.16); border-color: var(--amber); color: #fde68a; }
+    button.warn:hover { background: rgba(255, 176, 32, 0.28); }
+    button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fecaca; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.small { padding: 6px 10px; font-size: 11.5px; }
 
     .layout {
-      flex: 1;
       display: grid;
-      grid-template-columns: 1fr 370px;
-      min-height: 0;
+      grid-template-columns: 1.65fr 0.9fr;
+      gap: 14px;
+      align-items: start;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1020px) {
       .layout { grid-template-columns: 1fr; }
-      .sidebar { border-left: none; border-top: 1px solid var(--border); }
     }
 
-    .canvas-area {
+    .col {
       display: flex;
       flex-direction: column;
-      padding: 14px;
-      gap: 10px;
-      min-height: 540px;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card h2 {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
     }
 
-    .toolbar input[type="search"] {
-      flex: 1;
-      min-width: 180px;
-      background: var(--panel);
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--panel-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-family: inherit;
       font-size: 13px;
       outline: none;
     }
 
-    .toolbar input[type="search"]:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; line-height: 1.4; }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--cyan); }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toolbar input[type="text"] { max-width: 210px; padding: 6px 10px; font-size: 12px; }
+    .toolbar select { width: auto; min-width: 140px; padding: 6px 9px; font-size: 12px; }
 
-    .chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
+    .canvas-wrap {
+      background: #080c14;
       border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .chip.active { color: #06121f; font-weight: 700; border-color: transparent; }
-
-    .graph-box {
-      flex: 1;
-      background: radial-gradient(circle at center, #131c36 0%, #090e1c 100%);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 11px;
       overflow: hidden;
       position: relative;
-      min-height: 480px;
     }
 
-    svg { width: 100%; height: 100%; display: block; touch-action: none; }
-
-    .hint {
-      position: absolute;
-      bottom: 10px;
-      left: 12px;
-      font-size: 11px;
-      color: var(--muted);
-      pointer-events: none;
-      background: rgba(11, 16, 32, 0.8);
-      padding: 4px 8px;
-      border-radius: 6px;
+    #graphSvg {
+      width: 100%;
+      height: 500px;
+      display: block;
+      touch-action: none;
+      user-select: none;
     }
 
-    .sidebar {
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      padding: 14px;
+    .graph-legend {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       gap: 12px;
-      overflow-y: auto;
-      max-height: calc(100vh - 66px);
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
-    @media (max-width: 960px) {
-      .sidebar { max-height: none; }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
     }
 
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card h2 {
+    .field label {
       font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
       color: var(--muted);
     }
 
-    .count-pill {
-      font-size: 10.5px;
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .feedback {
+      font-size: 12px;
+      color: var(--green);
+      min-height: 17px;
+      word-break: break-word;
+    }
+
+    .feedback.err { color: #fca5a5; }
+
+    .badge {
+      font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .count-pill.active {
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
       background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent);
       color: #bae6fd;
     }
 
-    .dup-list { display: flex; flex-direction: column; gap: 8px; }
+    .badge.memorie { background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
+    .badge.proiect { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+    .badge.concept { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .badge.persoana { background: rgba(255, 176, 32, 0.2); color: #fde68a; }
+    .badge.task { background: rgba(244, 114, 182, 0.2); color: #fbcfe8; }
+    .badge.local { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
 
-    .dup-alert {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid var(--danger);
-      border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 12px;
-      color: #fecaca;
+    .detail-meta {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 7px;
     }
 
-    .dup-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .status {
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .status.ok { display: block; background: rgba(52, 211, 153, 0.14); border: 1px solid var(--ok); color: #a7f3d0; }
-    .status.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fecaca; }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
+    .detail-title {
+      font-size: 15px;
       font-weight: 700;
-      color: #06121f;
-      align-self: flex-start;
-    }
-
-    .node-title { font-size: 16px; font-weight: 700; }
-    .node-date { font-size: 11px; color: var(--muted); }
-    .node-note { font-size: 12.5px; line-height: 1.45; color: #d5e0fa; }
-
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .conn-list { display: flex; flex-direction: column; gap: 5px; }
-    .conn-row { display: flex; gap: 5px; align-items: stretch; }
-    .conn-item {
-      flex: 1;
-      text-align: left;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
       color: var(--text);
     }
 
-    .conn-del {
-      padding: 0 9px;
+    .detail-note {
       font-size: 13px;
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    .qc-list { display: flex; flex-direction: column; gap: 6px; }
-    .qc-item {
-      background: var(--panel);
+      line-height: 1.45;
+      color: #dce5f7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 8px;
+      padding: 9px 10px;
+    }
+
+    .conn-list, .edges-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .edge-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -301,1162 +347,1349 @@
       font-size: 12px;
     }
 
-    .qc-text {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: #dce6fc;
+    .edge-text {
+      line-height: 1.35;
+      color: #e2e8f8;
+      word-break: break-word;
     }
 
-    .qc-type {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-right: 4px;
+    .edge-rel {
+      color: var(--amber);
+      font-weight: 600;
     }
 
-    form, .inline-form { display: flex; flex-direction: column; gap: 7px; }
-    .mini-row { display: flex; gap: 6px; }
-    .mini-row > * { flex: 1; min-width: 0; }
+    .node-group { cursor: grab; }
+    .node-group:active { cursor: grabbing; }
+    .node-label {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      fill: #f3f6fb;
+      text-anchor: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #080c14;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
 
-    input[type="text"], input[type="date"], select, textarea {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 9px;
-      border-radius: 7px;
+    .edge-label-svg {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: #fde68a;
+      text-anchor: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #080c14;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .empty {
       font-size: 12.5px;
-      font-family: inherit;
-      outline: none;
+      color: var(--muted);
+      line-height: 1.45;
     }
-
-    input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea { resize: vertical; min-height: 54px; line-height: 1.4; }
-    .empty { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-    .link-small { color: var(--accent); font-size: 11.5px; text-decoration: none; }
-    .link-small:hover { text-decoration: underline; }
-    .divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-left">
       <a class="back-link" href="../index.html">← Portal</a>
+      <a class="back-link" href="../5-orchestrator/">Orchestrator</a>
+      <a class="back-link" href="../3-tv-hud/">TV HUD</a>
+      <a class="back-link" href="../4-quick-capture/">Quick Capture</a>
       <div>
         <h1>A.L.F.R.E.D. — Knowledge Graph</h1>
-        <p id="statsText" class="stats">Se incarca...</p>
+        <p id="saveNote">Conectat cu baza de date locala alfred.db (cu fallback in browser)</p>
       </div>
     </div>
     <div class="header-actions">
-      <button id="exportBtn" type="button" title="Descarca datele ca fisier JSON">Exporta JSON</button>
-      <label class="btn-label" for="importInput" title="Incarca alt fisier JSON">Incarca JSON</label>
-      <input id="importInput" type="file" accept=".json,application/json" style="display:none" />
-      <button id="resetBtn" type="button" class="danger">Reseteaza demo</button>
+      <button id="exportBtn" type="button">Exporta JSON</button>
     </div>
   </header>
 
-  <div class="layout">
-    <main class="canvas-area">
-      <div class="toolbar">
-        <input id="searchInput" type="search" placeholder="Cauta o amintire, proiect, task sau decizie..." />
-        <button id="relayoutBtn" type="button">Rearanjeaza</button>
+  <main>
+    <section class="backend-bar">
+      <div class="backend-status-wrap">
+        <span id="backendDot" class="status-dot"></span>
+        <strong id="backendText">Verific serverul local http://127.0.0.1:8000...</strong>
+        <span id="apiRouteBadge" class="route-pill" style="display:none;"></span>
+        <button id="pingBtn" type="button" class="small">Reconecteaza</button>
       </div>
-      <div id="filters" class="filters"></div>
-      <div class="graph-box">
-        <svg id="graph" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="hint">Click pe o bulina pentru detalii / editare • Trage cu mouse-ul ca sa o muti (se salveaza automat)</div>
+      <div class="backend-controls">
+        <button id="importLocalBtn" type="button" class="warn small" style="display:none;">Importa din browser</button>
       </div>
-    </main>
+    </section>
 
-    <aside class="sidebar">
-      <div id="statusBox" class="status"></div>
-      <div id="dupBox" class="dup-list"></div>
+    <div class="layout">
+      <div class="col">
+        <section class="card">
+          <h2>
+            <span>Harta memoriei (trage nodurile ca sa le aranjezi)</span>
+            <span id="graphStatsBadge">0 noduri • 0 legaturi</span>
+          </h2>
 
-      <section class="card">
-        <div class="card-head">
-          <h2>Inbox Quick Capture</h2>
-          <span id="qcCount" class="count-pill">0 noi</span>
-        </div>
-        <div id="qcList" class="qc-list"></div>
-        <button id="importAllQcBtn" type="button" class="ok small" disabled>Importa toate notele noi</button>
-        <a class="link-small" href="../4-quick-capture/index.html">Deschide Quick Capture →</a>
-      </section>
+          <div class="toolbar">
+            <input id="searchInput" type="text" placeholder="Cauta nod..." />
+            <select id="typeFilter">
+              <option value="all">Toate tipurile</option>
+              <option value="memorie">Memorie / Lectii</option>
+              <option value="proiect">Proiect</option>
+              <option value="concept">Concept</option>
+              <option value="persoana">Persoana</option>
+              <option value="task">Task</option>
+            </select>
+            <button id="autoLayoutBtn" type="button" class="small">Aranjeaza automat</button>
+          </div>
 
-      <section class="card">
-        <h2>Detalii nod selectat</h2>
-        <div id="detailsBox" class="empty">Apasa pe orice bulina din harta ca sa vezi, editezi sau conectezi nodul.</div>
-      </section>
+          <div class="canvas-wrap">
+            <svg id="graphSvg" viewBox="0 0 920 520" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#182235" stroke-width="1" />
+                </pattern>
+                <marker id="arrowDefault" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5f82" />
+                </marker>
+                <marker id="arrowActive" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                </marker>
+              </defs>
+              <rect width="920" height="520" fill="url(#gridPattern)" />
+              <g id="edgesLayer"></g>
+              <g id="nodesLayer"></g>
+            </svg>
+          </div>
 
-      <section class="card">
-        <h2>Adauga nod nou</h2>
-        <form id="addForm">
-          <input id="newTitle" type="text" placeholder="Titlu (ex: Orchestrator Sandbox)" required />
-          <select id="newType"></select>
-          <textarea id="newNote" placeholder="Scurta descriere..."></textarea>
-          <select id="newLinkTo"></select>
-          <input id="newLinkLabel" type="text" placeholder="Eticheta legatura (ex: parte din)" />
-          <button type="submit" class="primary">Adauga in harta</button>
-        </form>
-      </section>
-    </aside>
-  </div>
+          <div class="graph-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#34d399;"></span>Memorie</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Proiect</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#a78bfa;"></span>Concept</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ffb020;"></span>Persoana</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f472b6;"></span>Task</span>
+          </div>
+          <div id="feedback" class="feedback"></div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>Legaturi salvate</span>
+            <span id="edgesCountBadge">0</span>
+          </h2>
+          <div id="edgesList" class="edges-list">
+            <div class="empty">Nicio legatura salvata inca.</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" id="detailCard">
+          <h2><span>Nod selectat</span></h2>
+          <div id="detailEmpty" class="empty">Da click pe un nod din harta ca sa ii vezi detaliile, nota completa si conexiunile.</div>
+          <div id="detailContent" style="display:none; flex-direction:column; gap:9px;">
+            <div class="detail-meta">
+              <span id="detailId" class="route-pill"></span>
+              <span id="detailType" class="badge"></span>
+            </div>
+            <div id="detailTitle" class="detail-title"></div>
+            <div id="detailNote" class="detail-note"></div>
+            <div id="detailConnections" class="conn-list"></div>
+            <button id="deleteNodeBtn" type="button" class="danger small" style="display:none;">Sterge acest nod</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span>1. Adauga nod nou</span></h2>
+          <div class="field">
+            <label for="nodeTitleInput">Titlu</label>
+            <input id="nodeTitleInput" type="text" placeholder="Ex: A.L.F.R.E.D. Mark IV" />
+          </div>
+          <div class="field">
+            <label for="nodeTypeSelect">Tip</label>
+            <select id="nodeTypeSelect">
+              <option value="memorie">Memorie / Lectie</option>
+              <option value="proiect">Proiect</option>
+              <option value="concept">Concept</option>
+              <option value="persoana">Persoana</option>
+              <option value="task">Task</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nodeNoteInput">Nota / descriere</label>
+            <textarea id="nodeNoteInput" placeholder="Detalii, context sau concluzie salvata..."></textarea>
+          </div>
+          <button id="addNodeBtn" type="button" class="primary">Salveaza nod in alfred.db</button>
+        </section>
+
+        <section class="card">
+          <h2><span>2. Conecteaza 2 noduri</span></h2>
+          <div class="row-2">
+            <div class="field">
+              <label for="edgeSourceSelect">De la (sursa)</label>
+              <select id="edgeSourceSelect"></select>
+            </div>
+            <div class="field">
+              <label for="edgeTargetSelect">Catre (tinta)</label>
+              <select id="edgeTargetSelect"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="edgeLabelInput">Tip legatura (eticheta)</label>
+            <input id="edgeLabelInput" type="text" placeholder="Ex: invatat din, depinde de, face parte din" />
+          </div>
+          <button id="addEdgeBtn" type="button" class="ok">Creeaza legatura</button>
+        </section>
+      </div>
+    </div>
+  </main>
 
   <script>
+    const BACKEND_URL = "http://127.0.0.1:8000";
+    const LOCAL_KEY = "alfred_knowledge_graph_v1";
+    const POS_KEY = "alfred_kg_positions_v1";
     const SVG_NS = "http://www.w3.org/2000/svg";
-    const KG_KEY = "alfred_knowledge_graph_v1";
-    const QC_KEY = "alfred_quick_capture_queue_v1";
+    const VIEW_W = 920;
+    const VIEW_H = 520;
 
-    const TYPES = {
-      proiect: { label: "Proiect", color: "#38bdf8" },
-      decizie: { label: "Decizie", color: "#f59e0b" },
-      persoana: { label: "Persoana", color: "#a78bfa" },
-      preferinta: { label: "Preferinta", color: "#34d399" },
-      conversatie: { label: "Conversatie", color: "#f472b6" },
-      memorie: { label: "Memorie", color: "#2dd4bf" },
-      task: { label: "Task", color: "#fb923c" }
-    };
+    const saveNote = document.getElementById("saveNote");
+    const exportBtn = document.getElementById("exportBtn");
+    const backendDot = document.getElementById("backendDot");
+    const backendText = document.getElementById("backendText");
+    const apiRouteBadge = document.getElementById("apiRouteBadge");
+    const pingBtn = document.getElementById("pingBtn");
+    const importLocalBtn = document.getElementById("importLocalBtn");
 
-    const QC_TO_KG_TYPE = {
-      nota: "conversatie",
-      idee: "proiect",
-      task: "task",
-      memorie: "memorie",
-      comanda: "decizie"
-    };
-
-    const DEFAULT_DATA = {
-      nodes: [
-        { id: "n1", title: "A.L.F.R.E.D.", type: "proiect", date: "2026-12-28", note: "Asistent personal bilingv (EN/RO) cu executie hibrida cloud si Ollama offline." },
-        { id: "n2", title: "Pipeline Vocal SSE", type: "proiect", date: "2026-12-20", note: "Wake-word, dublu aplaudat, streaming SSE si TTS pe propozitii." },
-        { id: "n3", title: "Approval Gates", type: "decizie", date: "2026-12-15", note: "Orice email, comanda platita sau actiune sensibila cere confirmare explicita." },
-        { id: "n4", title: "Mod offline Ollama", type: "decizie", date: "2026-12-18", note: "Revenire automata pe model local cand cloud-ul nu este disponibil." },
-        { id: "n5", title: "Bilingv EN/RO", type: "preferinta", date: "2026-12-10", note: "Raspunsuri naturale in romana si engleza." },
-        { id: "n6", title: "LG webOS /tv-hud", type: "proiect", date: "2026-12-22", note: "Ecran companion pentru TV cu agenda .ics si muzica locala." },
-        { id: "n7", title: "Prieten (idee app-uri)", type: "persoana", date: "2026-12-28", note: "A sugerat sa fac mai multe mini-proiecte pentru invatare rapida." },
-        { id: "n8", title: "Digest 28 dec: GitHub", type: "conversatie", date: "2026-12-28", note: "Curatare .env, chei API si fisiere audio inainte de publicare." },
-        { id: "n9", title: "Digest 29 dec: Micro-apps", type: "conversatie", date: "2026-12-29", note: "Ordinea aleasa: Knowledge Graph, Voice Lab, TV HUD, Quick Capture." },
-        { id: "n10", title: "Voice Lab", type: "proiect", date: "2026-12-29", note: "Mini-panou de testat TTFT, primul sunet si latenta totala." },
-        { id: "n11", title: "Approval Gates", type: "decizie", date: "2026-12-27", note: "Nod DUPLICAT pus intentionat ca sa testezi alerta si butonul Uneste." }
-      ],
-      edges: [
-        { source: "n1", target: "n2", label: "foloseste" },
-        { source: "n1", target: "n3", label: "impune" },
-        { source: "n1", target: "n4", label: "suporta" },
-        { source: "n1", target: "n5", label: "prefera" },
-        { source: "n1", target: "n6", label: "extinde" },
-        { source: "n7", target: "n9", label: "a inspirat" },
-        { source: "n9", target: "n10", label: "propune" },
-        { source: "n2", target: "n10", label: "testat in" },
-        { source: "n8", target: "n1", label: "pregateste" },
-        { source: "n8", target: "n3", label: "verifica" },
-        { source: "n3", target: "n11", label: "duplicat?" }
-      ],
-      importedQcIds: []
-    };
-
-    const svg = document.getElementById("graph");
-    const filtersEl = document.getElementById("filters");
+    const graphStatsBadge = document.getElementById("graphStatsBadge");
     const searchInput = document.getElementById("searchInput");
-    const relayoutBtn = document.getElementById("relayoutBtn");
-    const detailsBox = document.getElementById("detailsBox");
-    const dupBox = document.getElementById("dupBox");
-    const statsText = document.getElementById("statsText");
-    const statusBox = document.getElementById("statusBox");
-    const newTypeSelect = document.getElementById("newType");
-    const newLinkTo = document.getElementById("newLinkTo");
-    const qcCountEl = document.getElementById("qcCount");
-    const qcListEl = document.getElementById("qcList");
-    const importAllQcBtn = document.getElementById("importAllQcBtn");
+    const typeFilter = document.getElementById("typeFilter");
+    const autoLayoutBtn = document.getElementById("autoLayoutBtn");
+    const graphSvg = document.getElementById("graphSvg");
+    const edgesLayer = document.getElementById("edgesLayer");
+    const nodesLayer = document.getElementById("nodesLayer");
+    const feedback = document.getElementById("feedback");
 
-    let state = { nodes: [], edges: [], importedQcIds: [] };
-    let activeFilter = "all";
-    let selectedId = null;
-    let editingNodeId = null;
-    let dragNode = null;
-    let dragMoved = false;
-    let energy = 0;
-    let rafId = null;
-    let nodeEls = new Map();
-    let edgeEls = [];
-    let lastSavedStr = "";
-    let statusTimer = null;
+    const edgesCountBadge = document.getElementById("edgesCountBadge");
+    const edgesList = document.getElementById("edgesList");
 
-    function el(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (typeof text === "string") node.textContent = text;
-      return node;
+    const detailEmpty = document.getElementById("detailEmpty");
+    const detailContent = document.getElementById("detailContent");
+    const detailId = document.getElementById("detailId");
+    const detailType = document.getElementById("detailType");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailNote = document.getElementById("detailNote");
+    const detailConnections = document.getElementById("detailConnections");
+    const deleteNodeBtn = document.getElementById("deleteNodeBtn");
+
+    const nodeTitleInput = document.getElementById("nodeTitleInput");
+    const nodeTypeSelect = document.getElementById("nodeTypeSelect");
+    const nodeNoteInput = document.getElementById("nodeNoteInput");
+    const addNodeBtn = document.getElementById("addNodeBtn");
+
+    const edgeSourceSelect = document.getElementById("edgeSourceSelect");
+    const edgeTargetSelect = document.getElementById("edgeTargetSelect");
+    const edgeLabelInput = document.getElementById("edgeLabelInput");
+    const addEdgeBtn = document.getElementById("addEdgeBtn");
+
+    const TYPE_COLORS = {
+      memorie: "#34d399",
+      proiect: "#38bdf8",
+      concept: "#a78bfa",
+      persoana: "#ffb020",
+      task: "#f472b6"
+    };
+
+    let backendOnline = false;
+    let isBusy = false;
+    let nodes = [];
+    let edges = [];
+    let selectedNodeId = null;
+    let savedPositions = {};
+    let dragState = null;
+
+    const apiConfig = {
+      discovered: false,
+      graphPath: null,
+      nodesListPath: null,
+      edgesListPath: null,
+      nodeCreatePath: "/api/memory/nodes",
+      edgeCreatePath: "/api/memory/edges",
+      nodeDeleteTemplate: null,
+      edgeDeleteTemplate: null,
+      nodeProps: null,
+      nodeRequired: [],
+      edgeProps: null,
+      edgeRequired: []
+    };
+
+    function showFeedback(msg, isErr) {
+      feedback.textContent = msg;
+      feedback.className = "feedback" + (isErr ? " err" : "");
+      setTimeout(function() {
+        if (feedback.textContent === msg) feedback.textContent = "";
+      }, 5000);
     }
 
-    function pad2(n) {
-      return n < 10 ? "0" + n : String(n);
-    }
-
-    function nowTimeStr() {
-      const d = new Date();
-      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-    }
-
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, val));
-    }
-
-    function normTitle(str) {
-      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
-    }
-
-    function showStatus(msg, ok) {
-      statusBox.textContent = msg;
-      statusBox.className = "status " + (ok === false ? "err" : "ok");
-      if (statusTimer) clearTimeout(statusTimer);
-      statusTimer = setTimeout(function() {
-        statusBox.className = "status";
-      }, 4500);
-    }
-
-    function saveState() {
+    function loadPositions() {
       try {
-        const payload = {
-          nodes: state.nodes.map(function(n) {
-            return {
-              id: n.id,
-              title: n.title,
-              type: n.type,
-              date: n.date,
-              note: n.note,
-              x: Math.round(n.x),
-              y: Math.round(n.y)
-            };
-          }),
-          edges: state.edges.map(function(e) {
-            return { source: e.source, target: e.target, label: e.label };
-          }),
-          importedQcIds: state.importedQcIds.slice(),
-          updatedAt: new Date().toISOString()
-        };
-        localStorage.setItem(KG_KEY, JSON.stringify(payload));
-        lastSavedStr = nowTimeStr();
-        updateStatsLine();
-      } catch (e) {
-        lastSavedStr = "memorie temporara";
-      }
-    }
-
-    function hydrateData(raw, preservePositions) {
-      const rawNodes = Array.isArray(raw.nodes) ? raw.nodes : [];
-      const cleanNodes = rawNodes.map(function(n, i) {
-        const angle = (i / Math.max(1, rawNodes.length)) * Math.PI * 2;
-        const hasPos = preservePositions && typeof n.x === "number" && typeof n.y === "number";
-        return {
-          id: String(n.id || ("n" + i)),
-          title: String(n.title || "Fara titlu"),
-          type: TYPES[n.type] ? n.type : "conversatie",
-          date: String(n.date || new Date().toISOString().slice(0, 10)),
-          note: String(n.note || ""),
-          x: hasPos ? clamp(n.x, 70, 830) : (450 + Math.cos(angle) * 235),
-          y: hasPos ? clamp(n.y, 55, 545) : (300 + Math.sin(angle) * 185),
-          vx: 0,
-          vy: 0
-        };
-      });
-
-      const validIds = new Set(cleanNodes.map(function(n) { return n.id; }));
-      const rawEdges = Array.isArray(raw.edges) ? raw.edges : [];
-      const cleanEdges = rawEdges
-        .filter(function(e) {
-          return e && validIds.has(String(e.source)) && validIds.has(String(e.target)) && String(e.source) !== String(e.target);
-        })
-        .map(function(e) {
-          return { source: String(e.source), target: String(e.target), label: String(e.label || "legat de") };
-        });
-
-      const qcIds = Array.isArray(raw.importedQcIds)
-        ? raw.importedQcIds.map(function(id) { return String(id); })
-        : [];
-
-      state = { nodes: cleanNodes, edges: cleanEdges, importedQcIds: qcIds };
-      selectedId = null;
-      editingNodeId = null;
-    }
-
-    function loadInitialState() {
-      try {
-        const saved = localStorage.getItem(KG_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
-            hydrateData(parsed, true);
-            lastSavedStr = "incarcat local";
-            rebuildAll();
-            return;
-          }
+        const raw = localStorage.getItem(POS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") savedPositions = parsed;
         }
       } catch (e) {}
-
-      hydrateData(DEFAULT_DATA, false);
-      saveState();
-      rebuildAll();
-      kickSimulation(180);
     }
 
-    function getDuplicateInfo() {
-      const groups = new Map();
-      for (let i = 0; i < state.nodes.length; i++) {
-        const n = state.nodes[i];
-        const key = normTitle(n.title);
-        if (!key) continue;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(n);
-      }
-      const dupIds = new Set();
-      const dupGroups = [];
-      groups.forEach(function(list, key) {
-        if (list.length > 1) {
-          list.forEach(function(n) { dupIds.add(n.id); });
-          dupGroups.push({ key: key, name: list[0].title, nodes: list });
-        }
-      });
-      return { dupIds: dupIds, dupGroups: dupGroups };
-    }
-
-    function mergeDuplicateGroup(key) {
-      const group = state.nodes.filter(function(n) {
-        return normTitle(n.title) === key;
-      });
-      if (group.length < 2) return;
-
-      group.sort(function(a, b) {
-        return String(a.date).localeCompare(String(b.date));
-      });
-
-      const keeper = group[0];
-      const dupSet = new Set();
-
-      for (let i = 1; i < group.length; i++) {
-        const dup = group[i];
-        dupSet.add(dup.id);
-        const dupNote = String(dup.note || "").trim();
-        if (dupNote && String(keeper.note || "").indexOf(dupNote) === -1) {
-          keeper.note = keeper.note ? (keeper.note + " | " + dupNote) : dupNote;
-        }
-      }
-
-      const rewired = [];
-      const seenEdgeKeys = new Set();
-
-      for (let i = 0; i < state.edges.length; i++) {
-        const e = state.edges[i];
-        const src = dupSet.has(e.source) ? keeper.id : e.source;
-        const tgt = dupSet.has(e.target) ? keeper.id : e.target;
-        if (src === tgt) continue;
-        const pairA = src < tgt ? src : tgt;
-        const pairB = src < tgt ? tgt : src;
-        const labelKey = normTitle(e.label);
-        const edgeKey = pairA + "::" + pairB + "::" + labelKey;
-        if (seenEdgeKeys.has(edgeKey)) continue;
-        seenEdgeKeys.add(edgeKey);
-        rewired.push({ source: src, target: tgt, label: e.label });
-      }
-
-      state.nodes = state.nodes.filter(function(n) { return !dupSet.has(n.id); });
-      state.edges = rewired;
-      selectedId = keeper.id;
-      editingNodeId = null;
-
-      saveState();
-      rebuildAll();
-      kickSimulation(100);
-      showStatus("Am unit " + group.length + " noduri \"" + keeper.title + "\" intr-unul singur.");
-    }
-
-    function readUnimportedQcNotes() {
+    function persistPositions() {
       try {
-        const raw = localStorage.getItem(QC_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        const imported = new Set(state.importedQcIds);
-        return parsed.filter(function(item) {
-          return item && typeof item.id === "string" && typeof item.text === "string" && item.text.trim() && !imported.has(item.id);
-        });
-      } catch (e) {
-        return [];
-      }
+        localStorage.setItem(POS_KEY, JSON.stringify(savedPositions));
+      } catch (e) {}
     }
 
-    function makeNodeTitle(text) {
-      const clean = String(text || "").replace(/\s+/g, " ").trim();
-      if (clean.length <= 34) return clean || "Nota Quick Capture";
-      const slice = clean.slice(0, 32);
-      const sp = slice.lastIndexOf(" ");
-      return (sp > 14 ? slice.slice(0, sp) : slice) + "...";
+    function normalizeType(rawType) {
+      const t = String(rawType || "memorie").toLowerCase();
+      if (t.indexOf("proiect") !== -1 || t.indexOf("project") !== -1) return "proiect";
+      if (t.indexOf("concept") !== -1 || t.indexOf("idea") !== -1 || t.indexOf("idee") !== -1) return "concept";
+      if (t.indexOf("pers") !== -1 || t.indexOf("person") !== -1 || t.indexOf("people") !== -1 || t.indexOf("user") !== -1) return "persoana";
+      if (t.indexOf("task") !== -1 || t.indexOf("todo") !== -1) return "task";
+      return "memorie";
     }
 
-    function findHubNode() {
-      const byName = state.nodes.find(function(n) {
-        return normTitle(n.title).indexOf("a.l.f.r.e.d") !== -1;
-      });
-      return byName || state.nodes[0] || null;
-    }
-
-    function importQcItems(items) {
-      if (!items || items.length === 0) return;
-      const hub = findHubNode();
-      let lastId = null;
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (state.importedQcIds.indexOf(item.id) !== -1) continue;
-        const newId = "qc_" + Date.now() + "_" + i;
-        const kgType = QC_TO_KG_TYPE[item.type] || "conversatie";
-        const dateStr = item.createdAt ? String(item.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-
-        state.nodes.push({
-          id: newId,
-          title: makeNodeTitle(item.text),
-          type: kgType,
-          date: dateStr,
-          note: String(item.text).trim(),
-          x: 450 + (Math.random() - 0.5) * 160,
-          y: 300 + (Math.random() - 0.5) * 140,
-          vx: 0,
-          vy: 0
-        });
-
-        if (hub) {
-          state.edges.push({
-            source: newId,
-            target: hub.id,
-            label: "Quick Capture"
-          });
-        }
-
-        state.importedQcIds.push(item.id);
-        lastId = newId;
+    function resolveSchemaRef(spec, schema) {
+      if (!schema || typeof schema !== "object") return null;
+      if (schema.$ref && typeof schema.$ref === "string") {
+        const name = schema.$ref.split("/").pop();
+        return (spec.components && spec.components.schemas && spec.components.schemas[name]) || null;
       }
-
-      if (lastId) {
-        selectedId = lastId;
-        editingNodeId = null;
-        saveState();
-        rebuildAll();
-        kickSimulation(140);
-        showStatus("Am importat " + items.length + (items.length === 1 ? " nota" : " note") + " din Quick Capture.");
-      }
-    }
-
-    function renderQuickCaptureInbox() {
-      const pending = readUnimportedQcNotes();
-      qcCountEl.textContent = pending.length + (pending.length === 1 ? " noua" : " noi");
-      qcCountEl.className = pending.length > 0 ? "count-pill active" : "count-pill";
-      importAllQcBtn.disabled = pending.length === 0;
-      importAllQcBtn.textContent = pending.length > 0
-        ? "Importa toate notele noi (" + pending.length + ")"
-        : "Importa toate notele noi";
-
-      qcListEl.innerHTML = "";
-      if (pending.length === 0) {
-        qcListEl.appendChild(el("div", "empty", "Nicio nota noua de importat din Quick Capture."));
-        return;
-      }
-
-      const preview = pending.slice(0, 5);
-      for (let i = 0; i < preview.length; i++) {
-        const item = preview[i];
-        const row = el("div", "qc-item");
-
-        const txtWrap = el("div", "qc-text");
-        txtWrap.appendChild(el("span", "qc-type", "[" + String(item.type || "nota") + "] "));
-        txtWrap.appendChild(document.createTextNode(item.text));
-        row.appendChild(txtWrap);
-
-        const btn = el("button", "ok small", "+");
-        btn.type = "button";
-        btn.title = "Importa aceasta nota in harta";
-        btn.addEventListener("click", function() {
-          importQcItems([item]);
-        });
-        row.appendChild(btn);
-
-        qcListEl.appendChild(row);
-      }
-
-      if (pending.length > 5) {
-        qcListEl.appendChild(el("div", "empty", "...si inca " + (pending.length - 5) + " note in coada."));
-      }
-    }
-
-    function nodeMatches(n) {
-      const q = searchInput.value.trim().toLowerCase();
-      const okType = activeFilter === "all" || n.type === activeFilter;
-      const okSearch = !q || n.title.toLowerCase().indexOf(q) !== -1 || n.note.toLowerCase().indexOf(q) !== -1;
-      return okType && okSearch;
-    }
-
-    function fillTypeSelect(selectEl, chosen) {
-      selectEl.innerHTML = "";
-      const keys = Object.keys(TYPES);
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = TYPES[k].label;
-        if (k === chosen) opt.selected = true;
-        selectEl.appendChild(opt);
-      }
-    }
-
-    function renderFilters() {
-      filtersEl.innerHTML = "";
-
-      const allBtn = el("button", "chip" + (activeFilter === "all" ? " active" : ""), "Toate (" + state.nodes.length + ")");
-      allBtn.type = "button";
-      if (activeFilter === "all") allBtn.style.background = "#e8eefc";
-      allBtn.addEventListener("click", function() { activeFilter = "all"; rebuildAll(); });
-      filtersEl.appendChild(allBtn);
-
-      const keys = Object.keys(TYPES);
-      for (let i = 0; i < keys.length; i++) {
-        const key = keys[i];
-        const info = TYPES[key];
-        const count = state.nodes.filter(function(n) { return n.type === key; }).length;
-        const btn = el("button", "chip" + (activeFilter === key ? " active" : ""), info.label + " (" + count + ")");
-        btn.type = "button";
-        if (activeFilter === key) btn.style.background = info.color;
-        btn.addEventListener("click", function() { activeFilter = key; rebuildAll(); });
-        filtersEl.appendChild(btn);
-      }
-    }
-
-    function renderSelectOptions() {
-      const current = newLinkTo.value;
-      newLinkTo.innerHTML = "";
-      const noneOpt = document.createElement("option");
-      noneOpt.value = "";
-      noneOpt.textContent = "-- Fara legatura initiala --";
-      newLinkTo.appendChild(noneOpt);
-
-      for (let i = 0; i < state.nodes.length; i++) {
-        const n = state.nodes[i];
-        const opt = document.createElement("option");
-        opt.value = n.id;
-        opt.textContent = "Leaga de: " + n.title;
-        newLinkTo.appendChild(opt);
-      }
-      if (state.nodes.some(function(n) { return n.id === current; })) newLinkTo.value = current;
-    }
-
-    function renderDuplicateAlert(dupGroups) {
-      dupBox.innerHTML = "";
-      for (let i = 0; i < dupGroups.length; i++) {
-        const g = dupGroups[i];
-        const box = el("div", "dup-alert");
-
-        const msg = el("div");
-        const strong = el("strong", "", "Duplicat detectat: ");
-        msg.appendChild(strong);
-        msg.appendChild(document.createTextNode(g.name + " (" + g.nodes.length + "x)"));
-        box.appendChild(msg);
-
-        const actions = el("div", "dup-actions");
-        const selBtn = el("button", "small", "Selecteaza");
-        selBtn.type = "button";
-        selBtn.addEventListener("click", function() {
-          selectedId = g.nodes[g.nodes.length - 1].id;
-          editingNodeId = null;
-          rebuildAll();
-        });
-
-        const mergeBtn = el("button", "warn small", "Uneste (Merge)");
-        mergeBtn.type = "button";
-        mergeBtn.addEventListener("click", function() {
-          mergeDuplicateGroup(g.key);
-        });
-
-        actions.appendChild(selBtn);
-        actions.appendChild(mergeBtn);
-        box.appendChild(actions);
-        dupBox.appendChild(box);
-      }
-    }
-
-    function renderDetails() {
-      detailsBox.innerHTML = "";
-      const node = state.nodes.find(function(n) { return n.id === selectedId; });
-      if (!node) {
-        detailsBox.className = "empty";
-        detailsBox.textContent = "Apasa pe orice bulina din harta ca sa vezi, editezi sau conectezi nodul.";
-        return;
-      }
-
-      detailsBox.className = "";
-      detailsBox.style.display = "flex";
-      detailsBox.style.flexDirection = "column";
-      detailsBox.style.gap = "8px";
-
-      if (editingNodeId === node.id) {
-        const form = el("div", "inline-form");
-
-        const tIn = document.createElement("input");
-        tIn.type = "text";
-        tIn.value = node.title;
-        tIn.placeholder = "Titlu";
-        form.appendChild(tIn);
-
-        const row = el("div", "mini-row");
-        const typeSel = document.createElement("select");
-        fillTypeSelect(typeSel, node.type);
-        row.appendChild(typeSel);
-
-        const dIn = document.createElement("input");
-        dIn.type = "date";
-        dIn.value = node.date;
-        row.appendChild(dIn);
-        form.appendChild(row);
-
-        const noteIn = document.createElement("textarea");
-        noteIn.value = node.note;
-        noteIn.placeholder = "Descriere...";
-        form.appendChild(noteIn);
-
-        const btns = el("div", "btn-row");
-        const saveBtn = el("button", "primary small", "Salveaza");
-        saveBtn.type = "button";
-        saveBtn.addEventListener("click", function() {
-          const nextTitle = tIn.value.trim();
-          if (!nextTitle) return;
-          node.title = nextTitle;
-          node.type = TYPES[typeSel.value] ? typeSel.value : "conversatie";
-          node.date = dIn.value || node.date;
-          node.note = noteIn.value.trim();
-          editingNodeId = null;
-          saveState();
-          rebuildAll();
-          showStatus("Nodul \"" + node.title + "\" a fost actualizat.");
-        });
-
-        const cancelBtn = el("button", "small", "Anuleaza");
-        cancelBtn.type = "button";
-        cancelBtn.addEventListener("click", function() {
-          editingNodeId = null;
-          renderDetails();
-        });
-
-        btns.appendChild(saveBtn);
-        btns.appendChild(cancelBtn);
-        form.appendChild(btns);
-        detailsBox.appendChild(form);
-        return;
-      }
-
-      const info = TYPES[node.type] || TYPES.conversatie;
-      const badge = el("span", "badge", info.label);
-      badge.style.background = info.color;
-      detailsBox.appendChild(badge);
-      detailsBox.appendChild(el("div", "node-title", node.title));
-      detailsBox.appendChild(el("div", "node-date", "Data: " + node.date + " • ID: " + node.id));
-      detailsBox.appendChild(el("div", "node-note", node.note || "Fara descriere."));
-
-      const topBtns = el("div", "btn-row");
-      const editBtn = el("button", "small", "Editeaza nod");
-      editBtn.type = "button";
-      editBtn.addEventListener("click", function() {
-        editingNodeId = node.id;
-        renderDetails();
-      });
-
-      const delBtn = el("button", "danger small", "Sterge nod");
-      delBtn.type = "button";
-      delBtn.addEventListener("click", function() {
-        state.nodes = state.nodes.filter(function(n) { return n.id !== node.id; });
-        state.edges = state.edges.filter(function(e) { return e.source !== node.id && e.target !== node.id; });
-        selectedId = null;
-        editingNodeId = null;
-        saveState();
-        rebuildAll();
-        showStatus("Nodul \"" + node.title + "\" a fost sters.");
-      });
-
-      topBtns.appendChild(editBtn);
-      topBtns.appendChild(delBtn);
-      detailsBox.appendChild(topBtns);
-
-      detailsBox.appendChild(el("hr", "divider"));
-
-      const related = [];
-      for (let i = 0; i < state.edges.length; i++) {
-        const e = state.edges[i];
-        if (e.source === node.id) {
-          const other = state.nodes.find(function(n) { return n.id === e.target; });
-          if (other) related.push({ index: i, other: other, label: e.label });
-        } else if (e.target === node.id) {
-          const other = state.nodes.find(function(n) { return n.id === e.source; });
-          if (other) related.push({ index: i, other: other, label: e.label });
+      if (Array.isArray(schema.anyOf)) {
+        for (let i = 0; i < schema.anyOf.length; i++) {
+          const resolved = resolveSchemaRef(spec, schema.anyOf[i]);
+          if (resolved && resolved.properties) return resolved;
         }
       }
-
-      detailsBox.appendChild(el("div", "node-date", "Conexiuni (" + related.length + "):"));
-      const connList = el("div", "conn-list");
-      if (related.length === 0) {
-        connList.appendChild(el("div", "empty", "Nicio conexiune inca."));
-      } else {
-        for (let i = 0; i < related.length; i++) {
-          const r = related[i];
-          const row = el("div", "conn-row");
-
-          const jumpBtn = el("button", "conn-item", r.other.title + " — (" + r.label + ")");
-          jumpBtn.type = "button";
-          jumpBtn.addEventListener("click", function() {
-            selectedId = r.other.id;
-            editingNodeId = null;
-            rebuildAll();
-          });
-
-          const rmEdgeBtn = el("button", "conn-del", "×");
-          rmEdgeBtn.type = "button";
-          rmEdgeBtn.title = "Sterge doar aceasta legatura";
-          rmEdgeBtn.addEventListener("click", function() {
-            state.edges.splice(r.index, 1);
-            saveState();
-            rebuildAll();
-            showStatus("Legatura a fost stearsa.");
-          });
-
-          row.appendChild(jumpBtn);
-          row.appendChild(rmEdgeBtn);
-          connList.appendChild(row);
-        }
-      }
-      detailsBox.appendChild(connList);
-
-      const others = state.nodes.filter(function(n) { return n.id !== node.id; });
-      if (others.length > 0) {
-        const edgeForm = el("div", "inline-form");
-        const targetSel = document.createElement("select");
-        for (let i = 0; i < others.length; i++) {
-          const opt = document.createElement("option");
-          opt.value = others[i].id;
-          opt.textContent = "Leaga de: " + others[i].title;
-          targetSel.appendChild(opt);
-        }
-        const labelRow = el("div", "mini-row");
-        const lblIn = document.createElement("input");
-        lblIn.type = "text";
-        lblIn.placeholder = "Eticheta (ex: depinde de)";
-        const addEdgeBtn = el("button", "small ok", "+ Leaga");
-        addEdgeBtn.type = "button";
-        addEdgeBtn.style.flex = "0 0 auto";
-        addEdgeBtn.addEventListener("click", function() {
-          const tgtId = targetSel.value;
-          const lbl = lblIn.value.trim() || "legat de";
-          if (!tgtId) return;
-          state.edges.push({ source: node.id, target: tgtId, label: lbl });
-          saveState();
-          rebuildAll();
-          kickSimulation(90);
-          showStatus("Legatura adaugata.");
-        });
-
-        labelRow.appendChild(lblIn);
-        labelRow.appendChild(addEdgeBtn);
-        edgeForm.appendChild(targetSel);
-        edgeForm.appendChild(labelRow);
-        detailsBox.appendChild(edgeForm);
-      }
+      return schema;
     }
 
-    function createSvgEl(tag, attrs) {
-      const node = document.createElementNS(SVG_NS, tag);
-      if (attrs) {
-        const keys = Object.keys(attrs);
+    function getPropEnum(prop) {
+      if (!prop || typeof prop !== "object") return null;
+      if (Array.isArray(prop.enum) && prop.enum.length > 0) return prop.enum;
+      if (Array.isArray(prop.anyOf)) {
+        for (let i = 0; i < prop.anyOf.length; i++) {
+          if (prop.anyOf[i] && Array.isArray(prop.anyOf[i].enum) && prop.anyOf[i].enum.length > 0) {
+            return prop.anyOf[i].enum;
+          }
+        }
+      }
+      return null;
+    }
+
+    function getPropType(prop) {
+      if (!prop || typeof prop !== "object") return "";
+      if (prop.type) return String(prop.type);
+      if (Array.isArray(prop.anyOf)) {
+        for (let i = 0; i < prop.anyOf.length; i++) {
+          if (prop.anyOf[i] && prop.anyOf[i].type && prop.anyOf[i].type !== "null") {
+            return String(prop.anyOf[i].type);
+          }
+        }
+      }
+      return "";
+    }
+
+    async function discoverKgApi() {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 3500);
+      try {
+        const resp = await fetch(BACKEND_URL + "/openapi.json", { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return false;
+        const spec = await resp.json();
+        const paths = spec && spec.paths ? spec.paths : {};
+        const keys = Object.keys(paths);
+
         for (let i = 0; i < keys.length; i++) {
-          node.setAttribute(keys[i], attrs[keys[i]]);
+          const p = keys[i];
+          const low = p.toLowerCase();
+          const ops = paths[p] || {};
+          const isMemoryOrKg = low.indexOf("memory") !== -1 || low.indexOf("knowledge") !== -1 || low.indexOf("graph") !== -1 || low.indexOf("kg") !== -1;
+
+          if (ops.post && p.indexOf("{") === -1) {
+            const reqSchema = ops.post.requestBody && ops.post.requestBody.content && ops.post.requestBody.content["application/json"] && ops.post.requestBody.content["application/json"].schema;
+            const refName = reqSchema && reqSchema.$ref ? reqSchema.$ref.split("/").pop().toLowerCase() : "";
+            const resolved = resolveSchemaRef(spec, reqSchema);
+
+            if (refName.indexOf("edge") !== -1 || refName.indexOf("link") !== -1 || (isMemoryOrKg && (low.indexOf("edge") !== -1 || low.indexOf("link") !== -1))) {
+              apiConfig.edgeCreatePath = p;
+              if (resolved && resolved.properties) {
+                apiConfig.edgeProps = resolved.properties;
+                apiConfig.edgeRequired = Array.isArray(resolved.required) ? resolved.required : [];
+              }
+            } else if (refName.indexOf("node") !== -1 || (isMemoryOrKg && low.indexOf("node") !== -1)) {
+              apiConfig.nodeCreatePath = p;
+              if (resolved && resolved.properties) {
+                apiConfig.nodeProps = resolved.properties;
+                apiConfig.nodeRequired = Array.isArray(resolved.required) ? resolved.required : [];
+              }
+            }
+          }
+
+          if (ops.get && p.indexOf("{") === -1 && isMemoryOrKg) {
+            if (low.indexOf("edge") !== -1 || low.indexOf("link") !== -1) {
+              apiConfig.edgesListPath = p;
+            } else if (low.indexOf("node") !== -1) {
+              apiConfig.nodesListPath = p;
+            } else if (!apiConfig.graphPath) {
+              apiConfig.graphPath = p;
+            }
+          }
+
+          if (ops.delete && p.indexOf("{") !== -1 && isMemoryOrKg) {
+            if (low.indexOf("edge") !== -1 || low.indexOf("link") !== -1) {
+              apiConfig.edgeDeleteTemplate = p;
+            } else if (low.indexOf("node") !== -1) {
+              apiConfig.nodeDeleteTemplate = p;
+            }
+          }
         }
+
+        if (!apiConfig.nodesListPath && !apiConfig.graphPath) {
+          apiConfig.nodesListPath = apiConfig.nodeCreatePath;
+        }
+        if (!apiConfig.edgesListPath && !apiConfig.graphPath) {
+          apiConfig.edgesListPath = apiConfig.edgeCreatePath;
+        }
+        apiConfig.discovered = true;
+        return true;
+      } catch (e) {
+        clearTimeout(timer);
       }
-      return node;
+      return false;
     }
 
-    function rebuildGraph() {
-      svg.innerHTML = "";
-      nodeEls = new Map();
-      edgeEls = [];
+    function coerceValue(val, propType) {
+      if (propType === "integer") {
+        const n = parseInt(String(val), 10);
+        return isNaN(n) ? 0 : n;
+      }
+      if (propType === "number") {
+        const n = parseFloat(String(val));
+        return isNaN(n) ? 0 : n;
+      }
+      if (propType === "boolean") {
+        return Boolean(val);
+      }
+      return String(val);
+    }
 
-      const dupInfo = getDuplicateInfo();
-      const dupIds = dupInfo.dupIds;
-      const edgeGroup = createSvgEl("g");
-      const nodeGroup = createSvgEl("g");
-      svg.appendChild(edgeGroup);
-      svg.appendChild(nodeGroup);
-
-      const nodeMap = new Map();
-      for (let i = 0; i < state.nodes.length; i++) {
-        nodeMap.set(state.nodes[i].id, state.nodes[i]);
+    function buildNodePayload(title, type, note, x, y, preferredId) {
+      const props = apiConfig.nodeProps;
+      if (!props) {
+        return { title: title, type: type, note: note, x: x, y: y };
       }
 
-      for (let i = 0; i < state.edges.length; i++) {
-        const e = state.edges[i];
-        const a = nodeMap.get(e.source);
-        const b = nodeMap.get(e.target);
-        if (!a || !b) continue;
-        const active = nodeMatches(a) && nodeMatches(b);
-        const isSel = selectedId && (e.source === selectedId || e.target === selectedId);
+      const payload = {};
+      const keys = Object.keys(props);
+      const reqList = apiConfig.nodeRequired || [];
+      const reqSet = new Set(reqList);
 
-        const line = createSvgEl("line", {
-          stroke: isSel ? "#38bdf8" : "#3a4c7a",
-          "stroke-width": isSel ? 2.6 : 1.5,
-          opacity: active ? (isSel ? 0.95 : 0.65) : 0.1
-        });
-        const label = createSvgEl("text", {
-          fill: isSel ? "#bae6fd" : "#7e90ba",
-          "font-size": 10,
-          "text-anchor": "middle",
-          opacity: active ? 0.9 : 0.08
-        });
-        label.textContent = e.label;
+      const titleKeys = ["title", "label", "name", "node_title", "summary"];
+      const typeKeys = ["type", "kind", "node_type", "category", "group"];
+      const noteKeys = ["note", "content", "description", "body", "details", "text", "value"];
+      const dateKeys = ["date"];
+      const idKeys = ["id", "node_id", "key", "slug"];
 
-        edgeGroup.appendChild(line);
-        edgeGroup.appendChild(label);
-        edgeEls.push({ e: e, a: a, b: b, line: line, label: label });
+      for (let i = 0; i < idKeys.length; i++) {
+        const k = idKeys[i];
+        if (keys.indexOf(k) !== -1 && reqSet.has(k)) {
+          const pType = getPropType(props[k]);
+          if (pType === "string" || !pType) {
+            payload[k] = preferredId ? String(preferredId) : ("n_" + Date.now());
+          } else {
+            payload[k] = Math.floor(Date.now() % 1000000);
+          }
+          break;
+        }
       }
 
-      for (let i = 0; i < state.nodes.length; i++) {
-        const n = state.nodes[i];
-        const info = TYPES[n.type] || TYPES.conversatie;
-        const match = nodeMatches(n);
-        const isSel = n.id === selectedId;
-        const isDup = dupIds.has(n.id);
+      for (let i = 0; i < titleKeys.length; i++) {
+        const k = titleKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = title;
+          break;
+        }
+      }
 
-        const g = createSvgEl("g", {
-          opacity: match ? 1 : 0.18,
-          style: "cursor: grab;"
-        });
+      for (let i = 0; i < typeKeys.length; i++) {
+        const k = typeKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          const allowed = getPropEnum(props[k]);
+          if (allowed) {
+            const matchIdx = allowed.findIndex(function(v) {
+              return String(v).toLowerCase() === type.toLowerCase();
+            });
+            payload[k] = matchIdx !== -1 ? allowed[matchIdx] : allowed[0];
+          } else {
+            payload[k] = type;
+          }
+          break;
+        }
+      }
 
-        const circle = createSvgEl("circle", {
-          r: isSel ? 22 : 17,
-          fill: info.color,
-          stroke: isDup ? "#ef4444" : (isSel ? "#ffffff" : "#0b1020"),
-          "stroke-width": isDup ? 3.5 : (isSel ? 3 : 2)
-        });
-        if (isDup) circle.setAttribute("stroke-dasharray", "4 2");
+      for (let i = 0; i < noteKeys.length; i++) {
+        const k = noteKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = note || "";
+          break;
+        }
+      }
 
-        const shortTitle = n.title.length > 22 ? n.title.slice(0, 20) + "..." : n.title;
-        const text = createSvgEl("text", {
-          y: 33,
-          fill: "#e8eefc",
-          "font-size": 12,
-          "font-weight": isSel ? 700 : 500,
-          "text-anchor": "middle"
-        });
-        text.textContent = shortTitle;
+      for (let i = 0; i < dateKeys.length; i++) {
+        const k = dateKeys[i];
+        if (keys.indexOf(k) !== -1 && reqSet.has(k)) {
+          payload[k] = new Date().toISOString().slice(0, 10);
+          break;
+        }
+      }
 
+      if (keys.indexOf("x") !== -1) payload.x = Math.round(x);
+      if (keys.indexOf("y") !== -1) payload.y = Math.round(y);
+
+      for (let i = 0; i < reqList.length; i++) {
+        const k = reqList[i];
+        if (Object.prototype.hasOwnProperty.call(payload, k)) continue;
+        const prop = props[k] || {};
+        const allowed = getPropEnum(prop);
+        const pType = getPropType(prop);
+        if (allowed) payload[k] = allowed[0];
+        else if (pType === "integer" || pType === "number") payload[k] = 0;
+        else if (pType === "boolean") payload[k] = false;
+        else if (pType === "array") payload[k] = [];
+        else payload[k] = title;
+      }
+
+      return payload;
+    }
+
+    function buildEdgePayload(sourceId, targetId, label) {
+      const props = apiConfig.edgeProps;
+      if (!props) {
+        return { source: sourceId, target: targetId, label: label };
+      }
+
+      const payload = {};
+      const keys = Object.keys(props);
+      const reqList = apiConfig.edgeRequired || [];
+
+      const srcKeys = ["source", "source_id", "from_id", "from_node", "from", "src", "start_id", "node_a"];
+      const tgtKeys = ["target", "target_id", "to_id", "to_node", "to", "dst", "end_id", "node_b"];
+      const lblKeys = ["label", "relation", "relationship", "rel", "type", "kind", "edge_type", "description", "name"];
+
+      for (let i = 0; i < srcKeys.length; i++) {
+        const k = srcKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = coerceValue(sourceId, getPropType(props[k]));
+          break;
+        }
+      }
+
+      for (let i = 0; i < tgtKeys.length; i++) {
+        const k = tgtKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = coerceValue(targetId, getPropType(props[k]));
+          break;
+        }
+      }
+
+      for (let i = 0; i < lblKeys.length; i++) {
+        const k = lblKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          const allowed = getPropEnum(props[k]);
+          payload[k] = allowed ? allowed[0] : (label || "legat de");
+          break;
+        }
+      }
+
+      for (let i = 0; i < reqList.length; i++) {
+        const k = reqList[i];
+        if (Object.prototype.hasOwnProperty.call(payload, k)) continue;
+        const prop = props[k] || {};
+        const allowed = getPropEnum(prop);
+        const pType = getPropType(prop);
+        if (allowed) payload[k] = allowed[0];
+        else if (pType === "integer" || pType === "number") payload[k] = 1;
+        else if (pType === "boolean") payload[k] = false;
+        else payload[k] = label || "legat de";
+      }
+
+      return payload;
+    }
+
+    function pickField(obj, names) {
+      for (let i = 0; i < names.length; i++) {
+        const k = names[i];
+        if (obj[k] !== undefined && obj[k] !== null) return obj[k];
+      }
+      return undefined;
+    }
+
+    function normalizeNode(raw, idx, total, isLocal) {
+      const idRaw = pickField(raw, ["id", "node_id", "key", "slug"]);
+      const id = idRaw !== undefined ? idRaw : ("n_" + idx);
+      const idStr = String(id);
+      const title = String(pickField(raw, ["title", "label", "name", "node_title", "summary"]) || ("Nod " + idStr));
+      const type = normalizeType(pickField(raw, ["type", "kind", "node_type", "category", "group"]));
+      const note = String(pickField(raw, ["note", "content", "description", "body", "details", "text", "value"]) || "");
+
+      let x = savedPositions[idStr] ? savedPositions[idStr].x : (typeof raw.x === "number" ? raw.x : NaN);
+      let y = savedPositions[idStr] ? savedPositions[idStr].y : (typeof raw.y === "number" ? raw.y : NaN);
+      if (isNaN(x) || isNaN(y) || (x === 0 && y === 0)) {
+        const angle = (2 * Math.PI * idx) / Math.max(total, 1) - Math.PI / 2;
+        const rx = total <= 1 ? 0 : Math.min(310, 120 + total * 18);
+        const ry = total <= 1 ? 0 : Math.min(180, 90 + total * 10);
+        x = VIEW_W / 2 + Math.cos(angle) * rx;
+        y = VIEW_H / 2 + Math.sin(angle) * ry;
+      }
+
+      return {
+        id: id,
+        idStr: idStr,
+        title: title,
+        type: type,
+        note: note,
+        x: Math.max(48, Math.min(VIEW_W - 48, x)),
+        y: Math.max(42, Math.min(VIEW_H - 42, y)),
+        _localOnly: Boolean(isLocal)
+      };
+    }
+
+    function normalizeEdge(raw, idx, isLocal) {
+      const idRaw = pickField(raw, ["id", "edge_id"]);
+      const source = pickField(raw, ["source", "source_id", "from_id", "from_node", "from", "src", "start_id", "node_a"]);
+      const target = pickField(raw, ["target", "target_id", "to_id", "to_node", "to", "dst", "end_id", "node_b"]);
+      if (source === undefined || target === undefined) return null;
+      return {
+        id: idRaw !== undefined ? idRaw : null,
+        sourceStr: String(source),
+        targetStr: String(target),
+        label: String(pickField(raw, ["label", "relation", "relationship", "rel", "type", "kind", "edge_type", "description", "name"]) || "legat de"),
+        _localIdx: idx,
+        _localOnly: Boolean(isLocal)
+      };
+    }
+
+    function readLocalData() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return { nodes: [], edges: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          nodes: parsed && Array.isArray(parsed.nodes) ? parsed.nodes : [],
+          edges: parsed && Array.isArray(parsed.edges) ? parsed.edges : []
+        };
+      } catch (e) {
+        return { nodes: [], edges: [] };
+      }
+    }
+
+    function writeLocalData(nodeArr, edgeArr) {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({
+          nodes: nodeArr,
+          edges: edgeArr,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+    }
+
+    function updateImportButton() {
+      const local = readLocalData();
+      const total = local.nodes.length + local.edges.length;
+      if (backendOnline && total > 0) {
+        importLocalBtn.style.display = "inline-block";
+        importLocalBtn.textContent = "Importa din browser (" + local.nodes.length + " noduri, " + local.edges.length + " legaturi)";
+      } else {
+        importLocalBtn.style.display = "none";
+      }
+    }
+
+    function getVisibleNodes() {
+      const q = searchInput.value.trim().toLowerCase();
+      const tf = typeFilter.value;
+      return nodes.filter(function(n) {
+        if (tf !== "all" && n.type !== tf) return false;
+        if (q) {
+          const hay = (n.title + " " + n.note + " " + n.idStr).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function shortText(txt, maxLen) {
+      if (txt.length <= maxLen) return txt;
+      return txt.slice(0, maxLen - 1) + "…";
+    }
+
+    function renderSelects() {
+      const prevSrc = edgeSourceSelect.value;
+      const prevTgt = edgeTargetSelect.value;
+      edgeSourceSelect.innerHTML = "";
+      edgeTargetSelect.innerHTML = "";
+
+      if (nodes.length === 0) {
+        const opt1 = document.createElement("option");
+        opt1.value = "";
+        opt1.textContent = "(adauga intai noduri)";
+        edgeSourceSelect.appendChild(opt1);
+        edgeTargetSelect.appendChild(opt1.cloneNode(true));
+        addEdgeBtn.disabled = true;
+        return;
+      }
+
+      nodes.forEach(function(n) {
+        const o1 = document.createElement("option");
+        o1.value = n.idStr;
+        o1.textContent = "#" + n.idStr + " — " + shortText(n.title, 28);
+        edgeSourceSelect.appendChild(o1);
+
+        const o2 = document.createElement("option");
+        o2.value = n.idStr;
+        o2.textContent = "#" + n.idStr + " — " + shortText(n.title, 28);
+        edgeTargetSelect.appendChild(o2);
+      });
+
+      if (prevSrc && nodes.some(function(n) { return n.idStr === prevSrc; })) {
+        edgeSourceSelect.value = prevSrc;
+      }
+      if (prevTgt && nodes.some(function(n) { return n.idStr === prevTgt; })) {
+        edgeTargetSelect.value = prevTgt;
+      } else if (nodes.length > 1) {
+        edgeTargetSelect.value = nodes[1].idStr;
+      }
+      addEdgeBtn.disabled = nodes.length < 2;
+    }
+
+    function renderGraph() {
+      const visible = getVisibleNodes();
+      const visMap = {};
+      visible.forEach(function(n) { visMap[n.idStr] = n; });
+
+      graphStatsBadge.textContent = nodes.length + (nodes.length === 1 ? " nod" : " noduri") + " • " + edges.length + (edges.length === 1 ? " legatura" : " legaturi");
+
+      edgesLayer.innerHTML = "";
+      nodesLayer.innerHTML = "";
+
+      edges.forEach(function(e) {
+        const s = visMap[e.sourceStr];
+        const t = visMap[e.targetStr];
+        if (!s || !t) return;
+        const isHi = selectedNodeId !== null && (s.idStr === selectedNodeId || t.idStr === selectedNodeId);
+
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", String(s.x));
+        line.setAttribute("y1", String(s.y));
+        line.setAttribute("x2", String(t.x));
+        line.setAttribute("y2", String(t.y));
+        line.setAttribute("stroke", isHi ? "#38bdf8" : "#3a4c6b");
+        line.setAttribute("stroke-width", isHi ? "2.6" : "1.8");
+        line.setAttribute("marker-end", isHi ? "url(#arrowActive)" : "url(#arrowDefault)");
+        line.setAttribute("opacity", selectedNodeId !== null && !isHi ? "0.35" : "0.95");
+        edgesLayer.appendChild(line);
+
+        const mx = (s.x + t.x) / 2;
+        const my = (s.y + t.y) / 2 - 6;
+        const lbl = document.createElementNS(SVG_NS, "text");
+        lbl.setAttribute("x", String(mx));
+        lbl.setAttribute("y", String(my));
+        lbl.setAttribute("class", "edge-label-svg");
+        lbl.setAttribute("opacity", selectedNodeId !== null && !isHi ? "0.25" : "0.95");
+        lbl.textContent = shortText(e.label, 20);
+        edgesLayer.appendChild(lbl);
+      });
+
+      visible.forEach(function(n) {
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "node-group");
+        g.setAttribute("transform", "translate(" + n.x + "," + n.y + ")");
+
+        const isSel = selectedNodeId === n.idStr;
+        const color = TYPE_COLORS[n.type] || "#93a2bd";
+
+        if (isSel) {
+          const ring = document.createElementNS(SVG_NS, "circle");
+          ring.setAttribute("r", "24");
+          ring.setAttribute("fill", "none");
+          ring.setAttribute("stroke", "#ffffff");
+          ring.setAttribute("stroke-width", "2");
+          ring.setAttribute("stroke-dasharray", "4 3");
+          g.appendChild(ring);
+        }
+
+        const circle = document.createElementNS(SVG_NS, "circle");
+        circle.setAttribute("r", "18");
+        circle.setAttribute("fill", color);
+        circle.setAttribute("fill-opacity", "0.22");
+        circle.setAttribute("stroke", color);
+        circle.setAttribute("stroke-width", isSel ? "3" : "2.2");
         g.appendChild(circle);
+
+        const dot = document.createElementNS(SVG_NS, "circle");
+        dot.setAttribute("r", "5.5");
+        dot.setAttribute("fill", color);
+        g.appendChild(dot);
+
+        const text = document.createElementNS(SVG_NS, "text");
+        text.setAttribute("y", "33");
+        text.setAttribute("class", "node-label");
+        text.textContent = shortText(n.title, 22);
         g.appendChild(text);
 
-        g.addEventListener("pointerdown", function(evt) {
-          evt.stopPropagation();
-          dragNode = n;
-          dragMoved = false;
-          if (selectedId !== n.id) {
-            selectedId = n.id;
-            editingNodeId = null;
-          }
-          g.style.cursor = "grabbing";
-          try { svg.setPointerCapture(evt.pointerId); } catch (e) {}
-          renderDetails();
-          refreshHighlight();
+        g.addEventListener("pointerdown", function(ev) {
+          ev.stopPropagation();
+          const pt = clientToSvg(ev.clientX, ev.clientY);
+          dragState = {
+            node: n,
+            startX: pt.x,
+            startY: pt.y,
+            origX: n.x,
+            origY: n.y,
+            moved: false
+          };
         });
 
-        nodeGroup.appendChild(g);
-        nodeEls.set(n.id, g);
-      }
+        nodesLayer.appendChild(g);
+      });
 
-      updatePositions();
-    }
-
-    function refreshHighlight() {
-      const dupIds = getDuplicateInfo().dupIds;
-      for (let i = 0; i < state.nodes.length; i++) {
-        const n = state.nodes[i];
-        const g = nodeEls.get(n.id);
-        if (!g) continue;
-        const isSel = n.id === selectedId;
-        const isDup = dupIds.has(n.id);
-        const circle = g.querySelector("circle");
-        circle.setAttribute("r", isSel ? 22 : 17);
-        circle.setAttribute("stroke", isDup ? "#ef4444" : (isSel ? "#ffffff" : "#0b1020"));
-        circle.setAttribute("stroke-width", isDup ? 3.5 : (isSel ? 3 : 2));
-      }
-      for (let i = 0; i < edgeEls.length; i++) {
-        const item = edgeEls[i];
-        const active = nodeMatches(item.a) && nodeMatches(item.b);
-        const isSel = selectedId && (item.e.source === selectedId || item.e.target === selectedId);
-        item.line.setAttribute("stroke", isSel ? "#38bdf8" : "#3a4c7a");
-        item.line.setAttribute("stroke-width", isSel ? 2.6 : 1.5);
-        item.line.setAttribute("opacity", active ? (isSel ? 0.95 : 0.65) : 0.1);
-        item.label.setAttribute("fill", isSel ? "#bae6fd" : "#7e90ba");
+      if (visible.length === 0) {
+        const emptyTxt = document.createElementNS(SVG_NS, "text");
+        emptyTxt.setAttribute("x", String(VIEW_W / 2));
+        emptyTxt.setAttribute("y", String(VIEW_H / 2));
+        emptyTxt.setAttribute("fill", "#6e81a1");
+        emptyTxt.setAttribute("font-size", "14");
+        emptyTxt.setAttribute("text-anchor", "middle");
+        emptyTxt.textContent = nodes.length === 0
+          ? "Niciun nod salvat inca — adauga primul nod in dreapta."
+          : "Niciun nod nu se potriveste filtrului.";
+        nodesLayer.appendChild(emptyTxt);
       }
     }
 
-    function updatePositions() {
-      for (let i = 0; i < edgeEls.length; i++) {
-        const item = edgeEls[i];
-        item.line.setAttribute("x1", item.a.x);
-        item.line.setAttribute("y1", item.a.y);
-        item.line.setAttribute("x2", item.b.x);
-        item.line.setAttribute("y2", item.b.y);
-        item.label.setAttribute("x", (item.a.x + item.b.x) / 2);
-        item.label.setAttribute("y", (item.a.y + item.b.y) / 2 - 4);
-      }
-      for (let i = 0; i < state.nodes.length; i++) {
-        const n = state.nodes[i];
-        const g = nodeEls.get(n.id);
-        if (g) g.setAttribute("transform", "translate(" + n.x + ", " + n.y + ")");
-      }
+    function clientToSvg(clientX, clientY) {
+      const ctm = graphSvg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const pt = graphSvg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      return pt.matrixTransform(ctm.inverse());
     }
 
-    function toSvgPoint(evt) {
-      const pt = svg.createSVGPoint();
-      pt.x = evt.clientX;
-      pt.y = evt.clientY;
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return { x: 450, y: 300 };
-      const p = pt.matrixTransform(ctm.inverse());
-      return { x: p.x, y: p.y };
-    }
-
-    svg.addEventListener("pointermove", function(evt) {
-      if (!dragNode) return;
-      const p = toSvgPoint(evt);
-      dragNode.x = clamp(p.x, 70, 830);
-      dragNode.y = clamp(p.y, 55, 545);
-      dragNode.vx = 0;
-      dragNode.vy = 0;
-      dragMoved = true;
-      updatePositions();
-      kickSimulation(24);
+    window.addEventListener("pointermove", function(ev) {
+      if (!dragState) return;
+      const pt = clientToSvg(ev.clientX, ev.clientY);
+      const dx = pt.x - dragState.startX;
+      const dy = pt.y - dragState.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        dragState.moved = true;
+      }
+      if (dragState.moved) {
+        dragState.node.x = Math.max(40, Math.min(VIEW_W - 40, dragState.origX + dx));
+        dragState.node.y = Math.max(36, Math.min(VIEW_H - 36, dragState.origY + dy));
+        renderGraph();
+      }
     });
 
-    function stopDrag(evt) {
-      if (!dragNode) return;
-      const g = nodeEls.get(dragNode.id);
-      if (g) g.style.cursor = "grab";
-      if (evt && typeof evt.pointerId === "number") {
-        try { svg.releasePointerCapture(evt.pointerId); } catch (e) {}
+    window.addEventListener("pointerup", function() {
+      if (!dragState) return;
+      const st = dragState;
+      dragState = null;
+      if (st.moved) {
+        savedPositions[st.node.idStr] = { x: Math.round(st.node.x), y: Math.round(st.node.y) };
+        persistPositions();
+      } else {
+        selectedNodeId = selectedNodeId === st.node.idStr ? null : st.node.idStr;
+        renderGraph();
+        renderDetail();
       }
-      if (dragMoved) {
-        saveState();
+    });
+
+    graphSvg.addEventListener("pointerdown", function() {
+      if (selectedNodeId !== null) {
+        selectedNodeId = null;
+        renderGraph();
+        renderDetail();
       }
-      dragNode = null;
-      dragMoved = false;
+    });
+
+    function renderDetail() {
+      const node = selectedNodeId !== null ? nodes.find(function(n) { return n.idStr === selectedNodeId; }) : null;
+      if (!node) {
+        detailEmpty.style.display = "block";
+        detailContent.style.display = "none";
+        return;
+      }
+      detailEmpty.style.display = "none";
+      detailContent.style.display = "flex";
+      detailId.textContent = node._localOnly ? "LOCAL" : ("#" + node.idStr);
+      detailType.className = "badge " + node.type;
+      detailType.textContent = node.type;
+      detailTitle.textContent = node.title;
+      detailNote.textContent = node.note || "(fara nota)";
+
+      detailConnections.innerHTML = "";
+      const related = edges.filter(function(e) {
+        return e.sourceStr === node.idStr || e.targetStr === node.idStr;
+      });
+      if (related.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Nicio conexiune pentru acest nod.";
+        detailConnections.appendChild(empty);
+      } else {
+        related.forEach(function(e) {
+          const otherId = e.sourceStr === node.idStr ? e.targetStr : e.sourceStr;
+          const otherNode = nodes.find(function(n) { return n.idStr === otherId; });
+          const div = document.createElement("div");
+          div.className = "edge-item";
+          const txt = document.createElement("span");
+          txt.className = "edge-text";
+          txt.textContent = (e.sourceStr === node.idStr ? "→ " : "← ") + "[" + e.label + "] " + (otherNode ? otherNode.title : ("#" + otherId));
+          div.appendChild(txt);
+          detailConnections.appendChild(div);
+        });
+      }
+
+      if (node._localOnly || (backendOnline && apiConfig.nodeDeleteTemplate)) {
+        deleteNodeBtn.style.display = "inline-block";
+      } else {
+        deleteNodeBtn.style.display = "none";
+      }
     }
 
-    svg.addEventListener("pointerup", stopDrag);
-    svg.addEventListener("pointercancel", stopDrag);
-
-    function stepPhysics() {
-      const nodes = state.nodes;
-      const nodeMap = new Map();
-      for (let i = 0; i < nodes.length; i++) {
-        nodeMap.set(nodes[i].id, nodes[i]);
+    function renderEdgesList() {
+      edgesCountBadge.textContent = String(edges.length);
+      edgesList.innerHTML = "";
+      if (edges.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Nicio legatura salvata inca.";
+        edgesList.appendChild(empty);
+        return;
       }
 
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const a = nodes[i];
-          const b = nodes[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          if (dist < 225) {
-            const force = (225 - dist) * 0.025;
-            const fx = (dx / dist) * force;
-            const fy = (dy / dist) * force;
-            a.vx -= fx; a.vy -= fy;
-            b.vx += fx; b.vy += fy;
+      const mapById = {};
+      nodes.forEach(function(n) { mapById[n.idStr] = n; });
+
+      edges.forEach(function(e) {
+        const row = document.createElement("div");
+        row.className = "edge-item";
+
+        const txt = document.createElement("div");
+        txt.className = "edge-text";
+        const sName = mapById[e.sourceStr] ? mapById[e.sourceStr].title : ("#" + e.sourceStr);
+        const tName = mapById[e.targetStr] ? mapById[e.targetStr].title : ("#" + e.targetStr);
+
+        const sSpan = document.createElement("strong");
+        sSpan.textContent = sName;
+        const rSpan = document.createElement("span");
+        rSpan.className = "edge-rel";
+        rSpan.textContent = " —[" + e.label + "]→ ";
+        const tSpan = document.createElement("strong");
+        tSpan.textContent = tName;
+
+        txt.appendChild(sSpan);
+        txt.appendChild(rSpan);
+        txt.appendChild(tSpan);
+        row.appendChild(txt);
+
+        if (e._localOnly || (backendOnline && apiConfig.edgeDeleteTemplate && e.id !== null)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger small";
+          delBtn.textContent = "Sterge";
+          delBtn.addEventListener("click", function() {
+            deleteEdge(e);
+          });
+          row.appendChild(delBtn);
+        }
+
+        edgesList.appendChild(row);
+      });
+    }
+
+    function extractArray(data, preferredKeys) {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === "object") {
+        for (let i = 0; i < preferredKeys.length; i++) {
+          const k = preferredKeys[i];
+          if (Array.isArray(data[k])) return data[k];
+        }
+      }
+      return [];
+    }
+
+    async function refreshData() {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 3500);
+      try {
+        if (!apiConfig.discovered) {
+          await discoverKgApi();
+        }
+        const dashResp = await fetch(BACKEND_URL + "/api/dashboard", { signal: controller.signal });
+        if (!dashResp.ok) throw new Error("HTTP " + dashResp.status);
+
+        let rawNodes = [];
+        let rawEdges = [];
+
+        if (apiConfig.nodesListPath && apiConfig.edgesListPath && apiConfig.nodesListPath !== apiConfig.edgesListPath) {
+          const [nResp, eResp] = await Promise.all([
+            fetch(BACKEND_URL + apiConfig.nodesListPath, { signal: controller.signal }),
+            fetch(BACKEND_URL + apiConfig.edgesListPath, { signal: controller.signal })
+          ]);
+          if (nResp.ok) {
+            const nJson = await nResp.json();
+            rawNodes = extractArray(nJson, ["nodes", "items", "data"]);
+            if (rawEdges.length === 0 && nJson && Array.isArray(nJson.edges)) rawEdges = nJson.edges;
           }
+          if (eResp.ok) {
+            const eJson = await eResp.json();
+            rawEdges = extractArray(eJson, ["edges", "links", "items", "data"]);
+          }
+        } else if (apiConfig.graphPath) {
+          const gResp = await fetch(BACKEND_URL + apiConfig.graphPath, { signal: controller.signal });
+          if (gResp.ok) {
+            const gJson = await gResp.json();
+            rawNodes = extractArray(gJson, ["nodes", "items"]);
+            rawEdges = extractArray(gJson, ["edges", "links"]);
+          }
+        } else if (apiConfig.nodesListPath) {
+          const gResp = await fetch(BACKEND_URL + apiConfig.nodesListPath, { signal: controller.signal });
+          if (gResp.ok) {
+            const gJson = await gResp.json();
+            rawNodes = extractArray(gJson, ["nodes", "items"]);
+            rawEdges = extractArray(gJson, ["edges", "links"]);
+          }
+        }
+
+        clearTimeout(timer);
+        backendOnline = true;
+        backendDot.className = "status-dot online";
+        backendText.textContent = "Backend ONLINE • sincronizat cu alfred.db";
+        apiRouteBadge.style.display = "inline-block";
+        apiRouteBadge.textContent = "POST " + apiConfig.nodeCreatePath;
+        saveNote.textContent = "Ultima sincronizare: " + new Date().toLocaleTimeString("ro-RO", { hour12: false });
+
+        nodes = rawNodes.map(function(n, idx) { return normalizeNode(n, idx, rawNodes.length, false); });
+        edges = rawEdges.map(function(e, idx) { return normalizeEdge(e, idx, false); }).filter(Boolean);
+
+        if (selectedNodeId && !nodes.some(function(n) { return n.idStr === selectedNodeId; })) {
+          selectedNodeId = null;
+        }
+        renderSelects();
+        renderGraph();
+        renderEdgesList();
+        renderDetail();
+        updateImportButton();
+      } catch (e) {
+        clearTimeout(timer);
+        backendOnline = false;
+        backendDot.className = "status-dot offline";
+        backendText.textContent = "Backend OFFLINE (lucrez cu memoria din browser)";
+        apiRouteBadge.style.display = "none";
+
+        const local = readLocalData();
+        nodes = local.nodes.map(function(n, idx) { return normalizeNode(n, idx, local.nodes.length, true); });
+        edges = local.edges.map(function(e, idx) { return normalizeEdge(e, idx, true); }).filter(Boolean);
+        renderSelects();
+        renderGraph();
+        renderEdgesList();
+        renderDetail();
+        updateImportButton();
+      }
+    }
+
+    async function addNode() {
+      if (isBusy) return;
+      const title = nodeTitleInput.value.trim();
+      const type = nodeTypeSelect.value;
+      const note = nodeNoteInput.value.trim();
+      if (!title) {
+        showFeedback("Scrie un titlu pentru nod.", true);
+        return;
+      }
+
+      const angle = (2 * Math.PI * nodes.length) / Math.max(nodes.length + 1, 1);
+      const x = VIEW_W / 2 + Math.cos(angle) * 160;
+      const y = VIEW_H / 2 + Math.sin(angle) * 110;
+
+      if (!backendOnline) {
+        const local = readLocalData();
+        local.nodes.push({
+          id: "node_" + Date.now(),
+          title: title,
+          type: type,
+          date: new Date().toISOString().slice(0, 10),
+          note: note,
+          x: Math.round(x),
+          y: Math.round(y)
+        });
+        writeLocalData(local.nodes, local.edges);
+        nodeTitleInput.value = "";
+        nodeNoteInput.value = "";
+        await refreshData();
+        showFeedback("Server oprit — nod salvat temporar in browser.");
+        return;
+      }
+
+      isBusy = true;
+      addNodeBtn.disabled = true;
+      try {
+        const payload = buildNodePayload(title, type, note, x, y, null);
+        const resp = await fetch(BACKEND_URL + apiConfig.nodeCreatePath, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          let detail = "HTTP " + resp.status;
+          try {
+            const errJson = await resp.json();
+            if (errJson && errJson.detail) detail += " — " + (typeof errJson.detail === "string" ? errJson.detail : JSON.stringify(errJson.detail));
+          } catch (e) {}
+          throw new Error(detail);
+        }
+        nodeTitleInput.value = "";
+        nodeNoteInput.value = "";
+        showFeedback("Nod salvat in alfred.db.");
+      } catch (e) {
+        showFeedback("Eroare la salvarea nodului: " + e.message, true);
+      } finally {
+        isBusy = false;
+        addNodeBtn.disabled = false;
+        await refreshData();
+      }
+    }
+
+    async function addEdge() {
+      if (isBusy) return;
+      const src = edgeSourceSelect.value;
+      const tgt = edgeTargetSelect.value;
+      const label = edgeLabelInput.value.trim() || "legat de";
+      if (!src || !tgt) {
+        showFeedback("Selecteaza doua noduri.", true);
+        return;
+      }
+      if (src === tgt) {
+        showFeedback("Alege doua noduri diferite.", true);
+        return;
+      }
+
+      if (!backendOnline) {
+        const local = readLocalData();
+        local.edges.push({ source: src, target: tgt, label: label });
+        writeLocalData(local.nodes, local.edges);
+        edgeLabelInput.value = "";
+        await refreshData();
+        showFeedback("Server oprit — legatura salvata in browser.");
+        return;
+      }
+
+      isBusy = true;
+      addEdgeBtn.disabled = true;
+      try {
+        const payload = buildEdgePayload(src, tgt, label);
+        const resp = await fetch(BACKEND_URL + apiConfig.edgeCreatePath, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          let detail = "HTTP " + resp.status;
+          try {
+            const errJson = await resp.json();
+            if (errJson && errJson.detail) detail += " — " + (typeof errJson.detail === "string" ? errJson.detail : JSON.stringify(errJson.detail));
+          } catch (e) {}
+          throw new Error(detail);
+        }
+        edgeLabelInput.value = "";
+        showFeedback("Legatura salvata in alfred.db.");
+      } catch (e) {
+        showFeedback("Eroare la salvarea legaturii: " + e.message, true);
+      } finally {
+        isBusy = false;
+        await refreshData();
+      }
+    }
+
+    async function deleteNodeSelected() {
+      if (!selectedNodeId || isBusy) return;
+      const node = nodes.find(function(n) { return n.idStr === selectedNodeId; });
+      if (!node) return;
+      if (!window.confirm("Stergi nodul \"" + node.title + "\"?")) return;
+
+      if (node._localOnly) {
+        const local = readLocalData();
+        const nextNodes = local.nodes.filter(function(n) { return String(n.id) !== node.idStr; });
+        const nextEdges = local.edges.filter(function(e) {
+          return String(e.source) !== node.idStr && String(e.target) !== node.idStr;
+        });
+        writeLocalData(nextNodes, nextEdges);
+        selectedNodeId = null;
+        await refreshData();
+        showFeedback("Nod sters din browser.");
+        return;
+      }
+
+      if (!apiConfig.nodeDeleteTemplate) return;
+      isBusy = true;
+      try {
+        const url = BACKEND_URL + apiConfig.nodeDeleteTemplate.replace(/\{[^}]+\}/, encodeURIComponent(node.idStr));
+        const resp = await fetch(url, { method: "DELETE" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        selectedNodeId = null;
+        delete savedPositions[node.idStr];
+        persistPositions();
+        showFeedback("Nod sters din alfred.db.");
+      } catch (e) {
+        showFeedback("Eroare la stergere: " + e.message, true);
+      } finally {
+        isBusy = false;
+        await refreshData();
+      }
+    }
+
+    async function deleteEdge(edge) {
+      if (isBusy) return;
+      if (edge._localOnly) {
+        const local = readLocalData();
+        local.edges.splice(edge._localIdx, 1);
+        writeLocalData(local.nodes, local.edges);
+        await refreshData();
+        showFeedback("Legatura stearsa din browser.");
+        return;
+      }
+      if (!apiConfig.edgeDeleteTemplate || edge.id === null) return;
+      isBusy = true;
+      try {
+        const url = BACKEND_URL + apiConfig.edgeDeleteTemplate.replace(/\{[^}]+\}/, encodeURIComponent(String(edge.id)));
+        const resp = await fetch(url, { method: "DELETE" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        showFeedback("Legatura stearsa din alfred.db.");
+      } catch (e) {
+        showFeedback("Eroare la stergerea legaturii: " + e.message, true);
+      } finally {
+        isBusy = false;
+        await refreshData();
+      }
+    }
+
+    importLocalBtn.addEventListener("click", async function() {
+      const local = readLocalData();
+      if (isBusy || (local.nodes.length === 0 && local.edges.length === 0)) return;
+      isBusy = true;
+      importLocalBtn.disabled = true;
+
+      const idMap = {};
+      let okNodes = 0;
+      let okEdges = 0;
+      let failed = 0;
+
+      for (let i = 0; i < local.nodes.length; i++) {
+        const raw = local.nodes[i];
+        const title = String(raw.title || raw.label || raw.name || "Nod importat");
+        const type = normalizeType(raw.type || raw.kind);
+        const note = String(raw.note || raw.content || raw.description || "");
+        const x = typeof raw.x === "number" ? raw.x : VIEW_W / 2;
+        const y = typeof raw.y === "number" ? raw.y : VIEW_H / 2;
+        try {
+          const payload = buildNodePayload(title, type, note, x, y, raw.id);
+          const resp = await fetch(BACKEND_URL + apiConfig.nodeCreatePath, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) {
+            okNodes++;
+            try {
+              const created = await resp.json();
+              const newId = pickField(created, ["id", "node_id", "key"]);
+              if (newId !== undefined && raw.id !== undefined) {
+                idMap[String(raw.id)] = newId;
+              }
+            } catch (e) {}
+          } else {
+            failed++;
+          }
+        } catch (e) {
+          failed++;
         }
       }
 
-      for (let i = 0; i < state.edges.length; i++) {
-        const e = state.edges[i];
-        const a = nodeMap.get(e.source);
-        const b = nodeMap.get(e.target);
-        if (!a || !b) continue;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const force = (dist - 150) * 0.02;
-        const fx = (dx / dist) * force;
-        const fy = (dy / dist) * force;
-        a.vx += fx; a.vy += fy;
-        b.vx -= fx; b.vy -= fy;
+      for (let i = 0; i < local.edges.length; i++) {
+        const raw = local.edges[i];
+        const mappedSrc = idMap[String(raw.source)] !== undefined ? idMap[String(raw.source)] : raw.source;
+        const mappedTgt = idMap[String(raw.target)] !== undefined ? idMap[String(raw.target)] : raw.target;
+        try {
+          const payload = buildEdgePayload(mappedSrc, mappedTgt, String(raw.label || "legat de"));
+          const resp = await fetch(BACKEND_URL + apiConfig.edgeCreatePath, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) okEdges++;
+          else failed++;
+        } catch (e) {
+          failed++;
+        }
       }
 
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        if (n === dragNode) continue;
-        n.vx += (450 - n.x) * 0.006;
-        n.vy += (300 - n.y) * 0.006;
-        n.vx *= 0.78;
-        n.vy *= 0.78;
-        n.x = clamp(n.x + clamp(n.vx, -12, 12), 70, 830);
-        n.y = clamp(n.y + clamp(n.vy, -12, 12), 55, 545);
+      if (failed === 0) {
+        localStorage.removeItem(LOCAL_KEY);
       }
-
-      updatePositions();
-    }
-
-    function loop() {
-      if (energy <= 0 && !dragNode) {
-        rafId = null;
-        return;
-      }
-      stepPhysics();
-      energy = Math.max(0, energy - 1);
-      rafId = requestAnimationFrame(loop);
-    }
-
-    function kickSimulation(frames) {
-      energy = Math.max(energy, frames || 90);
-      if (!rafId) rafId = requestAnimationFrame(loop);
-    }
-
-    function updateStatsLine() {
-      const dupGroups = getDuplicateInfo().dupGroups;
-      const savedPart = lastSavedStr ? (" • Salvat local: " + lastSavedStr) : "";
-      statsText.textContent = state.nodes.length + " noduri • " + state.edges.length + " conexiuni • " + dupGroups.length + " duplicate" + savedPart;
-    }
-
-    function rebuildAll() {
-      const dupGroups = getDuplicateInfo().dupGroups;
-      updateStatsLine();
-      renderFilters();
-      renderSelectOptions();
-      renderDuplicateAlert(dupGroups);
-      renderQuickCaptureInbox();
-      renderDetails();
-      rebuildGraph();
-    }
-
-    searchInput.addEventListener("input", rebuildGraph);
-
-    relayoutBtn.addEventListener("click", function() {
-      kickSimulation(180);
-      setTimeout(saveState, 900);
+      isBusy = false;
+      importLocalBtn.disabled = false;
+      showFeedback("Importate " + okNodes + " noduri si " + okEdges + " legaturi in alfred.db" + (failed > 0 ? (" (" + failed + " erori).") : "."), failed > 0);
+      await refreshData();
     });
 
-    importAllQcBtn.addEventListener("click", function() {
-      importQcItems(readUnimportedQcNotes());
-    });
-
-    document.getElementById("addForm").addEventListener("submit", function(evt) {
-      evt.preventDefault();
-      const title = document.getElementById("newTitle").value.trim();
-      if (!title) return;
-      const id = "n" + Date.now();
-      const type = newTypeSelect.value;
-      const note = document.getElementById("newNote").value.trim();
-      const targetId = newLinkTo.value;
-      const label = document.getElementById("newLinkLabel").value.trim() || "legat de";
-
-      state.nodes.push({
-        id: id,
-        title: title,
-        type: TYPES[type] ? type : "conversatie",
-        date: new Date().toISOString().slice(0, 10),
-        note: note,
-        x: 450 + (Math.random() - 0.5) * 120,
-        y: 300 + (Math.random() - 0.5) * 120,
-        vx: 0,
-        vy: 0
+    autoLayoutBtn.addEventListener("click", function() {
+      savedPositions = {};
+      nodes.forEach(function(n, idx) {
+        const angle = (2 * Math.PI * idx) / Math.max(nodes.length, 1) - Math.PI / 2;
+        const rx = nodes.length <= 1 ? 0 : Math.min(320, 125 + nodes.length * 18);
+        const ry = nodes.length <= 1 ? 0 : Math.min(185, 95 + nodes.length * 10);
+        n.x = Math.round(VIEW_W / 2 + Math.cos(angle) * rx);
+        n.y = Math.round(VIEW_H / 2 + Math.sin(angle) * ry);
+        savedPositions[n.idStr] = { x: n.x, y: n.y };
       });
-
-      if (targetId) state.edges.push({ source: id, target: targetId, label: label });
-
-      evt.target.reset();
-      fillTypeSelect(newTypeSelect, "proiect");
-      selectedId = id;
-      editingNodeId = null;
-      saveState();
-      rebuildAll();
-      kickSimulation(120);
-      showStatus("Am adaugat \"" + title + "\".");
+      persistPositions();
+      renderGraph();
+      showFeedback("Nodurile au fost rearanjate.");
     });
 
-    document.getElementById("exportBtn").addEventListener("click", function() {
-      const clean = {
-        nodes: state.nodes.map(function(n) {
-          return { id: n.id, title: n.title, type: n.type, date: n.date, note: n.note };
-        }),
-        edges: state.edges.map(function(e) {
-          return { source: e.source, target: e.target, label: e.label };
-        }),
-        importedQcIds: state.importedQcIds.slice()
-      };
-      const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
+    addNodeBtn.addEventListener("click", addNode);
+    addEdgeBtn.addEventListener("click", addEdge);
+    deleteNodeBtn.addEventListener("click", deleteNodeSelected);
+    searchInput.addEventListener("input", renderGraph);
+    typeFilter.addEventListener("change", renderGraph);
+
+    exportBtn.addEventListener("click", function() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), nodes: nodes, edges: edges }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "alfred-memory-graph.json";
+      a.download = "alfred-knowledge-graph.json";
       a.click();
       URL.revokeObjectURL(url);
-      showStatus("Fisierul alfred-memory-graph.json a fost descarcat.");
     });
 
-    document.getElementById("importInput").addEventListener("change", function(evt) {
-      const file = evt.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function() {
-        try {
-          const parsed = JSON.parse(String(reader.result || ""));
-          if (!parsed || !Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
-            throw new Error("Format invalid");
-          }
-          hydrateData(parsed, false);
-          saveState();
-          rebuildAll();
-          kickSimulation(180);
-          showStatus("Am incarcat " + state.nodes.length + " noduri din " + file.name + ".");
-        } catch (e) {
-          showStatus("Nu am putut citi fisierul JSON. Trebuie sa contina nodes si edges.", false);
-        }
-      };
-      reader.readAsText(file);
-      evt.target.value = "";
+    pingBtn.addEventListener("click", function() {
+      apiConfig.discovered = false;
+      refreshData();
     });
 
-    document.getElementById("resetBtn").addEventListener("click", function() {
-      if (!window.confirm("Sigur vrei sa stergi modificarile locale si sa revii la datele demo?")) return;
-      activeFilter = "all";
-      searchInput.value = "";
-      hydrateData(DEFAULT_DATA, false);
-      saveState();
-      rebuildAll();
-      kickSimulation(180);
-      showStatus("Datele demo au fost resetate.");
-    });
-
-    window.addEventListener("storage", function(ev) {
-      if (ev.key === QC_KEY) renderQuickCaptureInbox();
-    });
-
-    if (typeof BroadcastChannel !== "undefined") {
-      try {
-        const ch = new BroadcastChannel("alfred_tv_hud_sync");
-        ch.addEventListener("message", renderQuickCaptureInbox);
-      } catch (e) {}
-    }
-
-    fillTypeSelect(newTypeSelect, "proiect");
-    loadInitialState();
+    loadPositions();
+    refreshData();
   </script>
 </body>
 </html>
