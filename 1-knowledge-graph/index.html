@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.L.F.R.E.D. — Knowledge Graph (Demo)</title>
+  <title>A.L.F.R.E.D. — Knowledge Graph</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -13,6 +13,8 @@
       --text: #e8eefc;
       --muted: #93a3c7;
       --danger: #ef4444;
+      --ok: #34d399;
+      --warn: #f59e0b;
       --accent: #38bdf8;
     }
 
@@ -33,13 +35,34 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 20px;
+      padding: 12px 18px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 { font-size: 18px; letter-spacing: 0.3px; }
-    header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .back-link:hover { border-color: var(--accent); }
+
+    header h1 { font-size: 17px; letter-spacing: 0.3px; }
+    .stats { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -47,27 +70,34 @@
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
     }
 
     button:hover, .btn-label:hover { border-color: var(--accent); }
-    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #06121f; font-weight: 600; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #06121f; }
     button.primary:hover { background: #38bdf8; }
+    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--ok); color: #a7f3d0; }
+    button.ok:hover { background: rgba(52, 211, 153, 0.28); }
+    button.warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fde68a; }
+    button.warn:hover { background: rgba(245, 158, 11, 0.28); }
     button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
     button.danger:hover { background: rgba(239, 68, 68, 0.3); }
+    button.small { padding: 5px 9px; font-size: 11.5px; }
 
     .layout {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 370px;
       min-height: 0;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { border-left: none; border-top: 1px solid var(--border); }
     }
@@ -77,7 +107,7 @@
       flex-direction: column;
       padding: 14px;
       gap: 10px;
-      min-height: 520px;
+      min-height: 540px;
     }
 
     .toolbar {
@@ -106,14 +136,14 @@
     .chip {
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--muted);
       cursor: pointer;
     }
 
-    .chip.active { color: #06121f; font-weight: 600; border-color: transparent; }
+    .chip.active { color: #06121f; font-weight: 700; border-color: transparent; }
 
     .graph-box {
       flex: 1;
@@ -122,7 +152,7 @@
       border-radius: 12px;
       overflow: hidden;
       position: relative;
-      min-height: 460px;
+      min-height: 480px;
     }
 
     svg { width: 100%; height: 100%; display: block; touch-action: none; }
@@ -134,7 +164,7 @@
       font-size: 11px;
       color: var(--muted);
       pointer-events: none;
-      background: rgba(11, 16, 32, 0.78);
+      background: rgba(11, 16, 32, 0.8);
       padding: 4px 8px;
       border-radius: 6px;
     }
@@ -142,11 +172,16 @@
     .sidebar {
       background: var(--panel);
       border-left: 1px solid var(--border);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       overflow-y: auto;
+      max-height: calc(100vh - 66px);
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { max-height: none; }
     }
 
     .card {
@@ -154,25 +189,56 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .card h2 {
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.7px;
       color: var(--muted);
-      margin-bottom: 8px;
     }
+
+    .count-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .count-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+
+    .dup-list { display: flex; flex-direction: column; gap: 8px; }
 
     .dup-alert {
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid var(--danger);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12.5px;
+      padding: 10px 11px;
+      font-size: 12px;
       color: #fecaca;
-      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
+
+    .dup-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .status {
       font-size: 12px;
@@ -181,7 +247,7 @@
       display: none;
     }
 
-    .status.ok { display: block; background: rgba(52, 211, 153, 0.14); border: 1px solid #34d399; color: #a7f3d0; }
+    .status.ok { display: block; background: rgba(52, 211, 153, 0.14); border: 1px solid var(--ok); color: #a7f3d0; }
     .status.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fecaca; }
 
     .badge {
@@ -189,19 +255,24 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: #06121f;
-      margin-bottom: 6px;
+      align-self: flex-start;
     }
 
-    .node-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-    .node-date { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-    .node-note { font-size: 13px; line-height: 1.45; color: #d5e0fa; margin-bottom: 10px; }
+    .node-title { font-size: 16px; font-weight: 700; }
+    .node-date { font-size: 11px; color: var(--muted); }
+    .node-note { font-size: 12.5px; line-height: 1.45; color: #d5e0fa; }
 
-    .conn-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .conn-list { display: flex; flex-direction: column; gap: 5px; }
+    .conn-row { display: flex; gap: 5px; align-items: stretch; }
     .conn-item {
+      flex: 1;
       text-align: left;
       font-size: 12px;
+      font-weight: 500;
       padding: 6px 8px;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -209,69 +280,125 @@
       color: var(--text);
     }
 
-    form { display: flex; flex-direction: column; gap: 8px; }
-    form input, form select, form textarea {
+    .conn-del {
+      padding: 0 9px;
+      font-size: 13px;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .qc-list { display: flex; flex-direction: column; gap: 6px; }
+    .qc-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .qc-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #dce6fc;
+    }
+
+    .qc-type {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    form, .inline-form { display: flex; flex-direction: column; gap: 7px; }
+    .mini-row { display: flex; gap: 6px; }
+    .mini-row > * { flex: 1; min-width: 0; }
+
+    input[type="text"], input[type="date"], select, textarea {
       width: 100%;
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 7px 9px;
       border-radius: 7px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-family: inherit;
+      outline: none;
     }
 
-    form textarea { resize: vertical; min-height: 54px; }
-    .empty { font-size: 13px; color: var(--muted); line-height: 1.4; }
-    .stats { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 54px; line-height: 1.4; }
+    .empty { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .link-small { color: var(--accent); font-size: 11.5px; text-decoration: none; }
+    .link-small:hover { text-decoration: underline; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>A.L.F.R.E.D. — Knowledge Graph (Demo read-only)</h1>
-      <p id="statsText" class="stats">Se incarca...</p>
+    <div class="header-left">
+      <a class="back-link" href="../index.html">← Portal</a>
+      <div>
+        <h1>A.L.F.R.E.D. — Knowledge Graph</h1>
+        <p id="statsText" class="stats">Se incarca...</p>
+      </div>
     </div>
     <div class="header-actions">
-      <button id="exportBtn" title="Descarca datele ca fisier JSON">Exporta JSON</button>
+      <button id="exportBtn" type="button" title="Descarca datele ca fisier JSON">Exporta JSON</button>
       <label class="btn-label" for="importInput" title="Incarca alt fisier JSON">Incarca JSON</label>
       <input id="importInput" type="file" accept=".json,application/json" style="display:none" />
-      <button id="resetBtn">Reseteaza demo</button>
+      <button id="resetBtn" type="button" class="danger">Reseteaza demo</button>
     </div>
   </header>
 
   <div class="layout">
     <main class="canvas-area">
       <div class="toolbar">
-        <input id="searchInput" type="search" placeholder="Cauta o amintire, proiect sau decizie..." />
+        <input id="searchInput" type="search" placeholder="Cauta o amintire, proiect, task sau decizie..." />
+        <button id="relayoutBtn" type="button">Rearanjeaza</button>
       </div>
       <div id="filters" class="filters"></div>
       <div class="graph-box">
         <svg id="graph" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="hint">Click pe o bulina pentru detalii • Trage cu mouse-ul ca sa o muti</div>
+        <div class="hint">Click pe o bulina pentru detalii / editare • Trage cu mouse-ul ca sa o muti (se salveaza automat)</div>
       </div>
     </main>
 
     <aside class="sidebar">
       <div id="statusBox" class="status"></div>
-      <div id="dupBox"></div>
+      <div id="dupBox" class="dup-list"></div>
 
       <section class="card">
-        <h2>Detalii nod selectat</h2>
-        <div id="detailsBox" class="empty">Apasa pe orice bulina din harta ca sa vezi detaliile si conexiunile ei.</div>
+        <div class="card-head">
+          <h2>Inbox Quick Capture</h2>
+          <span id="qcCount" class="count-pill">0 noi</span>
+        </div>
+        <div id="qcList" class="qc-list"></div>
+        <button id="importAllQcBtn" type="button" class="ok small" disabled>Importa toate notele noi</button>
+        <a class="link-small" href="../4-quick-capture/index.html">Deschide Quick Capture →</a>
       </section>
 
       <section class="card">
-        <h2>Adauga amintire de test</h2>
+        <h2>Detalii nod selectat</h2>
+        <div id="detailsBox" class="empty">Apasa pe orice bulina din harta ca sa vezi, editezi sau conectezi nodul.</div>
+      </section>
+
+      <section class="card">
+        <h2>Adauga nod nou</h2>
         <form id="addForm">
-          <input id="newTitle" type="text" placeholder="Titlu (ex: Quick Capture)" required />
-          <select id="newType">
-            <option value="proiect">Proiect</option>
-            <option value="decizie">Decizie</option>
-            <option value="persoana">Persoana</option>
-            <option value="preferinta">Preferinta</option>
-            <option value="conversatie">Conversatie</option>
-          </select>
+          <input id="newTitle" type="text" placeholder="Titlu (ex: Orchestrator Sandbox)" required />
+          <select id="newType"></select>
           <textarea id="newNote" placeholder="Scurta descriere..."></textarea>
           <select id="newLinkTo"></select>
           <input id="newLinkLabel" type="text" placeholder="Eticheta legatura (ex: parte din)" />
@@ -283,13 +410,25 @@
 
   <script>
     const SVG_NS = "http://www.w3.org/2000/svg";
+    const KG_KEY = "alfred_knowledge_graph_v1";
+    const QC_KEY = "alfred_quick_capture_queue_v1";
 
     const TYPES = {
       proiect: { label: "Proiect", color: "#38bdf8" },
       decizie: { label: "Decizie", color: "#f59e0b" },
       persoana: { label: "Persoana", color: "#a78bfa" },
       preferinta: { label: "Preferinta", color: "#34d399" },
-      conversatie: { label: "Conversatie", color: "#f472b6" }
+      conversatie: { label: "Conversatie", color: "#f472b6" },
+      memorie: { label: "Memorie", color: "#2dd4bf" },
+      task: { label: "Task", color: "#fb923c" }
+    };
+
+    const QC_TO_KG_TYPE = {
+      nota: "conversatie",
+      idee: "proiect",
+      task: "task",
+      memorie: "memorie",
+      comanda: "decizie"
     };
 
     const DEFAULT_DATA = {
@@ -304,7 +443,7 @@
         { id: "n8", title: "Digest 28 dec: GitHub", type: "conversatie", date: "2026-12-28", note: "Curatare .env, chei API si fisiere audio inainte de publicare." },
         { id: "n9", title: "Digest 29 dec: Micro-apps", type: "conversatie", date: "2026-12-29", note: "Ordinea aleasa: Knowledge Graph, Voice Lab, TV HUD, Quick Capture." },
         { id: "n10", title: "Voice Lab", type: "proiect", date: "2026-12-29", note: "Mini-panou de testat TTFT, primul sunet si latenta totala." },
-        { id: "n11", title: "Approval Gates", type: "decizie", date: "2026-12-27", note: "Nod DUPLICAT pus intentionat ca sa vezi alerta de curatare a memoriei." }
+        { id: "n11", title: "Approval Gates", type: "decizie", date: "2026-12-27", note: "Nod DUPLICAT pus intentionat ca sa testezi alerta si butonul Uneste." }
       ],
       edges: [
         { source: "n1", target: "n2", label: "foloseste" },
@@ -318,203 +457,630 @@
         { source: "n8", target: "n1", label: "pregateste" },
         { source: "n8", target: "n3", label: "verifica" },
         { source: "n3", target: "n11", label: "duplicat?" }
-      ]
+      ],
+      importedQcIds: []
     };
 
     const svg = document.getElementById("graph");
     const filtersEl = document.getElementById("filters");
     const searchInput = document.getElementById("searchInput");
+    const relayoutBtn = document.getElementById("relayoutBtn");
     const detailsBox = document.getElementById("detailsBox");
     const dupBox = document.getElementById("dupBox");
     const statsText = document.getElementById("statsText");
     const statusBox = document.getElementById("statusBox");
+    const newTypeSelect = document.getElementById("newType");
     const newLinkTo = document.getElementById("newLinkTo");
+    const qcCountEl = document.getElementById("qcCount");
+    const qcListEl = document.getElementById("qcList");
+    const importAllQcBtn = document.getElementById("importAllQcBtn");
 
-    let state = { nodes: [], edges: [] };
+    let state = { nodes: [], edges: [], importedQcIds: [] };
     let activeFilter = "all";
     let selectedId = null;
+    let editingNodeId = null;
     let dragNode = null;
+    let dragMoved = false;
     let energy = 0;
     let rafId = null;
     let nodeEls = new Map();
     let edgeEls = [];
+    let lastSavedStr = "";
+    let statusTimer = null;
 
-    function esc(str) {
-      const a = "&";
-      return String(str ?? "")
-        .replace(/&/g, a + "amp;")
-        .replace(/</g, a + "lt;")
-        .replace(/>/g, a + "gt;")
-        .replace(/"/g, a + "quot;")
-        .replace(/'/g, a + "#39;");
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof text === "string") node.textContent = text;
+      return node;
+    }
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
     }
 
     function clamp(val, min, max) {
       return Math.max(min, Math.min(max, val));
     }
 
-    function showStatus(msg, ok = true) {
-      statusBox.textContent = msg;
-      statusBox.className = "status " + (ok ? "ok" : "err");
-      setTimeout(() => { statusBox.className = "status"; }, 4500);
+    function normTitle(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
-    function loadData(raw) {
-      const cleanNodes = raw.nodes.map((n, i) => {
-        const angle = (i / Math.max(1, raw.nodes.length)) * Math.PI * 2;
+    function showStatus(msg, ok) {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + (ok === false ? "err" : "ok");
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(function() {
+        statusBox.className = "status";
+      }, 4500);
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          nodes: state.nodes.map(function(n) {
+            return {
+              id: n.id,
+              title: n.title,
+              type: n.type,
+              date: n.date,
+              note: n.note,
+              x: Math.round(n.x),
+              y: Math.round(n.y)
+            };
+          }),
+          edges: state.edges.map(function(e) {
+            return { source: e.source, target: e.target, label: e.label };
+          }),
+          importedQcIds: state.importedQcIds.slice(),
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(KG_KEY, JSON.stringify(payload));
+        lastSavedStr = nowTimeStr();
+        updateStatsLine();
+      } catch (e) {
+        lastSavedStr = "memorie temporara";
+      }
+    }
+
+    function hydrateData(raw, preservePositions) {
+      const rawNodes = Array.isArray(raw.nodes) ? raw.nodes : [];
+      const cleanNodes = rawNodes.map(function(n, i) {
+        const angle = (i / Math.max(1, rawNodes.length)) * Math.PI * 2;
+        const hasPos = preservePositions && typeof n.x === "number" && typeof n.y === "number";
         return {
-          id: String(n.id),
+          id: String(n.id || ("n" + i)),
           title: String(n.title || "Fara titlu"),
           type: TYPES[n.type] ? n.type : "conversatie",
           date: String(n.date || new Date().toISOString().slice(0, 10)),
           note: String(n.note || ""),
-          x: 450 + Math.cos(angle) * 230,
-          y: 300 + Math.sin(angle) * 185,
+          x: hasPos ? clamp(n.x, 70, 830) : (450 + Math.cos(angle) * 235),
+          y: hasPos ? clamp(n.y, 55, 545) : (300 + Math.sin(angle) * 185),
           vx: 0,
           vy: 0
         };
       });
-      const validIds = new Set(cleanNodes.map(n => n.id));
-      const cleanEdges = raw.edges
-        .filter(e => validIds.has(String(e.source)) && validIds.has(String(e.target)) && String(e.source) !== String(e.target))
-        .map(e => ({ source: String(e.source), target: String(e.target), label: String(e.label || "legat de") }));
 
-      state = { nodes: cleanNodes, edges: cleanEdges };
+      const validIds = new Set(cleanNodes.map(function(n) { return n.id; }));
+      const rawEdges = Array.isArray(raw.edges) ? raw.edges : [];
+      const cleanEdges = rawEdges
+        .filter(function(e) {
+          return e && validIds.has(String(e.source)) && validIds.has(String(e.target)) && String(e.source) !== String(e.target);
+        })
+        .map(function(e) {
+          return { source: String(e.source), target: String(e.target), label: String(e.label || "legat de") };
+        });
+
+      const qcIds = Array.isArray(raw.importedQcIds)
+        ? raw.importedQcIds.map(function(id) { return String(id); })
+        : [];
+
+      state = { nodes: cleanNodes, edges: cleanEdges, importedQcIds: qcIds };
       selectedId = null;
+      editingNodeId = null;
+    }
+
+    function loadInitialState() {
+      try {
+        const saved = localStorage.getItem(KG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+            hydrateData(parsed, true);
+            lastSavedStr = "incarcat local";
+            rebuildAll();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      hydrateData(DEFAULT_DATA, false);
+      saveState();
       rebuildAll();
       kickSimulation(180);
     }
 
-    function getDuplicateIds() {
+    function getDuplicateInfo() {
       const groups = new Map();
-      for (const n of state.nodes) {
-        const key = n.title.trim().toLowerCase();
+      for (let i = 0; i < state.nodes.length; i++) {
+        const n = state.nodes[i];
+        const key = normTitle(n.title);
+        if (!key) continue;
         if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(n.id);
+        groups.get(key).push(n);
       }
       const dupIds = new Set();
-      const dupNames = [];
-      for (const [key, ids] of groups.entries()) {
-        if (ids.length > 1) {
-          ids.forEach(id => dupIds.add(id));
-          dupNames.push({ name: state.nodes.find(n => n.id === ids[0]).title, ids });
+      const dupGroups = [];
+      groups.forEach(function(list, key) {
+        if (list.length > 1) {
+          list.forEach(function(n) { dupIds.add(n.id); });
+          dupGroups.push({ key: key, name: list[0].title, nodes: list });
+        }
+      });
+      return { dupIds: dupIds, dupGroups: dupGroups };
+    }
+
+    function mergeDuplicateGroup(key) {
+      const group = state.nodes.filter(function(n) {
+        return normTitle(n.title) === key;
+      });
+      if (group.length < 2) return;
+
+      group.sort(function(a, b) {
+        return String(a.date).localeCompare(String(b.date));
+      });
+
+      const keeper = group[0];
+      const dupSet = new Set();
+
+      for (let i = 1; i < group.length; i++) {
+        const dup = group[i];
+        dupSet.add(dup.id);
+        const dupNote = String(dup.note || "").trim();
+        if (dupNote && String(keeper.note || "").indexOf(dupNote) === -1) {
+          keeper.note = keeper.note ? (keeper.note + " | " + dupNote) : dupNote;
         }
       }
-      return { dupIds, dupNames };
+
+      const rewired = [];
+      const seenEdgeKeys = new Set();
+
+      for (let i = 0; i < state.edges.length; i++) {
+        const e = state.edges[i];
+        const src = dupSet.has(e.source) ? keeper.id : e.source;
+        const tgt = dupSet.has(e.target) ? keeper.id : e.target;
+        if (src === tgt) continue;
+        const pairA = src < tgt ? src : tgt;
+        const pairB = src < tgt ? tgt : src;
+        const labelKey = normTitle(e.label);
+        const edgeKey = pairA + "::" + pairB + "::" + labelKey;
+        if (seenEdgeKeys.has(edgeKey)) continue;
+        seenEdgeKeys.add(edgeKey);
+        rewired.push({ source: src, target: tgt, label: e.label });
+      }
+
+      state.nodes = state.nodes.filter(function(n) { return !dupSet.has(n.id); });
+      state.edges = rewired;
+      selectedId = keeper.id;
+      editingNodeId = null;
+
+      saveState();
+      rebuildAll();
+      kickSimulation(100);
+      showStatus("Am unit " + group.length + " noduri \"" + keeper.title + "\" intr-unul singur.");
+    }
+
+    function readUnimportedQcNotes() {
+      try {
+        const raw = localStorage.getItem(QC_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const imported = new Set(state.importedQcIds);
+        return parsed.filter(function(item) {
+          return item && typeof item.id === "string" && typeof item.text === "string" && item.text.trim() && !imported.has(item.id);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function makeNodeTitle(text) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (clean.length <= 34) return clean || "Nota Quick Capture";
+      const slice = clean.slice(0, 32);
+      const sp = slice.lastIndexOf(" ");
+      return (sp > 14 ? slice.slice(0, sp) : slice) + "...";
+    }
+
+    function findHubNode() {
+      const byName = state.nodes.find(function(n) {
+        return normTitle(n.title).indexOf("a.l.f.r.e.d") !== -1;
+      });
+      return byName || state.nodes[0] || null;
+    }
+
+    function importQcItems(items) {
+      if (!items || items.length === 0) return;
+      const hub = findHubNode();
+      let lastId = null;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (state.importedQcIds.indexOf(item.id) !== -1) continue;
+        const newId = "qc_" + Date.now() + "_" + i;
+        const kgType = QC_TO_KG_TYPE[item.type] || "conversatie";
+        const dateStr = item.createdAt ? String(item.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+        state.nodes.push({
+          id: newId,
+          title: makeNodeTitle(item.text),
+          type: kgType,
+          date: dateStr,
+          note: String(item.text).trim(),
+          x: 450 + (Math.random() - 0.5) * 160,
+          y: 300 + (Math.random() - 0.5) * 140,
+          vx: 0,
+          vy: 0
+        });
+
+        if (hub) {
+          state.edges.push({
+            source: newId,
+            target: hub.id,
+            label: "Quick Capture"
+          });
+        }
+
+        state.importedQcIds.push(item.id);
+        lastId = newId;
+      }
+
+      if (lastId) {
+        selectedId = lastId;
+        editingNodeId = null;
+        saveState();
+        rebuildAll();
+        kickSimulation(140);
+        showStatus("Am importat " + items.length + (items.length === 1 ? " nota" : " note") + " din Quick Capture.");
+      }
+    }
+
+    function renderQuickCaptureInbox() {
+      const pending = readUnimportedQcNotes();
+      qcCountEl.textContent = pending.length + (pending.length === 1 ? " noua" : " noi");
+      qcCountEl.className = pending.length > 0 ? "count-pill active" : "count-pill";
+      importAllQcBtn.disabled = pending.length === 0;
+      importAllQcBtn.textContent = pending.length > 0
+        ? "Importa toate notele noi (" + pending.length + ")"
+        : "Importa toate notele noi";
+
+      qcListEl.innerHTML = "";
+      if (pending.length === 0) {
+        qcListEl.appendChild(el("div", "empty", "Nicio nota noua de importat din Quick Capture."));
+        return;
+      }
+
+      const preview = pending.slice(0, 5);
+      for (let i = 0; i < preview.length; i++) {
+        const item = preview[i];
+        const row = el("div", "qc-item");
+
+        const txtWrap = el("div", "qc-text");
+        txtWrap.appendChild(el("span", "qc-type", "[" + String(item.type || "nota") + "] "));
+        txtWrap.appendChild(document.createTextNode(item.text));
+        row.appendChild(txtWrap);
+
+        const btn = el("button", "ok small", "+");
+        btn.type = "button";
+        btn.title = "Importa aceasta nota in harta";
+        btn.addEventListener("click", function() {
+          importQcItems([item]);
+        });
+        row.appendChild(btn);
+
+        qcListEl.appendChild(row);
+      }
+
+      if (pending.length > 5) {
+        qcListEl.appendChild(el("div", "empty", "...si inca " + (pending.length - 5) + " note in coada."));
+      }
     }
 
     function nodeMatches(n) {
       const q = searchInput.value.trim().toLowerCase();
       const okType = activeFilter === "all" || n.type === activeFilter;
-      const okSearch = !q || n.title.toLowerCase().includes(q) || n.note.toLowerCase().includes(q);
+      const okSearch = !q || n.title.toLowerCase().indexOf(q) !== -1 || n.note.toLowerCase().indexOf(q) !== -1;
       return okType && okSearch;
+    }
+
+    function fillTypeSelect(selectEl, chosen) {
+      selectEl.innerHTML = "";
+      const keys = Object.keys(TYPES);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = TYPES[k].label;
+        if (k === chosen) opt.selected = true;
+        selectEl.appendChild(opt);
+      }
     }
 
     function renderFilters() {
       filtersEl.innerHTML = "";
-      const allBtn = document.createElement("button");
+
+      const allBtn = el("button", "chip" + (activeFilter === "all" ? " active" : ""), "Toate (" + state.nodes.length + ")");
       allBtn.type = "button";
-      allBtn.className = "chip" + (activeFilter === "all" ? " active" : "");
-      allBtn.textContent = "Toate";
       if (activeFilter === "all") allBtn.style.background = "#e8eefc";
-      allBtn.onclick = () => { activeFilter = "all"; rebuildAll(); };
+      allBtn.addEventListener("click", function() { activeFilter = "all"; rebuildAll(); });
       filtersEl.appendChild(allBtn);
 
-      for (const [key, info] of Object.entries(TYPES)) {
-        const btn = document.createElement("button");
+      const keys = Object.keys(TYPES);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const info = TYPES[key];
+        const count = state.nodes.filter(function(n) { return n.type === key; }).length;
+        const btn = el("button", "chip" + (activeFilter === key ? " active" : ""), info.label + " (" + count + ")");
         btn.type = "button";
-        btn.className = "chip" + (activeFilter === key ? " active" : "");
-        btn.textContent = info.label;
         if (activeFilter === key) btn.style.background = info.color;
-        btn.onclick = () => { activeFilter = key; rebuildAll(); };
+        btn.addEventListener("click", function() { activeFilter = key; rebuildAll(); });
         filtersEl.appendChild(btn);
       }
     }
 
     function renderSelectOptions() {
       const current = newLinkTo.value;
-      newLinkTo.innerHTML = `<option value="">-- Fara legatura initiala --</option>`;
-      for (const n of state.nodes) {
+      newLinkTo.innerHTML = "";
+      const noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = "-- Fara legatura initiala --";
+      newLinkTo.appendChild(noneOpt);
+
+      for (let i = 0; i < state.nodes.length; i++) {
+        const n = state.nodes[i];
         const opt = document.createElement("option");
         opt.value = n.id;
-        opt.textContent = `Leaga de: ${n.title}`;
+        opt.textContent = "Leaga de: " + n.title;
         newLinkTo.appendChild(opt);
       }
-      if (state.nodes.some(n => n.id === current)) newLinkTo.value = current;
+      if (state.nodes.some(function(n) { return n.id === current; })) newLinkTo.value = current;
     }
 
-    function renderDuplicateAlert(dupNames) {
+    function renderDuplicateAlert(dupGroups) {
       dupBox.innerHTML = "";
-      if (dupNames.length === 0) return;
-      const box = document.createElement("div");
-      box.className = "dup-alert";
-      const list = dupNames.map(d => `"${esc(d.name)}" (${d.ids.length}x)`).join(", ");
-      box.innerHTML = `<strong>Atentie — posibil duplicat:</strong> ${list}. Apasa aici ca sa il selectezi si sa il stergi daca nu mai e nevoie.`;
-      box.onclick = () => {
-        selectedId = dupNames[0].ids[dupNames[0].ids.length - 1];
-        rebuildAll();
-      };
-      dupBox.appendChild(box);
+      for (let i = 0; i < dupGroups.length; i++) {
+        const g = dupGroups[i];
+        const box = el("div", "dup-alert");
+
+        const msg = el("div");
+        const strong = el("strong", "", "Duplicat detectat: ");
+        msg.appendChild(strong);
+        msg.appendChild(document.createTextNode(g.name + " (" + g.nodes.length + "x)"));
+        box.appendChild(msg);
+
+        const actions = el("div", "dup-actions");
+        const selBtn = el("button", "small", "Selecteaza");
+        selBtn.type = "button";
+        selBtn.addEventListener("click", function() {
+          selectedId = g.nodes[g.nodes.length - 1].id;
+          editingNodeId = null;
+          rebuildAll();
+        });
+
+        const mergeBtn = el("button", "warn small", "Uneste (Merge)");
+        mergeBtn.type = "button";
+        mergeBtn.addEventListener("click", function() {
+          mergeDuplicateGroup(g.key);
+        });
+
+        actions.appendChild(selBtn);
+        actions.appendChild(mergeBtn);
+        box.appendChild(actions);
+        dupBox.appendChild(box);
+      }
     }
 
     function renderDetails() {
-      const node = state.nodes.find(n => n.id === selectedId);
+      detailsBox.innerHTML = "";
+      const node = state.nodes.find(function(n) { return n.id === selectedId; });
       if (!node) {
         detailsBox.className = "empty";
-        detailsBox.innerHTML = "Apasa pe orice bulina din harta ca sa vezi detaliile si conexiunile ei.";
+        detailsBox.textContent = "Apasa pe orice bulina din harta ca sa vezi, editezi sau conectezi nodul.";
         return;
       }
 
-      const info = TYPES[node.type];
-      const related = [];
-      for (const e of state.edges) {
-        if (e.source === node.id) {
-          const other = state.nodes.find(n => n.id === e.target);
-          if (other) related.push({ other, label: e.label });
-        } else if (e.target === node.id) {
-          const other = state.nodes.find(n => n.id === e.source);
-          if (other) related.push({ other, label: e.label });
-        }
-      }
-
       detailsBox.className = "";
-      detailsBox.innerHTML = `
-        <span class="badge" style="background:${info.color}">${esc(info.label)}</span>
-        <div class="node-title">${esc(node.title)}</div>
-        <div class="node-date">Data: ${esc(node.date)} • ID: ${esc(node.id)}</div>
-        <div class="node-note">${esc(node.note || "Fara descriere.")}</div>
-        <div style="font-size:12px;color:#93a3c7;margin-bottom:6px;">Conexiuni (${related.length}):</div>
-        <div class="conn-list" id="connList"></div>
-        <button type="button" class="danger" id="deleteNodeBtn">Sterge acest nod</button>
-      `;
+      detailsBox.style.display = "flex";
+      detailsBox.style.flexDirection = "column";
+      detailsBox.style.gap = "8px";
 
-      const connList = document.getElementById("connList");
-      if (related.length === 0) {
-        connList.innerHTML = `<div class="empty">Nicio conexiune inca.</div>`;
-      } else {
-        for (const r of related) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "conn-item";
-          btn.textContent = `${r.other.title} — (${r.label})`;
-          btn.onclick = () => { selectedId = r.other.id; rebuildAll(); };
-          connList.appendChild(btn);
+      if (editingNodeId === node.id) {
+        const form = el("div", "inline-form");
+
+        const tIn = document.createElement("input");
+        tIn.type = "text";
+        tIn.value = node.title;
+        tIn.placeholder = "Titlu";
+        form.appendChild(tIn);
+
+        const row = el("div", "mini-row");
+        const typeSel = document.createElement("select");
+        fillTypeSelect(typeSel, node.type);
+        row.appendChild(typeSel);
+
+        const dIn = document.createElement("input");
+        dIn.type = "date";
+        dIn.value = node.date;
+        row.appendChild(dIn);
+        form.appendChild(row);
+
+        const noteIn = document.createElement("textarea");
+        noteIn.value = node.note;
+        noteIn.placeholder = "Descriere...";
+        form.appendChild(noteIn);
+
+        const btns = el("div", "btn-row");
+        const saveBtn = el("button", "primary small", "Salveaza");
+        saveBtn.type = "button";
+        saveBtn.addEventListener("click", function() {
+          const nextTitle = tIn.value.trim();
+          if (!nextTitle) return;
+          node.title = nextTitle;
+          node.type = TYPES[typeSel.value] ? typeSel.value : "conversatie";
+          node.date = dIn.value || node.date;
+          node.note = noteIn.value.trim();
+          editingNodeId = null;
+          saveState();
+          rebuildAll();
+          showStatus("Nodul \"" + node.title + "\" a fost actualizat.");
+        });
+
+        const cancelBtn = el("button", "small", "Anuleaza");
+        cancelBtn.type = "button";
+        cancelBtn.addEventListener("click", function() {
+          editingNodeId = null;
+          renderDetails();
+        });
+
+        btns.appendChild(saveBtn);
+        btns.appendChild(cancelBtn);
+        form.appendChild(btns);
+        detailsBox.appendChild(form);
+        return;
+      }
+
+      const info = TYPES[node.type] || TYPES.conversatie;
+      const badge = el("span", "badge", info.label);
+      badge.style.background = info.color;
+      detailsBox.appendChild(badge);
+      detailsBox.appendChild(el("div", "node-title", node.title));
+      detailsBox.appendChild(el("div", "node-date", "Data: " + node.date + " • ID: " + node.id));
+      detailsBox.appendChild(el("div", "node-note", node.note || "Fara descriere."));
+
+      const topBtns = el("div", "btn-row");
+      const editBtn = el("button", "small", "Editeaza nod");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", function() {
+        editingNodeId = node.id;
+        renderDetails();
+      });
+
+      const delBtn = el("button", "danger small", "Sterge nod");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", function() {
+        state.nodes = state.nodes.filter(function(n) { return n.id !== node.id; });
+        state.edges = state.edges.filter(function(e) { return e.source !== node.id && e.target !== node.id; });
+        selectedId = null;
+        editingNodeId = null;
+        saveState();
+        rebuildAll();
+        showStatus("Nodul \"" + node.title + "\" a fost sters.");
+      });
+
+      topBtns.appendChild(editBtn);
+      topBtns.appendChild(delBtn);
+      detailsBox.appendChild(topBtns);
+
+      detailsBox.appendChild(el("hr", "divider"));
+
+      const related = [];
+      for (let i = 0; i < state.edges.length; i++) {
+        const e = state.edges[i];
+        if (e.source === node.id) {
+          const other = state.nodes.find(function(n) { return n.id === e.target; });
+          if (other) related.push({ index: i, other: other, label: e.label });
+        } else if (e.target === node.id) {
+          const other = state.nodes.find(function(n) { return n.id === e.source; });
+          if (other) related.push({ index: i, other: other, label: e.label });
         }
       }
 
-      document.getElementById("deleteNodeBtn").onclick = () => {
-        state.nodes = state.nodes.filter(n => n.id !== node.id);
-        state.edges = state.edges.filter(e => e.source !== node.id && e.target !== node.id);
-        selectedId = null;
-        rebuildAll();
-        showStatus(`Nodul "${node.title}" a fost sters.`);
-      };
+      detailsBox.appendChild(el("div", "node-date", "Conexiuni (" + related.length + "):"));
+      const connList = el("div", "conn-list");
+      if (related.length === 0) {
+        connList.appendChild(el("div", "empty", "Nicio conexiune inca."));
+      } else {
+        for (let i = 0; i < related.length; i++) {
+          const r = related[i];
+          const row = el("div", "conn-row");
+
+          const jumpBtn = el("button", "conn-item", r.other.title + " — (" + r.label + ")");
+          jumpBtn.type = "button";
+          jumpBtn.addEventListener("click", function() {
+            selectedId = r.other.id;
+            editingNodeId = null;
+            rebuildAll();
+          });
+
+          const rmEdgeBtn = el("button", "conn-del", "×");
+          rmEdgeBtn.type = "button";
+          rmEdgeBtn.title = "Sterge doar aceasta legatura";
+          rmEdgeBtn.addEventListener("click", function() {
+            state.edges.splice(r.index, 1);
+            saveState();
+            rebuildAll();
+            showStatus("Legatura a fost stearsa.");
+          });
+
+          row.appendChild(jumpBtn);
+          row.appendChild(rmEdgeBtn);
+          connList.appendChild(row);
+        }
+      }
+      detailsBox.appendChild(connList);
+
+      const others = state.nodes.filter(function(n) { return n.id !== node.id; });
+      if (others.length > 0) {
+        const edgeForm = el("div", "inline-form");
+        const targetSel = document.createElement("select");
+        for (let i = 0; i < others.length; i++) {
+          const opt = document.createElement("option");
+          opt.value = others[i].id;
+          opt.textContent = "Leaga de: " + others[i].title;
+          targetSel.appendChild(opt);
+        }
+        const labelRow = el("div", "mini-row");
+        const lblIn = document.createElement("input");
+        lblIn.type = "text";
+        lblIn.placeholder = "Eticheta (ex: depinde de)";
+        const addEdgeBtn = el("button", "small ok", "+ Leaga");
+        addEdgeBtn.type = "button";
+        addEdgeBtn.style.flex = "0 0 auto";
+        addEdgeBtn.addEventListener("click", function() {
+          const tgtId = targetSel.value;
+          const lbl = lblIn.value.trim() || "legat de";
+          if (!tgtId) return;
+          state.edges.push({ source: node.id, target: tgtId, label: lbl });
+          saveState();
+          rebuildAll();
+          kickSimulation(90);
+          showStatus("Legatura adaugata.");
+        });
+
+        labelRow.appendChild(lblIn);
+        labelRow.appendChild(addEdgeBtn);
+        edgeForm.appendChild(targetSel);
+        edgeForm.appendChild(labelRow);
+        detailsBox.appendChild(edgeForm);
+      }
     }
 
-    function createSvgEl(tag, attrs = {}) {
-      const el = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-      return el;
+    function createSvgEl(tag, attrs) {
+      const node = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        const keys = Object.keys(attrs);
+        for (let i = 0; i < keys.length; i++) {
+          node.setAttribute(keys[i], attrs[keys[i]]);
+        }
+      }
+      return node;
     }
 
     function rebuildGraph() {
@@ -522,15 +1088,20 @@
       nodeEls = new Map();
       edgeEls = [];
 
-      const { dupIds } = getDuplicateIds();
+      const dupInfo = getDuplicateInfo();
+      const dupIds = dupInfo.dupIds;
       const edgeGroup = createSvgEl("g");
       const nodeGroup = createSvgEl("g");
       svg.appendChild(edgeGroup);
       svg.appendChild(nodeGroup);
 
-      const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+      const nodeMap = new Map();
+      for (let i = 0; i < state.nodes.length; i++) {
+        nodeMap.set(state.nodes[i].id, state.nodes[i]);
+      }
 
-      for (const e of state.edges) {
+      for (let i = 0; i < state.edges.length; i++) {
+        const e = state.edges[i];
         const a = nodeMap.get(e.source);
         const b = nodeMap.get(e.target);
         if (!a || !b) continue;
@@ -552,11 +1123,12 @@
 
         edgeGroup.appendChild(line);
         edgeGroup.appendChild(label);
-        edgeEls.push({ e, a, b, line, label });
+        edgeEls.push({ e: e, a: a, b: b, line: line, label: label });
       }
 
-      for (const n of state.nodes) {
-        const info = TYPES[n.type];
+      for (let i = 0; i < state.nodes.length; i++) {
+        const n = state.nodes[i];
+        const info = TYPES[n.type] || TYPES.conversatie;
         const match = nodeMatches(n);
         const isSel = n.id === selectedId;
         const isDup = dupIds.has(n.id);
@@ -574,7 +1146,7 @@
         });
         if (isDup) circle.setAttribute("stroke-dasharray", "4 2");
 
-        const shortTitle = n.title.length > 22 ? n.title.slice(0, 20) + "…" : n.title;
+        const shortTitle = n.title.length > 22 ? n.title.slice(0, 20) + "..." : n.title;
         const text = createSvgEl("text", {
           y: 33,
           fill: "#e8eefc",
@@ -587,12 +1159,16 @@
         g.appendChild(circle);
         g.appendChild(text);
 
-        g.addEventListener("pointerdown", (evt) => {
+        g.addEventListener("pointerdown", function(evt) {
           evt.stopPropagation();
           dragNode = n;
-          selectedId = n.id;
+          dragMoved = false;
+          if (selectedId !== n.id) {
+            selectedId = n.id;
+            editingNodeId = null;
+          }
           g.style.cursor = "grabbing";
-          svg.setPointerCapture(evt.pointerId);
+          try { svg.setPointerCapture(evt.pointerId); } catch (e) {}
           renderDetails();
           refreshHighlight();
         });
@@ -605,8 +1181,9 @@
     }
 
     function refreshHighlight() {
-      const { dupIds } = getDuplicateIds();
-      for (const n of state.nodes) {
+      const dupIds = getDuplicateInfo().dupIds;
+      for (let i = 0; i < state.nodes.length; i++) {
+        const n = state.nodes[i];
         const g = nodeEls.get(n.id);
         if (!g) continue;
         const isSel = n.id === selectedId;
@@ -616,7 +1193,8 @@
         circle.setAttribute("stroke", isDup ? "#ef4444" : (isSel ? "#ffffff" : "#0b1020"));
         circle.setAttribute("stroke-width", isDup ? 3.5 : (isSel ? 3 : 2));
       }
-      for (const item of edgeEls) {
+      for (let i = 0; i < edgeEls.length; i++) {
+        const item = edgeEls[i];
         const active = nodeMatches(item.a) && nodeMatches(item.b);
         const isSel = selectedId && (item.e.source === selectedId || item.e.target === selectedId);
         item.line.setAttribute("stroke", isSel ? "#38bdf8" : "#3a4c7a");
@@ -627,7 +1205,8 @@
     }
 
     function updatePositions() {
-      for (const item of edgeEls) {
+      for (let i = 0; i < edgeEls.length; i++) {
+        const item = edgeEls[i];
         item.line.setAttribute("x1", item.a.x);
         item.line.setAttribute("y1", item.a.y);
         item.line.setAttribute("x2", item.b.x);
@@ -635,9 +1214,10 @@
         item.label.setAttribute("x", (item.a.x + item.b.x) / 2);
         item.label.setAttribute("y", (item.a.y + item.b.y) / 2 - 4);
       }
-      for (const n of state.nodes) {
+      for (let i = 0; i < state.nodes.length; i++) {
+        const n = state.nodes[i];
         const g = nodeEls.get(n.id);
-        if (g) g.setAttribute("transform", `translate(${n.x}, ${n.y})`);
+        if (g) g.setAttribute("transform", "translate(" + n.x + ", " + n.y + ")");
       }
     }
 
@@ -651,22 +1231,30 @@
       return { x: p.x, y: p.y };
     }
 
-    svg.addEventListener("pointermove", (evt) => {
+    svg.addEventListener("pointermove", function(evt) {
       if (!dragNode) return;
       const p = toSvgPoint(evt);
       dragNode.x = clamp(p.x, 70, 830);
       dragNode.y = clamp(p.y, 55, 545);
       dragNode.vx = 0;
       dragNode.vy = 0;
+      dragMoved = true;
       updatePositions();
-      kickSimulation(30);
+      kickSimulation(24);
     });
 
-    function stopDrag() {
+    function stopDrag(evt) {
       if (!dragNode) return;
       const g = nodeEls.get(dragNode.id);
       if (g) g.style.cursor = "grab";
+      if (evt && typeof evt.pointerId === "number") {
+        try { svg.releasePointerCapture(evt.pointerId); } catch (e) {}
+      }
+      if (dragMoved) {
+        saveState();
+      }
       dragNode = null;
+      dragMoved = false;
     }
 
     svg.addEventListener("pointerup", stopDrag);
@@ -674,16 +1262,20 @@
 
     function stepPhysics() {
       const nodes = state.nodes;
-      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const nodeMap = new Map();
+      for (let i = 0; i < nodes.length; i++) {
+        nodeMap.set(nodes[i].id, nodes[i]);
+      }
 
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
-          const a = nodes[i], b = nodes[j];
+          const a = nodes[i];
+          const b = nodes[j];
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const dist = Math.hypot(dx, dy) || 1;
-          if (dist < 220) {
-            const force = (220 - dist) * 0.025;
+          if (dist < 225) {
+            const force = (225 - dist) * 0.025;
             const fx = (dx / dist) * force;
             const fy = (dy / dist) * force;
             a.vx -= fx; a.vy -= fy;
@@ -692,7 +1284,8 @@
         }
       }
 
-      for (const e of state.edges) {
+      for (let i = 0; i < state.edges.length; i++) {
+        const e = state.edges[i];
         const a = nodeMap.get(e.source);
         const b = nodeMap.get(e.target);
         if (!a || !b) continue;
@@ -706,7 +1299,8 @@
         b.vx -= fx; b.vy -= fy;
       }
 
-      for (const n of nodes) {
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
         if (n === dragNode) continue;
         n.vx += (450 - n.x) * 0.006;
         n.vy += (300 - n.y) * 0.006;
@@ -729,58 +1323,82 @@
       rafId = requestAnimationFrame(loop);
     }
 
-    function kickSimulation(frames = 90) {
-      energy = Math.max(energy, frames);
+    function kickSimulation(frames) {
+      energy = Math.max(energy, frames || 90);
       if (!rafId) rafId = requestAnimationFrame(loop);
     }
 
+    function updateStatsLine() {
+      const dupGroups = getDuplicateInfo().dupGroups;
+      const savedPart = lastSavedStr ? (" • Salvat local: " + lastSavedStr) : "";
+      statsText.textContent = state.nodes.length + " noduri • " + state.edges.length + " conexiuni • " + dupGroups.length + " duplicate" + savedPart;
+    }
+
     function rebuildAll() {
-      const { dupNames } = getDuplicateIds();
-      statsText.textContent = `${state.nodes.length} noduri • ${state.edges.length} conexiuni • ${dupNames.length} duplicate`;
+      const dupGroups = getDuplicateInfo().dupGroups;
+      updateStatsLine();
       renderFilters();
       renderSelectOptions();
-      renderDuplicateAlert(dupNames);
+      renderDuplicateAlert(dupGroups);
+      renderQuickCaptureInbox();
       renderDetails();
       rebuildGraph();
     }
 
     searchInput.addEventListener("input", rebuildGraph);
 
-    document.getElementById("addForm").addEventListener("submit", (evt) => {
+    relayoutBtn.addEventListener("click", function() {
+      kickSimulation(180);
+      setTimeout(saveState, 900);
+    });
+
+    importAllQcBtn.addEventListener("click", function() {
+      importQcItems(readUnimportedQcNotes());
+    });
+
+    document.getElementById("addForm").addEventListener("submit", function(evt) {
       evt.preventDefault();
       const title = document.getElementById("newTitle").value.trim();
       if (!title) return;
       const id = "n" + Date.now();
-      const type = document.getElementById("newType").value;
+      const type = newTypeSelect.value;
       const note = document.getElementById("newNote").value.trim();
       const targetId = newLinkTo.value;
       const label = document.getElementById("newLinkLabel").value.trim() || "legat de";
 
       state.nodes.push({
-        id,
-        title,
-        type,
+        id: id,
+        title: title,
+        type: TYPES[type] ? type : "conversatie",
         date: new Date().toISOString().slice(0, 10),
-        note,
+        note: note,
         x: 450 + (Math.random() - 0.5) * 120,
         y: 300 + (Math.random() - 0.5) * 120,
         vx: 0,
         vy: 0
       });
 
-      if (targetId) state.edges.push({ source: id, target: targetId, label });
+      if (targetId) state.edges.push({ source: id, target: targetId, label: label });
 
       evt.target.reset();
+      fillTypeSelect(newTypeSelect, "proiect");
       selectedId = id;
+      editingNodeId = null;
+      saveState();
       rebuildAll();
       kickSimulation(120);
-      showStatus(`Am adaugat "${title}".`);
+      showStatus("Am adaugat \"" + title + "\".");
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
+    document.getElementById("exportBtn").addEventListener("click", function() {
       const clean = {
-        nodes: state.nodes.map(({ id, title, type, date, note }) => ({ id, title, type, date, note })),
-        edges: state.edges.map(({ source, target, label }) => ({ source, target, label }))
+        nodes: state.nodes.map(function(n) {
+          return { id: n.id, title: n.title, type: n.type, date: n.date, note: n.note };
+        }),
+        edges: state.edges.map(function(e) {
+          return { source: e.source, target: e.target, label: e.label };
+        }),
+        importedQcIds: state.importedQcIds.slice()
       };
       const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -792,34 +1410,53 @@
       showStatus("Fisierul alfred-memory-graph.json a fost descarcat.");
     });
 
-    document.getElementById("importInput").addEventListener("change", (evt) => {
+    document.getElementById("importInput").addEventListener("change", function(evt) {
       const file = evt.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = function() {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || !Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
             throw new Error("Format invalid");
           }
-          loadData(parsed);
-          showStatus(`Am incarcat ${state.nodes.length} noduri din ${file.name}.`);
-        } catch {
-          showStatus("Nu am putut citi fisierul JSON. Trebuie sa contina 'nodes' si 'edges'.", false);
+          hydrateData(parsed, false);
+          saveState();
+          rebuildAll();
+          kickSimulation(180);
+          showStatus("Am incarcat " + state.nodes.length + " noduri din " + file.name + ".");
+        } catch (e) {
+          showStatus("Nu am putut citi fisierul JSON. Trebuie sa contina nodes si edges.", false);
         }
       };
       reader.readAsText(file);
       evt.target.value = "";
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("resetBtn").addEventListener("click", function() {
+      if (!window.confirm("Sigur vrei sa stergi modificarile locale si sa revii la datele demo?")) return;
       activeFilter = "all";
       searchInput.value = "";
-      loadData(DEFAULT_DATA);
-      showStatus("Datele de test au fost resetate.");
+      hydrateData(DEFAULT_DATA, false);
+      saveState();
+      rebuildAll();
+      kickSimulation(180);
+      showStatus("Datele demo au fost resetate.");
     });
 
-    loadData(DEFAULT_DATA);
+    window.addEventListener("storage", function(ev) {
+      if (ev.key === QC_KEY) renderQuickCaptureInbox();
+    });
+
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        const ch = new BroadcastChannel("alfred_tv_hud_sync");
+        ch.addEventListener("message", renderQuickCaptureInbox);
+      } catch (e) {}
+    }
+
+    fillTypeSelect(newTypeSelect, "proiect");
+    loadInitialState();
   </script>
 </body>
 </html>
