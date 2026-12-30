@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.L.F.R.E.D. — Knowledge Graph</title>
+  <title>A.L.F.R.E.D. — Knowledge Graph 3D</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --panel-2: #192233;
-      --border: #2a364d;
-      --text: #f3f6fb;
-      --muted: #93a2bd;
-      --cyan: #38bdf8;
-      --amber: #ffb020;
+      --bg: #13161d;
+      --panel: #191d26;
+      --panel-2: #212633;
+      --border: #333a4a;
+      --border-amber: rgba(255, 160, 48, 0.32);
+      --text: #f5f2eb;
+      --muted: #9da4b4;
+      --amber: #ff9f2e;
+      --gold: #ffd48a;
+      --orange: #ff6b1a;
       --green: #34d399;
-      --purple: #a78bfa;
-      --pink: #f472b6;
       --danger: #ef4444;
     }
 
@@ -24,7 +24,8 @@
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top center, #141f35 0%, var(--bg) 52%);
+      background:
+        radial-gradient(circle at 38% 36%, rgba(255, 130, 20, 0.11) 0%, rgba(23, 27, 34, 0.96) 44%, #101319 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -38,7 +39,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 13px 20px;
-      background: var(--panel);
+      background: rgba(22, 26, 34, 0.94);
       border-bottom: 1px solid var(--border);
     }
 
@@ -61,9 +62,9 @@
       transition: 0.15s ease;
     }
 
-    .back-link:hover { border-color: var(--cyan); }
+    .back-link:hover { border-color: var(--amber); color: var(--gold); }
 
-    header h1 { font-size: 18px; letter-spacing: 0.3px; }
+    header h1 { font-size: 18px; letter-spacing: 0.35px; }
     header p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .header-actions {
@@ -73,7 +74,7 @@
     }
 
     main {
-      max-width: 1400px;
+      max-width: 1440px;
       width: 100%;
       margin: 0 auto;
       padding: 15px;
@@ -116,9 +117,9 @@
     .route-pill {
       font-family: Consolas, "Courier New", monospace;
       font-size: 11px;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--gold);
+      background: rgba(255, 159, 46, 0.12);
+      border: 1px solid rgba(255, 159, 46, 0.38);
       padding: 2px 8px;
       border-radius: 999px;
     }
@@ -142,26 +143,35 @@
       transition: 0.15s ease;
     }
 
-    button:hover { border-color: var(--cyan); }
+    button:hover { border-color: var(--amber); color: var(--gold); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #041320; }
-    button.primary:hover { background: var(--cyan); }
-    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
-    button.ok:hover { background: rgba(52, 211, 153, 0.28); }
-    button.warn { background: rgba(255, 176, 32, 0.16); border-color: var(--amber); color: #fde68a; }
-    button.warn:hover { background: rgba(255, 176, 32, 0.28); }
+    button.primary {
+      background: linear-gradient(135deg, #ff8c1a, #ffb03a);
+      border-color: #ff9f2e;
+      color: #161108;
+    }
+    button.primary:hover { filter: brightness(1.08); color: #161108; }
+    button.ok { background: rgba(52, 211, 153, 0.15); border-color: var(--green); color: #a7f3d0; }
+    button.ok:hover { background: rgba(52, 211, 153, 0.28); color: #d1fae5; }
+    button.warn { background: rgba(255, 159, 46, 0.16); border-color: var(--amber); color: #fde6b4; }
+    button.warn:hover { background: rgba(255, 159, 46, 0.28); color: #fff2d6; }
     button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fecaca; }
-    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); color: #fee2e2; }
     button.small { padding: 6px 10px; font-size: 11.5px; }
+    button.active {
+      background: rgba(255, 159, 46, 0.2);
+      border-color: var(--amber);
+      color: var(--gold);
+    }
 
     .layout {
       display: grid;
-      grid-template-columns: 1.65fr 0.9fr;
+      grid-template-columns: 1.7fr 0.92fr;
       gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 1020px) {
+    @media (max-width: 1040px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -174,17 +184,22 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 11px;
     }
 
+    .card.sphere-card {
+      border-color: var(--border-amber);
+      box-shadow: 0 0 42px rgba(255, 128, 16, 0.08);
+    }
+
     .card h2 {
-      font-size: 12.5px;
+      font-size: 12px;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.75px;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -213,31 +228,130 @@
     }
 
     textarea { min-height: 70px; resize: vertical; line-height: 1.4; }
-    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--amber); }
 
-    .toolbar input[type="text"] { max-width: 210px; padding: 6px 10px; font-size: 12px; }
-    .toolbar select { width: auto; min-width: 140px; padding: 6px 9px; font-size: 12px; }
+    .toolbar input[type="text"] { max-width: 205px; padding: 6px 10px; font-size: 12px; }
+    .toolbar select { width: auto; min-width: 148px; padding: 6px 9px; font-size: 12px; }
 
-    .canvas-wrap {
-      background: #080c14;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      overflow: hidden;
-      position: relative;
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
     }
 
-    #graphSvg {
+    .sphere-wrap {
+      position: relative;
       width: 100%;
-      height: 500px;
-      display: block;
+      height: 560px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 159, 46, 0.24);
+      background: radial-gradient(circle at 50% 44%, #2c241d 0%, #1d2129 42%, #15181f 100%);
       touch-action: none;
       user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .sphere-wrap { height: 430px; }
+    }
+
+    #sphereCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #sphereCanvas:active { cursor: grabbing; }
+
+    .center-overlay {
+      position: absolute;
+      left: 50%;
+      top: 43.5%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .center-overlay.hidden { opacity: 0; }
+
+    .center-title {
+      font-size: clamp(26px, 4.1vw, 48px);
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8), 0 0 24px rgba(255, 165, 60, 0.42);
+      line-height: 1.05;
+    }
+
+    .center-sub {
+      margin-top: 5px;
+      font-size: clamp(12px, 1.35vw, 17px);
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #f3cd8a;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .center-status {
+      margin-top: 7px;
+      font-size: clamp(10px, 0.95vw, 12px);
+      font-weight: 800;
+      letter-spacing: 2.6px;
+      color: #ffab3b;
+      text-shadow: 0 0 12px rgba(255, 150, 30, 0.75), 0 1px 8px rgba(0, 0, 0, 0.9);
+      animation: statusPulse 2.8s ease-in-out infinite;
+    }
+
+    .center-status.offline {
+      color: #fb7185;
+      text-shadow: 0 0 12px rgba(239, 68, 68, 0.55), 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.62; }
+    }
+
+    .node-tooltip {
+      position: absolute;
+      pointer-events: none;
+      max-width: 260px;
+      background: rgba(18, 21, 28, 0.94);
+      border: 1px solid rgba(255, 165, 60, 0.55);
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      font-size: 12px;
+      line-height: 1.35;
+      display: none;
+      z-index: 10;
+    }
+
+    .node-tooltip.show { display: block; }
+    .tt-title { font-weight: 700; color: #fff6e5; margin-bottom: 2px; }
+    .tt-type { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #ffba52; margin-bottom: 4px; }
+    .tt-note { font-size: 11px; color: #c7cbd6; white-space: pre-wrap; word-break: break-word; }
+
+    .sphere-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      font-size: 11px;
+      color: rgba(245, 224, 185, 0.65);
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
     .graph-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 11px;
       font-size: 11.5px;
       color: var(--muted);
     }
@@ -249,8 +363,8 @@
     }
 
     .legend-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
     }
 
@@ -291,16 +405,18 @@
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
+      background: rgba(255, 159, 46, 0.16);
+      color: var(--gold);
     }
 
     .badge.memorie { background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
     .badge.proiect { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
-    .badge.concept { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
-    .badge.persoana { background: rgba(255, 176, 32, 0.2); color: #fde68a; }
-    .badge.task { background: rgba(244, 114, 182, 0.2); color: #fbcfe8; }
-    .badge.local { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+    .badge.concept { background: rgba(196, 181, 253, 0.2); color: #ede9fe; }
+    .badge.persoana { background: rgba(255, 176, 32, 0.22); color: #fde68a; }
+    .badge.task { background: rgba(251, 146, 60, 0.22); color: #fed7aa; }
+    .badge.decizie { background: rgba(250, 204, 21, 0.2); color: #fef08a; }
+    .badge.preferinta { background: rgba(244, 114, 182, 0.2); color: #fbcfe8; }
+    .badge.conversatie { background: rgba(251, 113, 133, 0.2); color: #fecdd3; }
 
     .detail-meta {
       display: flex;
@@ -310,15 +426,15 @@
     }
 
     .detail-title {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
-      color: var(--text);
+      color: #fff6e6;
     }
 
     .detail-note {
       font-size: 13px;
       line-height: 1.45;
-      color: #dce5f7;
+      color: #e4e2dc;
       white-space: pre-wrap;
       word-break: break-word;
       background: var(--panel-2);
@@ -347,43 +463,18 @@
       font-size: 12px;
     }
 
+    .edge-item.clickable { cursor: pointer; transition: 0.15s ease; }
+    .edge-item.clickable:hover { border-color: var(--amber); background: rgba(255, 159, 46, 0.08); }
+
     .edge-text {
       line-height: 1.35;
-      color: #e2e8f8;
+      color: #ece9e2;
       word-break: break-word;
     }
 
     .edge-rel {
       color: var(--amber);
       font-weight: 600;
-    }
-
-    .node-group { cursor: grab; }
-    .node-group:active { cursor: grabbing; }
-    .node-label {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      fill: #f3f6fb;
-      text-anchor: middle;
-      pointer-events: none;
-      paint-order: stroke;
-      stroke: #080c14;
-      stroke-width: 4px;
-      stroke-linejoin: round;
-    }
-
-    .edge-label-svg {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      font-size: 10.5px;
-      font-weight: 600;
-      fill: #fde68a;
-      text-anchor: middle;
-      pointer-events: none;
-      paint-order: stroke;
-      stroke: #080c14;
-      stroke-width: 4px;
-      stroke-linejoin: round;
     }
 
     .empty {
@@ -401,8 +492,8 @@
       <a class="back-link" href="../3-tv-hud/">TV HUD</a>
       <a class="back-link" href="../4-quick-capture/">Quick Capture</a>
       <div>
-        <h1>A.L.F.R.E.D. — Knowledge Graph</h1>
-        <p id="saveNote">Conectat cu baza de date locala alfred.db (cu fallback in browser)</p>
+        <h1>A.L.F.R.E.D. — Knowledge Graph 3D</h1>
+        <p id="saveNote">Sfera holografica conectata cu alfred.db (cu fallback in browser)</p>
       </div>
     </div>
     <div class="header-actions">
@@ -425,9 +516,9 @@
 
     <div class="layout">
       <div class="col">
-        <section class="card">
+        <section class="card sphere-card">
           <h2>
-            <span>Harta memoriei (trage nodurile ca sa le aranjezi)</span>
+            <span>Sfera neurala 3D (fiecare bulina luminoasa = un nod)</span>
             <span id="graphStatsBadge">0 noduri • 0 legaturi</span>
           </h2>
 
@@ -438,38 +529,46 @@
               <option value="memorie">Memorie / Lectii</option>
               <option value="proiect">Proiect</option>
               <option value="concept">Concept</option>
+              <option value="decizie">Decizie</option>
               <option value="persoana">Persoana</option>
+              <option value="preferinta">Preferinta</option>
+              <option value="conversatie">Conversatie</option>
               <option value="task">Task</option>
             </select>
-            <button id="autoLayoutBtn" type="button" class="small">Aranjeaza automat</button>
+            <button id="toggleRotateBtn" type="button" class="small active">Rotire: ON</button>
+            <button id="resetCamBtn" type="button" class="small">Centreaza</button>
+            <label class="check-label">
+              <input id="showCenterTextCheck" type="checkbox" checked />
+              <span>Text central</span>
+            </label>
           </div>
 
-          <div class="canvas-wrap">
-            <svg id="graphSvg" viewBox="0 0 920 520" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
-                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#182235" stroke-width="1" />
-                </pattern>
-                <marker id="arrowDefault" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5f82" />
-                </marker>
-                <marker id="arrowActive" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
-                </marker>
-              </defs>
-              <rect width="920" height="520" fill="url(#gridPattern)" />
-              <g id="edgesLayer"></g>
-              <g id="nodesLayer"></g>
-            </svg>
+          <div id="sphereWrap" class="sphere-wrap">
+            <canvas id="sphereCanvas"></canvas>
+            <div id="centerOverlay" class="center-overlay">
+              <div class="center-title">A.L.F.R.E.D.</div>
+              <div class="center-sub">MARK IV</div>
+              <div id="centerStatusText" class="center-status offline">CONECTARE...</div>
+            </div>
+            <div id="nodeTooltip" class="node-tooltip">
+              <div id="ttTitle" class="tt-title"></div>
+              <div id="ttType" class="tt-type"></div>
+              <div id="ttNote" class="tt-note"></div>
+            </div>
+            <div class="sphere-hint">Trage ca sa rotesti • Rotita pentru zoom • Click pe bulina pentru detalii</div>
           </div>
 
           <div class="graph-legend">
             <span class="legend-item"><span class="legend-dot" style="background:#34d399;"></span>Memorie</span>
             <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Proiect</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#a78bfa;"></span>Concept</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#c4b5fd;"></span>Concept</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#facc15;"></span>Decizie</span>
             <span class="legend-item"><span class="legend-dot" style="background:#ffb020;"></span>Persoana</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#f472b6;"></span>Task</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f472b6;"></span>Preferinta</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#fb7185;"></span>Conversatie</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#fb923c;"></span>Task</span>
           </div>
+
           <div id="feedback" class="feedback"></div>
         </section>
 
@@ -485,9 +584,9 @@
       </div>
 
       <div class="col">
-        <section class="card" id="detailCard">
+        <section class="card">
           <h2><span>Nod selectat</span></h2>
-          <div id="detailEmpty" class="empty">Da click pe un nod din harta ca sa ii vezi detaliile, nota completa si conexiunile.</div>
+          <div id="detailEmpty" class="empty">Da click pe o bulina de pe sfera ca sa ii vezi detaliile, nota completa si conexiunile.</div>
           <div id="detailContent" style="display:none; flex-direction:column; gap:9px;">
             <div class="detail-meta">
               <span id="detailId" class="route-pill"></span>
@@ -504,7 +603,7 @@
           <h2><span>1. Adauga nod nou</span></h2>
           <div class="field">
             <label for="nodeTitleInput">Titlu</label>
-            <input id="nodeTitleInput" type="text" placeholder="Ex: A.L.F.R.E.D. Mark IV" />
+            <input id="nodeTitleInput" type="text" placeholder="Ex: Approval Gates" />
           </div>
           <div class="field">
             <label for="nodeTypeSelect">Tip</label>
@@ -512,7 +611,10 @@
               <option value="memorie">Memorie / Lectie</option>
               <option value="proiect">Proiect</option>
               <option value="concept">Concept</option>
+              <option value="decizie">Decizie</option>
               <option value="persoana">Persoana</option>
+              <option value="preferinta">Preferinta</option>
+              <option value="conversatie">Conversatie</option>
               <option value="task">Task</option>
             </select>
           </div>
@@ -537,7 +639,7 @@
           </div>
           <div class="field">
             <label for="edgeLabelInput">Tip legatura (eticheta)</label>
-            <input id="edgeLabelInput" type="text" placeholder="Ex: invatat din, depinde de, face parte din" />
+            <input id="edgeLabelInput" type="text" placeholder="Ex: invatat din, impune, extinde" />
           </div>
           <button id="addEdgeBtn" type="button" class="ok">Creeaza legatura</button>
         </section>
@@ -548,10 +650,6 @@
   <script>
     const BACKEND_URL = "http://127.0.0.1:8000";
     const LOCAL_KEY = "alfred_knowledge_graph_v1";
-    const POS_KEY = "alfred_kg_positions_v1";
-    const SVG_NS = "http://www.w3.org/2000/svg";
-    const VIEW_W = 920;
-    const VIEW_H = 520;
 
     const saveNote = document.getElementById("saveNote");
     const exportBtn = document.getElementById("exportBtn");
@@ -564,10 +662,19 @@
     const graphStatsBadge = document.getElementById("graphStatsBadge");
     const searchInput = document.getElementById("searchInput");
     const typeFilter = document.getElementById("typeFilter");
-    const autoLayoutBtn = document.getElementById("autoLayoutBtn");
-    const graphSvg = document.getElementById("graphSvg");
-    const edgesLayer = document.getElementById("edgesLayer");
-    const nodesLayer = document.getElementById("nodesLayer");
+    const toggleRotateBtn = document.getElementById("toggleRotateBtn");
+    const resetCamBtn = document.getElementById("resetCamBtn");
+    const showCenterTextCheck = document.getElementById("showCenterTextCheck");
+
+    const sphereWrap = document.getElementById("sphereWrap");
+    const sphereCanvas = document.getElementById("sphereCanvas");
+    const ctx = sphereCanvas.getContext("2d");
+    const centerOverlay = document.getElementById("centerOverlay");
+    const centerStatusText = document.getElementById("centerStatusText");
+    const nodeTooltip = document.getElementById("nodeTooltip");
+    const ttTitle = document.getElementById("ttTitle");
+    const ttType = document.getElementById("ttType");
+    const ttNote = document.getElementById("ttNote");
     const feedback = document.getElementById("feedback");
 
     const edgesCountBadge = document.getElementById("edgesCountBadge");
@@ -595,9 +702,12 @@
     const TYPE_COLORS = {
       memorie: "#34d399",
       proiect: "#38bdf8",
-      concept: "#a78bfa",
+      concept: "#c4b5fd",
+      decizie: "#facc15",
       persoana: "#ffb020",
-      task: "#f472b6"
+      preferinta: "#f472b6",
+      conversatie: "#fb7185",
+      task: "#fb923c"
     };
 
     let backendOnline = false;
@@ -605,8 +715,7 @@
     let nodes = [];
     let edges = [];
     let selectedNodeId = null;
-    let savedPositions = {};
-    let dragState = null;
+    let hoveredNodeId = null;
 
     const apiConfig = {
       discovered: false,
@@ -623,6 +732,110 @@
       edgeRequired: []
     };
 
+    // ================= 3D SPHERE STATE =================
+    let canvasW = 800;
+    let canvasH = 560;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let yaw = 0.35;
+    let pitch = 0.14;
+    let velYaw = 0;
+    let velPitch = 0;
+    let zoom = 1.0;
+    let autoRotate = true;
+    let targetCam = null;
+
+    let pointerDown = false;
+    let pointerMoved = false;
+    let lastPtrX = 0;
+    let lastPtrY = 0;
+    let startPtrX = 0;
+    let startPtrY = 0;
+    let pointerCanvasX = -999;
+    let pointerCanvasY = -999;
+    let lastRenderedNodes = [];
+    let lastFrameTime = performance.now();
+
+    // Structural geodesic lattice vertices + edges
+    const MESH_COUNT = 64;
+    const meshPoints = [];
+    const meshEdges = [];
+    (function buildGeodesicMesh() {
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < MESH_COUNT; i++) {
+        const y = 1 - (i / (MESH_COUNT - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = golden * i;
+        meshPoints.push({
+          x: Math.cos(theta) * r,
+          y: y,
+          z: Math.sin(theta) * r,
+          size: (i % 7 === 0) ? 2.4 : ((i % 3 === 0) ? 1.7 : 1.15),
+          bright: (i % 7 === 0)
+        });
+      }
+      const seen = new Set();
+      for (let i = 0; i < MESH_COUNT; i++) {
+        const dists = [];
+        for (let j = 0; j < MESH_COUNT; j++) {
+          if (i === j) continue;
+          const dx = meshPoints[i].x - meshPoints[j].x;
+          const dy = meshPoints[i].y - meshPoints[j].y;
+          const dz = meshPoints[i].z - meshPoints[j].z;
+          dists.push({ j: j, d: dx * dx + dy * dy + dz * dz });
+        }
+        dists.sort(function(a, b) { return a.d - b.d; });
+        const links = i % 5 === 0 ? 4 : 3;
+        for (let k = 0; k < links; k++) {
+          const j = dists[k].j;
+          const key = i < j ? (i + "_" + j) : (j + "_" + i);
+          if (!seen.has(key)) {
+            seen.add(key);
+            meshEdges.push([i, j]);
+          }
+        }
+      }
+    })();
+
+    // Ambient floating golden dust particles
+    const dustParticles = [];
+    for (let i = 0; i < 48; i++) {
+      dustParticles.push({
+        angle: Math.random() * Math.PI * 2,
+        radFactor: 1.05 + Math.random() * 0.85,
+        yFactor: (Math.random() - 0.5) * 1.9,
+        size: 0.9 + Math.random() * 2.1,
+        speed: 0.04 + Math.random() * 0.09,
+        phase: Math.random() * Math.PI * 2,
+        front: Math.random() > 0.5
+      });
+    }
+
+    // Two graceful tilted orbital rings with glowing orbs
+    const ORBITS = [
+      {
+        rxFactor: 1.56,
+        rzFactor: 1.05,
+        tiltX: -0.34,
+        tiltZ: 0.24,
+        lineAlpha: 0.72,
+        orbs: [
+          { theta: 2.35, speed: 0.32, radius: 13, core: "#fff7dc", glow: "#ffaa33" },
+          { theta: 5.2, speed: 0.32, radius: 9, core: "#fff0c4", glow: "#ff7e29" }
+        ]
+      },
+      {
+        rxFactor: 1.44,
+        rzFactor: 0.92,
+        tiltX: -0.44,
+        tiltZ: -0.56,
+        lineAlpha: 0.48,
+        orbs: [
+          { theta: 0.95, speed: -0.24, radius: 11, core: "#fff8e8", glow: "#ff9b2e" }
+        ]
+      }
+    ];
+
     function showFeedback(msg, isErr) {
       feedback.textContent = msg;
       feedback.className = "feedback" + (isErr ? " err" : "");
@@ -631,25 +844,12 @@
       }, 5000);
     }
 
-    function loadPositions() {
-      try {
-        const raw = localStorage.getItem(POS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") savedPositions = parsed;
-        }
-      } catch (e) {}
-    }
-
-    function persistPositions() {
-      try {
-        localStorage.setItem(POS_KEY, JSON.stringify(savedPositions));
-      } catch (e) {}
-    }
-
     function normalizeType(rawType) {
       const t = String(rawType || "memorie").toLowerCase();
       if (t.indexOf("proiect") !== -1 || t.indexOf("project") !== -1) return "proiect";
+      if (t.indexOf("deciz") !== -1 || t.indexOf("decision") !== -1) return "decizie";
+      if (t.indexOf("prefer") !== -1 || t.indexOf("pref") !== -1) return "preferinta";
+      if (t.indexOf("conv") !== -1 || t.indexOf("chat") !== -1 || t.indexOf("digest") !== -1) return "conversatie";
       if (t.indexOf("concept") !== -1 || t.indexOf("idea") !== -1 || t.indexOf("idee") !== -1) return "concept";
       if (t.indexOf("pers") !== -1 || t.indexOf("person") !== -1 || t.indexOf("people") !== -1 || t.indexOf("user") !== -1) return "persoana";
       if (t.indexOf("task") !== -1 || t.indexOf("todo") !== -1) return "task";
@@ -782,10 +982,10 @@
       return String(val);
     }
 
-    function buildNodePayload(title, type, note, x, y, preferredId) {
+    function buildNodePayload(title, type, note, preferredId) {
       const props = apiConfig.nodeProps;
       if (!props) {
-        return { title: title, type: type, note: note, x: x, y: y };
+        return { title: title, type: type, note: note };
       }
 
       const payload = {};
@@ -851,9 +1051,6 @@
           break;
         }
       }
-
-      if (keys.indexOf("x") !== -1) payload.x = Math.round(x);
-      if (keys.indexOf("y") !== -1) payload.y = Math.round(y);
 
       for (let i = 0; i < reqList.length; i++) {
         const k = reqList[i];
@@ -933,32 +1130,47 @@
       return undefined;
     }
 
-    function normalizeNode(raw, idx, total, isLocal) {
+    function assignSphereCoordinates(nodeArr) {
+      const total = nodeArr.length;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < total; i++) {
+        const y = total === 1 ? 0 : (1 - ((i + 0.5) / total) * 2) * 0.92;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = golden * i + 0.65;
+        nodeArr[i].ux = Math.cos(theta) * r;
+        nodeArr[i].uy = y;
+        nodeArr[i].uz = Math.sin(theta) * r;
+
+        // Precompute 2 nearest geodesic structural points to anchor this node in the web
+        const anchors = [];
+        for (let m = 0; m < meshPoints.length; m++) {
+          const dx = nodeArr[i].ux - meshPoints[m].x;
+          const dy = nodeArr[i].uy - meshPoints[m].y;
+          const dz = nodeArr[i].uz - meshPoints[m].z;
+          anchors.push({ m: m, d: dx * dx + dy * dy + dz * dz });
+        }
+        anchors.sort(function(a, b) { return a.d - b.d; });
+        nodeArr[i].anchors = [anchors[0].m, anchors[1].m];
+      }
+    }
+
+    function normalizeNode(raw, idx, isLocal) {
       const idRaw = pickField(raw, ["id", "node_id", "key", "slug"]);
       const id = idRaw !== undefined ? idRaw : ("n_" + idx);
       const idStr = String(id);
       const title = String(pickField(raw, ["title", "label", "name", "node_title", "summary"]) || ("Nod " + idStr));
       const type = normalizeType(pickField(raw, ["type", "kind", "node_type", "category", "group"]));
       const note = String(pickField(raw, ["note", "content", "description", "body", "details", "text", "value"]) || "");
-
-      let x = savedPositions[idStr] ? savedPositions[idStr].x : (typeof raw.x === "number" ? raw.x : NaN);
-      let y = savedPositions[idStr] ? savedPositions[idStr].y : (typeof raw.y === "number" ? raw.y : NaN);
-      if (isNaN(x) || isNaN(y) || (x === 0 && y === 0)) {
-        const angle = (2 * Math.PI * idx) / Math.max(total, 1) - Math.PI / 2;
-        const rx = total <= 1 ? 0 : Math.min(310, 120 + total * 18);
-        const ry = total <= 1 ? 0 : Math.min(180, 90 + total * 10);
-        x = VIEW_W / 2 + Math.cos(angle) * rx;
-        y = VIEW_H / 2 + Math.sin(angle) * ry;
-      }
-
       return {
         id: id,
         idStr: idStr,
         title: title,
         type: type,
         note: note,
-        x: Math.max(48, Math.min(VIEW_W - 48, x)),
-        y: Math.max(42, Math.min(VIEW_H - 42, y)),
+        ux: 0,
+        uy: 0,
+        uz: 1,
+        anchors: [],
         _localOnly: Boolean(isLocal)
       };
     }
@@ -1013,22 +1225,29 @@
       }
     }
 
-    function getVisibleNodes() {
-      const q = searchInput.value.trim().toLowerCase();
-      const tf = typeFilter.value;
-      return nodes.filter(function(n) {
-        if (tf !== "all" && n.type !== tf) return false;
-        if (q) {
-          const hay = (n.title + " " + n.note + " " + n.idStr).toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
-        }
-        return true;
-      });
-    }
-
     function shortText(txt, maxLen) {
       if (txt.length <= maxLen) return txt;
       return txt.slice(0, maxLen - 1) + "…";
+    }
+
+    function nodeMatchesFilter(node) {
+      const q = searchInput.value.trim().toLowerCase();
+      const tf = typeFilter.value;
+      if (tf !== "all" && node.type !== tf) return false;
+      if (q) {
+        const hay = (node.title + " " + node.note + " " + node.idStr).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }
+
+    function focusNodeOnSphere(nodeIdStr) {
+      const node = nodes.find(function(n) { return n.idStr === nodeIdStr; });
+      if (!node) return;
+      const desiredYaw = -Math.atan2(node.ux, node.uz);
+      const zAfterYaw = -node.ux * Math.sin(desiredYaw) + node.uz * Math.cos(desiredYaw);
+      const desiredPitch = Math.max(-1.05, Math.min(1.05, Math.atan2(node.uy, zAfterYaw)));
+      targetCam = { yaw: desiredYaw, pitch: desiredPitch };
     }
 
     function renderSelects() {
@@ -1038,11 +1257,11 @@
       edgeTargetSelect.innerHTML = "";
 
       if (nodes.length === 0) {
-        const opt1 = document.createElement("option");
-        opt1.value = "";
-        opt1.textContent = "(adauga intai noduri)";
-        edgeSourceSelect.appendChild(opt1);
-        edgeTargetSelect.appendChild(opt1.cloneNode(true));
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "(adauga intai noduri)";
+        edgeSourceSelect.appendChild(opt);
+        edgeTargetSelect.appendChild(opt.cloneNode(true));
         addEdgeBtn.disabled = true;
         return;
       }
@@ -1069,157 +1288,6 @@
       }
       addEdgeBtn.disabled = nodes.length < 2;
     }
-
-    function renderGraph() {
-      const visible = getVisibleNodes();
-      const visMap = {};
-      visible.forEach(function(n) { visMap[n.idStr] = n; });
-
-      graphStatsBadge.textContent = nodes.length + (nodes.length === 1 ? " nod" : " noduri") + " • " + edges.length + (edges.length === 1 ? " legatura" : " legaturi");
-
-      edgesLayer.innerHTML = "";
-      nodesLayer.innerHTML = "";
-
-      edges.forEach(function(e) {
-        const s = visMap[e.sourceStr];
-        const t = visMap[e.targetStr];
-        if (!s || !t) return;
-        const isHi = selectedNodeId !== null && (s.idStr === selectedNodeId || t.idStr === selectedNodeId);
-
-        const line = document.createElementNS(SVG_NS, "line");
-        line.setAttribute("x1", String(s.x));
-        line.setAttribute("y1", String(s.y));
-        line.setAttribute("x2", String(t.x));
-        line.setAttribute("y2", String(t.y));
-        line.setAttribute("stroke", isHi ? "#38bdf8" : "#3a4c6b");
-        line.setAttribute("stroke-width", isHi ? "2.6" : "1.8");
-        line.setAttribute("marker-end", isHi ? "url(#arrowActive)" : "url(#arrowDefault)");
-        line.setAttribute("opacity", selectedNodeId !== null && !isHi ? "0.35" : "0.95");
-        edgesLayer.appendChild(line);
-
-        const mx = (s.x + t.x) / 2;
-        const my = (s.y + t.y) / 2 - 6;
-        const lbl = document.createElementNS(SVG_NS, "text");
-        lbl.setAttribute("x", String(mx));
-        lbl.setAttribute("y", String(my));
-        lbl.setAttribute("class", "edge-label-svg");
-        lbl.setAttribute("opacity", selectedNodeId !== null && !isHi ? "0.25" : "0.95");
-        lbl.textContent = shortText(e.label, 20);
-        edgesLayer.appendChild(lbl);
-      });
-
-      visible.forEach(function(n) {
-        const g = document.createElementNS(SVG_NS, "g");
-        g.setAttribute("class", "node-group");
-        g.setAttribute("transform", "translate(" + n.x + "," + n.y + ")");
-
-        const isSel = selectedNodeId === n.idStr;
-        const color = TYPE_COLORS[n.type] || "#93a2bd";
-
-        if (isSel) {
-          const ring = document.createElementNS(SVG_NS, "circle");
-          ring.setAttribute("r", "24");
-          ring.setAttribute("fill", "none");
-          ring.setAttribute("stroke", "#ffffff");
-          ring.setAttribute("stroke-width", "2");
-          ring.setAttribute("stroke-dasharray", "4 3");
-          g.appendChild(ring);
-        }
-
-        const circle = document.createElementNS(SVG_NS, "circle");
-        circle.setAttribute("r", "18");
-        circle.setAttribute("fill", color);
-        circle.setAttribute("fill-opacity", "0.22");
-        circle.setAttribute("stroke", color);
-        circle.setAttribute("stroke-width", isSel ? "3" : "2.2");
-        g.appendChild(circle);
-
-        const dot = document.createElementNS(SVG_NS, "circle");
-        dot.setAttribute("r", "5.5");
-        dot.setAttribute("fill", color);
-        g.appendChild(dot);
-
-        const text = document.createElementNS(SVG_NS, "text");
-        text.setAttribute("y", "33");
-        text.setAttribute("class", "node-label");
-        text.textContent = shortText(n.title, 22);
-        g.appendChild(text);
-
-        g.addEventListener("pointerdown", function(ev) {
-          ev.stopPropagation();
-          const pt = clientToSvg(ev.clientX, ev.clientY);
-          dragState = {
-            node: n,
-            startX: pt.x,
-            startY: pt.y,
-            origX: n.x,
-            origY: n.y,
-            moved: false
-          };
-        });
-
-        nodesLayer.appendChild(g);
-      });
-
-      if (visible.length === 0) {
-        const emptyTxt = document.createElementNS(SVG_NS, "text");
-        emptyTxt.setAttribute("x", String(VIEW_W / 2));
-        emptyTxt.setAttribute("y", String(VIEW_H / 2));
-        emptyTxt.setAttribute("fill", "#6e81a1");
-        emptyTxt.setAttribute("font-size", "14");
-        emptyTxt.setAttribute("text-anchor", "middle");
-        emptyTxt.textContent = nodes.length === 0
-          ? "Niciun nod salvat inca — adauga primul nod in dreapta."
-          : "Niciun nod nu se potriveste filtrului.";
-        nodesLayer.appendChild(emptyTxt);
-      }
-    }
-
-    function clientToSvg(clientX, clientY) {
-      const ctm = graphSvg.getScreenCTM();
-      if (!ctm) return { x: 0, y: 0 };
-      const pt = graphSvg.createSVGPoint();
-      pt.x = clientX;
-      pt.y = clientY;
-      return pt.matrixTransform(ctm.inverse());
-    }
-
-    window.addEventListener("pointermove", function(ev) {
-      if (!dragState) return;
-      const pt = clientToSvg(ev.clientX, ev.clientY);
-      const dx = pt.x - dragState.startX;
-      const dy = pt.y - dragState.startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-        dragState.moved = true;
-      }
-      if (dragState.moved) {
-        dragState.node.x = Math.max(40, Math.min(VIEW_W - 40, dragState.origX + dx));
-        dragState.node.y = Math.max(36, Math.min(VIEW_H - 36, dragState.origY + dy));
-        renderGraph();
-      }
-    });
-
-    window.addEventListener("pointerup", function() {
-      if (!dragState) return;
-      const st = dragState;
-      dragState = null;
-      if (st.moved) {
-        savedPositions[st.node.idStr] = { x: Math.round(st.node.x), y: Math.round(st.node.y) };
-        persistPositions();
-      } else {
-        selectedNodeId = selectedNodeId === st.node.idStr ? null : st.node.idStr;
-        renderGraph();
-        renderDetail();
-      }
-    });
-
-    graphSvg.addEventListener("pointerdown", function() {
-      if (selectedNodeId !== null) {
-        selectedNodeId = null;
-        renderGraph();
-        renderDetail();
-      }
-    });
 
     function renderDetail() {
       const node = selectedNodeId !== null ? nodes.find(function(n) { return n.idStr === selectedNodeId; }) : null;
@@ -1250,20 +1318,25 @@
           const otherId = e.sourceStr === node.idStr ? e.targetStr : e.sourceStr;
           const otherNode = nodes.find(function(n) { return n.idStr === otherId; });
           const div = document.createElement("div");
-          div.className = "edge-item";
+          div.className = "edge-item clickable";
           const txt = document.createElement("span");
           txt.className = "edge-text";
           txt.textContent = (e.sourceStr === node.idStr ? "→ " : "← ") + "[" + e.label + "] " + (otherNode ? otherNode.title : ("#" + otherId));
           div.appendChild(txt);
+          if (otherNode) {
+            div.addEventListener("click", function() {
+              selectedNodeId = otherNode.idStr;
+              focusNodeOnSphere(otherNode.idStr);
+              renderDetail();
+            });
+          }
           detailConnections.appendChild(div);
         });
       }
 
-      if (node._localOnly || (backendOnline && apiConfig.nodeDeleteTemplate)) {
-        deleteNodeBtn.style.display = "inline-block";
-      } else {
-        deleteNodeBtn.style.display = "none";
-      }
+      deleteNodeBtn.style.display = (node._localOnly || (backendOnline && apiConfig.nodeDeleteTemplate))
+        ? "inline-block"
+        : "none";
     }
 
     function renderEdgesList() {
@@ -1315,6 +1388,10 @@
 
         edgesList.appendChild(row);
       });
+    }
+
+    function updateStatsUI() {
+      graphStatsBadge.textContent = nodes.length + (nodes.length === 1 ? " nod" : " noduri") + " • " + edges.length + (edges.length === 1 ? " legatura" : " legaturi");
     }
 
     function extractArray(data, preferredKeys) {
@@ -1375,18 +1452,21 @@
         backendOnline = true;
         backendDot.className = "status-dot online";
         backendText.textContent = "Backend ONLINE • sincronizat cu alfred.db";
+        centerStatusText.textContent = "ONLINE";
+        centerStatusText.className = "center-status";
         apiRouteBadge.style.display = "inline-block";
         apiRouteBadge.textContent = "POST " + apiConfig.nodeCreatePath;
         saveNote.textContent = "Ultima sincronizare: " + new Date().toLocaleTimeString("ro-RO", { hour12: false });
 
-        nodes = rawNodes.map(function(n, idx) { return normalizeNode(n, idx, rawNodes.length, false); });
+        nodes = rawNodes.map(function(n, idx) { return normalizeNode(n, idx, false); });
         edges = rawEdges.map(function(e, idx) { return normalizeEdge(e, idx, false); }).filter(Boolean);
+        assignSphereCoordinates(nodes);
 
         if (selectedNodeId && !nodes.some(function(n) { return n.idStr === selectedNodeId; })) {
           selectedNodeId = null;
         }
+        updateStatsUI();
         renderSelects();
-        renderGraph();
         renderEdgesList();
         renderDetail();
         updateImportButton();
@@ -1395,13 +1475,20 @@
         backendOnline = false;
         backendDot.className = "status-dot offline";
         backendText.textContent = "Backend OFFLINE (lucrez cu memoria din browser)";
+        centerStatusText.textContent = "MOD LOCAL";
+        centerStatusText.className = "center-status offline";
         apiRouteBadge.style.display = "none";
 
         const local = readLocalData();
-        nodes = local.nodes.map(function(n, idx) { return normalizeNode(n, idx, local.nodes.length, true); });
+        nodes = local.nodes.map(function(n, idx) { return normalizeNode(n, idx, true); });
         edges = local.edges.map(function(e, idx) { return normalizeEdge(e, idx, true); }).filter(Boolean);
+        assignSphereCoordinates(nodes);
+
+        if (selectedNodeId && !nodes.some(function(n) { return n.idStr === selectedNodeId; })) {
+          selectedNodeId = null;
+        }
+        updateStatsUI();
         renderSelects();
-        renderGraph();
         renderEdgesList();
         renderDetail();
         updateImportButton();
@@ -1418,10 +1505,6 @@
         return;
       }
 
-      const angle = (2 * Math.PI * nodes.length) / Math.max(nodes.length + 1, 1);
-      const x = VIEW_W / 2 + Math.cos(angle) * 160;
-      const y = VIEW_H / 2 + Math.sin(angle) * 110;
-
       if (!backendOnline) {
         const local = readLocalData();
         local.nodes.push({
@@ -1429,9 +1512,7 @@
           title: title,
           type: type,
           date: new Date().toISOString().slice(0, 10),
-          note: note,
-          x: Math.round(x),
-          y: Math.round(y)
+          note: note
         });
         writeLocalData(local.nodes, local.edges);
         nodeTitleInput.value = "";
@@ -1444,7 +1525,7 @@
       isBusy = true;
       addNodeBtn.disabled = true;
       try {
-        const payload = buildNodePayload(title, type, note, x, y, null);
+        const payload = buildNodePayload(title, type, note, null);
         const resp = await fetch(BACKEND_URL + apiConfig.nodeCreatePath, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1547,8 +1628,6 @@
         const resp = await fetch(url, { method: "DELETE" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         selectedNodeId = null;
-        delete savedPositions[node.idStr];
-        persistPositions();
         showFeedback("Nod sters din alfred.db.");
       } catch (e) {
         showFeedback("Eroare la stergere: " + e.message, true);
@@ -1599,10 +1678,8 @@
         const title = String(raw.title || raw.label || raw.name || "Nod importat");
         const type = normalizeType(raw.type || raw.kind);
         const note = String(raw.note || raw.content || raw.description || "");
-        const x = typeof raw.x === "number" ? raw.x : VIEW_W / 2;
-        const y = typeof raw.y === "number" ? raw.y : VIEW_H / 2;
         try {
-          const payload = buildNodePayload(title, type, note, x, y, raw.id);
+          const payload = buildNodePayload(title, type, note, raw.id);
           const resp = await fetch(BACKEND_URL + apiConfig.nodeCreatePath, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1652,26 +1729,683 @@
       await refreshData();
     });
 
-    autoLayoutBtn.addEventListener("click", function() {
-      savedPositions = {};
-      nodes.forEach(function(n, idx) {
-        const angle = (2 * Math.PI * idx) / Math.max(nodes.length, 1) - Math.PI / 2;
-        const rx = nodes.length <= 1 ? 0 : Math.min(320, 125 + nodes.length * 18);
-        const ry = nodes.length <= 1 ? 0 : Math.min(185, 95 + nodes.length * 10);
-        n.x = Math.round(VIEW_W / 2 + Math.cos(angle) * rx);
-        n.y = Math.round(VIEW_H / 2 + Math.sin(angle) * ry);
-        savedPositions[n.idStr] = { x: n.x, y: n.y };
+    // ================= 3D CANVAS RENDERING =================
+    function resizeCanvas() {
+      const rect = sphereWrap.getBoundingClientRect();
+      canvasW = Math.max(280, Math.round(rect.width));
+      canvasH = Math.max(300, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sphereCanvas.width = Math.round(canvasW * dpr);
+      sphereCanvas.height = Math.round(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function projectUnit(ux, uy, uz, R, cx, cy, cosY, sinY, cosP, sinP, fov) {
+      const x1 = ux * R * cosY + uz * R * sinY;
+      const z1 = -ux * R * sinY + uz * R * cosY;
+      const y2 = uy * R * cosP - z1 * sinP;
+      const z2 = uy * R * sinP + z1 * cosP;
+      const scale = fov / Math.max(120, fov - z2);
+      return {
+        sx: cx + x1 * scale,
+        sy: cy + y2 * scale,
+        x: x1,
+        y: y2,
+        z: z2,
+        scale: scale,
+        depthNorm: Math.max(0, Math.min(1, (z2 / R + 1) * 0.5))
+      };
+    }
+
+    function orbitPoint(theta, rx, rz, tiltX, tiltZ, cx, cy, fov) {
+      const x0 = Math.cos(theta) * rx;
+      const z0 = Math.sin(theta) * rz;
+      const y1 = -z0 * Math.sin(tiltX);
+      const z1 = z0 * Math.cos(tiltX);
+      const x2 = x0 * Math.cos(tiltZ) - y1 * Math.sin(tiltZ);
+      const y2 = x0 * Math.sin(tiltZ) + y1 * Math.cos(tiltZ);
+      const scale = fov / Math.max(120, fov - z1);
+      return { sx: cx + x2 * scale, sy: cy + y2 * scale, z: z1, scale: scale };
+    }
+
+    function drawOrbitalLayer(orbit, R, cx, cy, fov, frontOnly) {
+      const rx = R * orbit.rxFactor;
+      const rz = R * orbit.rzFactor;
+      const segs = 96;
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      let drawing = false;
+      for (let i = 0; i <= segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        const p = orbitPoint(theta, rx, rz, orbit.tiltX, orbit.tiltZ, cx, cy, fov);
+        const matchSide = frontOnly ? (p.z >= 0) : (p.z < 0);
+        if (matchSide) {
+          if (!drawing) {
+            ctx.moveTo(p.sx, p.sy);
+            drawing = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+          }
+        } else {
+          drawing = false;
+        }
+      }
+      ctx.strokeStyle = frontOnly
+        ? ("rgba(255, 148, 32, " + orbit.lineAlpha + ")")
+        : ("rgba(210, 118, 28, " + (orbit.lineAlpha * 0.48) + ")");
+      ctx.stroke();
+
+      for (let k = 0; k < orbit.orbs.length; k++) {
+        const orb = orbit.orbs[k];
+        const p = orbitPoint(orb.theta, rx, rz, orbit.tiltX, orbit.tiltZ, cx, cy, fov);
+        if ((p.z >= 0) !== frontOnly) continue;
+        const rad = orb.radius * p.scale * (frontOnly ? 1.15 : 0.85);
+        const g = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, rad * 2.1);
+        g.addColorStop(0, orb.core);
+        g.addColorStop(0.24, orb.glow);
+        g.addColorStop(0.55, "rgba(255, 120, 20, 0.25)");
+        g.addColorStop(1, "rgba(255, 120, 20, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, rad * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawPedestal(cx, cy, R, timeSec) {
+      const outerR = R * 1.18;
+      const py = Math.min(canvasH - 42, cy + outerR * 1.07);
+      const pulse = 0.88 + Math.sin(timeSec * 1.8) * 0.12;
+
+      // Conical holographic projector beam rising into the sphere
+      const botHalfW = R * 0.62;
+      const topHalfW = R * 0.96;
+      const topY = cy + R * 0.12;
+      const coneGrad = ctx.createLinearGradient(0, py, 0, topY);
+      coneGrad.addColorStop(0, "rgba(255, 145, 25, " + (0.28 * pulse) + ")");
+      coneGrad.addColorStop(0.45, "rgba(255, 130, 20, 0.10)");
+      coneGrad.addColorStop(1, "rgba(255, 130, 20, 0)");
+
+      ctx.beginPath();
+      ctx.moveTo(cx - botHalfW, py);
+      ctx.lineTo(cx + botHalfW, py);
+      ctx.lineTo(cx + topHalfW, topY);
+      ctx.lineTo(cx - topHalfW, topY);
+      ctx.closePath();
+      ctx.fillStyle = coneGrad;
+      ctx.fill();
+
+      // Vertical holographic grid streaks inside cone
+      ctx.strokeStyle = "rgba(255, 170, 65, 0.08)";
+      ctx.lineWidth = 1;
+      for (let i = -3; i <= 3; i++) {
+        const frac = i / 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + frac * botHalfW, py);
+        ctx.lineTo(cx + frac * topHalfW * 0.88, topY);
+        ctx.stroke();
+      }
+
+      // Outer faint dashed ring
+      ctx.save();
+      ctx.setLineDash([7, 9]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255, 165, 60, 0.25)";
+      ctx.beginPath();
+      ctx.ellipse(cx, py, R * 1.48, R * 0.26, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Middle dashed ring
+      ctx.setLineDash([12, 8]);
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "rgba(255, 155, 40, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(cx, py, R * 1.02, R * 0.175, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Inner solid glowing orange base ellipse
+      ctx.save();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "rgba(255, 148, 30, " + (0.85 * pulse) + ")";
+      ctx.shadowColor = "rgba(255, 128, 16, 0.85)";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.ellipse(cx, py, R * 0.72, R * 0.118, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Soft warm glow on the pedestal floor
+      const floorGlow = ctx.createRadialGradient(cx, py, 6, cx, py, R * 0.9);
+      floorGlow.addColorStop(0, "rgba(255, 145, 25, 0.18)");
+      floorGlow.addColorStop(1, "rgba(255, 145, 25, 0)");
+      ctx.fillStyle = floorGlow;
+      ctx.beginPath();
+      ctx.ellipse(cx, py, R * 0.9, R * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawDust(cx, cy, R, timeSec, frontOnly) {
+      for (let i = 0; i < dustParticles.length; i++) {
+        const d = dustParticles[i];
+        if (d.front !== frontOnly) continue;
+        const ang = d.angle + timeSec * d.speed;
+        const x = cx + Math.cos(ang) * R * d.radFactor;
+        const y = cy + d.yFactor * R + Math.sin(timeSec * 0.7 + d.phase) * 6;
+        const alpha = (0.2 + 0.45 * (0.5 + 0.5 * Math.sin(timeSec * 1.9 + d.phase))) * (frontOnly ? 0.9 : 0.45);
+        ctx.fillStyle = "rgba(255, 200, 110, " + alpha.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, d.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawRoundedPill(x, y, text, colorText, borderColor) {
+      ctx.save();
+      ctx.font = "600 10.5px 'Segoe UI', system-ui, sans-serif";
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 12;
+      const ph = 19;
+      const rx = x - pw / 2;
+      const ry = y - ph / 2;
+      ctx.fillStyle = "rgba(18, 21, 28, 0.92)";
+      ctx.strokeStyle = borderColor || "rgba(255, 165, 60, 0.7)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const rad = 6;
+      ctx.moveTo(rx + rad, ry);
+      ctx.lineTo(rx + pw - rad, ry);
+      ctx.quadraticCurveTo(rx + pw, ry, rx + pw, ry + rad);
+      ctx.lineTo(rx + pw, ry + ph - rad);
+      ctx.quadraticCurveTo(rx + pw, ry + ph, rx + pw - rad, ry + ph);
+      ctx.lineTo(rx + rad, ry + ph);
+      ctx.quadraticCurveTo(rx, ry + ph, rx, ry + ph - rad);
+      ctx.lineTo(rx, ry + rad);
+      ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = colorText || "#ffd99a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function updateTooltip() {
+      if (!hoveredNodeId || pointerDown) {
+        nodeTooltip.classList.remove("show");
+        return;
+      }
+      const node = nodes.find(function(n) { return n.idStr === hoveredNodeId; });
+      if (!node) {
+        nodeTooltip.classList.remove("show");
+        return;
+      }
+      ttTitle.textContent = node.title;
+      ttType.textContent = node.type + (node._localOnly ? " • local" : (" • #" + node.idStr));
+      ttNote.textContent = node.note ? shortText(node.note, 130) : "(click pentru detalii si conexiuni)";
+      nodeTooltip.classList.add("show");
+
+      const wrapW = sphereWrap.clientWidth;
+      const wrapH = sphereWrap.clientHeight;
+      let tx = pointerCanvasX + 16;
+      let ty = pointerCanvasY - 12;
+      if (tx + 250 > wrapW) tx = pointerCanvasX - 245;
+      if (tx < 10) tx = 10;
+      if (ty + 96 > wrapH) ty = wrapH - 102;
+      if (ty < 10) ty = 10;
+      nodeTooltip.style.left = Math.round(tx) + "px";
+      nodeTooltip.style.top = Math.round(ty) + "px";
+    }
+
+    function hitTestNodes(px, py) {
+      for (let i = lastRenderedNodes.length - 1; i >= 0; i--) {
+        const rn = lastRenderedNodes[i];
+        const dx = px - rn.sx;
+        const dy = py - rn.sy;
+        const hitR = Math.max(17, rn.hitRadius + 6);
+        if (dx * dx + dy * dy <= hitR * hitR) {
+          return rn.node.idStr;
+        }
+      }
+      return null;
+    }
+
+    function renderFrame(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const timeSec = now / 1000;
+
+      // Update camera rotation
+      if (targetCam) {
+        let dy = targetCam.yaw - yaw;
+        while (dy > Math.PI) dy -= Math.PI * 2;
+        while (dy < -Math.PI) dy += Math.PI * 2;
+        const dp = targetCam.pitch - pitch;
+        yaw += dy * Math.min(1, dt * 6.5);
+        pitch += dp * Math.min(1, dt * 6.5);
+        if (Math.abs(dy) < 0.004 && Math.abs(dp) < 0.004) {
+          targetCam = null;
+        }
+      } else if (!pointerDown) {
+        yaw += velYaw;
+        pitch += velPitch;
+        velYaw *= 0.92;
+        velPitch *= 0.92;
+        pitch = Math.max(-1.15, Math.min(1.15, pitch));
+        if (autoRotate && !hoveredNodeId) {
+          yaw += dt * 0.22;
+        }
+      }
+
+      // Advance orbital comet orbs
+      for (let i = 0; i < ORBITS.length; i++) {
+        for (let k = 0; k < ORBITS[i].orbs.length; k++) {
+          ORBITS[i].orbs[k].theta += ORBITS[i].orbs[k].speed * dt;
+        }
+      }
+
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      const cx = canvasW / 2;
+      const cy = canvasH * 0.435;
+      const R = Math.min(canvasW * 0.275, canvasH * 0.305) * zoom;
+      const outerR = R * 1.18;
+      const fov = 760;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch);
+      const sinP = Math.sin(pitch);
+
+      // Ambient warm radial core bloom
+      const bgGlow = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, outerR * 1.55);
+      bgGlow.addColorStop(0, "rgba(255, 130, 20, 0.20)");
+      bgGlow.addColorStop(0.55, "rgba(210, 95, 15, 0.08)");
+      bgGlow.addColorStop(1, "rgba(20, 23, 30, 0)");
+      ctx.fillStyle = bgGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Background dust particles
+      drawDust(cx, cy, R, timeSec, false);
+
+      // Holographic pedestal and projection cone
+      drawPedestal(cx, cy, R, timeSec);
+
+      // Delicate outer concentric hairline ring
+      ctx.strokeStyle = "rgba(255, 175, 70, 0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR * 1.15, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Back half of orbital rings
+      drawOrbitalLayer(ORBITS[1], R, cx, cy, fov, false);
+      drawOrbitalLayer(ORBITS[0], R, cx, cy, fov, false);
+
+      // Project geodesic mesh points
+      const projMesh = meshPoints.map(function(mp) {
+        return projectUnit(mp.x, mp.y, mp.z, R, cx, cy, cosY, sinY, cosP, sinP, fov);
       });
-      persistPositions();
-      renderGraph();
-      showFeedback("Nodurile au fost rearanjate.");
+
+      // Project real Knowledge Graph nodes
+      const activeId = hoveredNodeId || selectedNodeId;
+      const hasSearchOrFilter = searchInput.value.trim().length > 0 || typeFilter.value !== "all";
+      const projNodesMap = {};
+      const projNodes = nodes.map(function(n) {
+        const p = projectUnit(n.ux, n.uy, n.uz, R, cx, cy, cosY, sinY, cosP, sinP, fov);
+        const matches = nodeMatchesFilter(n);
+        const item = {
+          node: n,
+          sx: p.sx,
+          sy: p.sy,
+          z: p.z,
+          scale: p.scale,
+          depthNorm: p.depthNorm,
+          matches: matches,
+          hitRadius: 11 * p.scale
+        };
+        projNodesMap[n.idStr] = item;
+        return item;
+      });
+
+      // Which nodes connect to hovered/selected node?
+      const relatedSet = new Set();
+      if (activeId) {
+        relatedSet.add(activeId);
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          if (e.sourceStr === activeId) relatedSet.add(e.targetStr);
+          if (e.targetStr === activeId) relatedSet.add(e.sourceStr);
+        }
+      }
+
+      // Draw translucent inner core tint so back side feels recessed
+      const domeFill = ctx.createRadialGradient(cx, cy - R * 0.15, R * 0.1, cx, cy, outerR);
+      domeFill.addColorStop(0, "rgba(255, 130, 30, 0.06)");
+      domeFill.addColorStop(0.75, "rgba(210, 100, 20, 0.11)");
+      domeFill.addColorStop(0.94, "rgba(255, 185, 115, 0.24)");
+      domeFill.addColorStop(1, "rgba(255, 195, 130, 0.03)");
+      ctx.fillStyle = domeFill;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Geodesic wireframe mesh lines
+      ctx.lineWidth = 0.85;
+      for (let i = 0; i < meshEdges.length; i++) {
+        const a = projMesh[meshEdges[i][0]];
+        const b = projMesh[meshEdges[i][1]];
+        const depthAvg = (a.depthNorm + b.depthNorm) * 0.5;
+        const alpha = (0.09 + depthAvg * 0.34) * (activeId ? 0.65 : 1);
+        ctx.strokeStyle = "rgba(240, 128, 30, " + alpha.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+      }
+
+      // Subtle anchor lines weaving real nodes into the geodesic sphere
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < projNodes.length; i++) {
+        const rn = projNodes[i];
+        const anchors = rn.node.anchors || [];
+        for (let k = 0; k < anchors.length; k++) {
+          const mp = projMesh[anchors[k]];
+          if (!mp) continue;
+          const depthAvg = (rn.depthNorm + mp.depthNorm) * 0.5;
+          const alpha = (0.12 + depthAvg * 0.26) * (rn.matches ? 1 : 0.3);
+          ctx.strokeStyle = "rgba(255, 165, 65, " + alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.moveTo(rn.sx, rn.sy);
+          ctx.lineTo(mp.sx, mp.sy);
+          ctx.stroke();
+        }
+      }
+
+      // Draw real database edges
+      const highlightedEdgeLabels = [];
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const a = projNodesMap[e.sourceStr];
+        const b = projNodesMap[e.targetStr];
+        if (!a || !b) continue;
+        const isHi = activeId !== null && (e.sourceStr === activeId || e.targetStr === activeId);
+        const depthAvg = (a.depthNorm + b.depthNorm) * 0.5;
+
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+
+        if (isHi) {
+          ctx.save();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = "rgba(255, 224, 150, 0.95)";
+          ctx.shadowColor = "rgba(255, 160, 45, 0.9)";
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          ctx.restore();
+          highlightedEdgeLabels.push({
+            x: (a.sx + b.sx) * 0.5,
+            y: (a.sy + b.sy) * 0.5,
+            label: shortText(e.label, 22)
+          });
+        } else {
+          const baseAlpha = activeId ? 0.12 : ((a.matches && b.matches) ? (0.28 + depthAvg * 0.48) : 0.08);
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(255, 195, 100, " + baseAlpha.toFixed(3) + ")";
+          ctx.stroke();
+        }
+      }
+
+      // Helper for structural vertex dots
+      function drawMeshDots(frontOnly) {
+        for (let i = 0; i < projMesh.length; i++) {
+          const mp = projMesh[i];
+          if ((mp.z >= 0) !== frontOnly) continue;
+          const mInfo = meshPoints[i];
+          const alpha = (0.18 + mp.depthNorm * 0.58) * (activeId ? 0.65 : 1);
+          const rad = mInfo.size * mp.scale;
+          ctx.fillStyle = mInfo.bright
+            ? ("rgba(255, 232, 185, " + Math.min(1, alpha + 0.16).toFixed(3) + ")")
+            : ("rgba(255, 175, 80, " + alpha.toFixed(3) + ")");
+          ctx.beginPath();
+          ctx.arc(mp.sx, mp.sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Sort real nodes back-to-front so front orbs render cleanly on top
+      projNodes.sort(function(a, b) { return a.z - b.z; });
+      lastRenderedNodes = projNodes;
+
+      function drawNodeOrbs(frontOnly) {
+        for (let i = 0; i < projNodes.length; i++) {
+          const rn = projNodes[i];
+          if ((rn.z >= 0) !== frontOnly) continue;
+
+          const n = rn.node;
+          const isSel = selectedNodeId === n.idStr;
+          const isHov = hoveredNodeId === n.idStr;
+          const isRel = relatedSet.has(n.idStr);
+
+          let alpha = 0.34 + rn.depthNorm * 0.66;
+          if (hasSearchOrFilter && !rn.matches) alpha *= 0.2;
+          if (activeId && !isRel) alpha *= 0.32;
+          if (isSel || isHov) alpha = 1;
+
+          const typeColor = TYPE_COLORS[n.type] || "#ffb020";
+          const orbR = (isSel || isHov ? 8.2 : (4.8 + rn.depthNorm * 3.1)) * rn.scale;
+          rn.hitRadius = orbR;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
+
+          // Soft amber halo
+          const haloR = orbR * (isSel || isHov ? 3.2 : 2.5);
+          const halo = ctx.createRadialGradient(rn.sx, rn.sy, orbR * 0.15, rn.sx, rn.sy, haloR);
+          halo.addColorStop(0, "rgba(255, 245, 215, 0.95)");
+          halo.addColorStop(0.32, isSel || isHov ? "rgba(255, 195, 70, 0.85)" : "rgba(255, 160, 45, 0.55)");
+          halo.addColorStop(1, "rgba(255, 140, 20, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(rn.sx, rn.sy, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle category ring
+          ctx.strokeStyle = typeColor;
+          ctx.lineWidth = (isSel || isHov) ? 2.4 : 1.5;
+          ctx.beginPath();
+          ctx.arc(rn.sx, rn.sy, orbR + 1.4, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Crisp luminous white-gold node core
+          ctx.fillStyle = "#fff8e8";
+          ctx.beginPath();
+          ctx.arc(rn.sx, rn.sy, Math.max(2.6, orbR * 0.72), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dashed ring on selected node
+          if (isSel) {
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(rn.sx, rn.sy, orbR + 6.5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // Draw back layer
+      drawMeshDots(false);
+      drawNodeOrbs(false);
+
+      // Outer glass rim highlight
+      ctx.save();
+      const rimGrad = ctx.createRadialGradient(cx, cy, outerR * 0.86, cx, cy, outerR);
+      rimGrad.addColorStop(0, "rgba(255, 190, 120, 0)");
+      rimGrad.addColorStop(0.75, "rgba(255, 185, 110, 0.24)");
+      rimGrad.addColorStop(0.95, "rgba(255, 222, 180, 0.42)");
+      rimGrad.addColorStop(1, "rgba(255, 210, 150, 0)");
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Draw front layer dots & node orbs
+      drawMeshDots(true);
+      drawNodeOrbs(true);
+
+      // Front half of orbital rings & bright comet orbs
+      drawOrbitalLayer(ORBITS[1], R, cx, cy, fov, true);
+      drawOrbitalLayer(ORBITS[0], R, cx, cy, fov, true);
+
+      // Foreground drifting dust
+      drawDust(cx, cy, R, timeSec, true);
+
+      // Real node text labels (drawn on top so always crisp)
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let i = 0; i < projNodes.length; i++) {
+        const rn = projNodes[i];
+        const n = rn.node;
+        const isSel = selectedNodeId === n.idStr;
+        const isHov = hoveredNodeId === n.idStr;
+        const isRel = relatedSet.has(n.idStr);
+        const showLabel =
+          isSel || isHov ||
+          (hasSearchOrFilter && rn.matches) ||
+          (activeId && isRel) ||
+          (rn.z > -0.18 * R && !hasSearchOrFilter && !activeId);
+
+        if (!showLabel) continue;
+
+        const fontSize = (isSel || isHov) ? 12.5 : Math.round(9.8 + rn.depthNorm * 2.4);
+        ctx.font = ((isSel || isHov) ? "700 " : "600 ") + fontSize + "px 'Segoe UI', system-ui, sans-serif";
+        let alpha = (isSel || isHov) ? 1 : (0.38 + rn.depthNorm * 0.62);
+        if (hasSearchOrFilter && !rn.matches && !isSel && !isHov) alpha *= 0.25;
+        ctx.globalAlpha = alpha;
+
+        const ly = rn.sy + rn.hitRadius + 5;
+        const labelTxt = shortText(n.title, (isSel || isHov) ? 30 : 19);
+        ctx.lineWidth = 3.8;
+        ctx.strokeStyle = "rgba(12, 14, 20, 0.92)";
+        ctx.lineJoin = "round";
+        ctx.strokeText(labelTxt, rn.sx, ly);
+        ctx.fillStyle = (isSel || isHov) ? "#ffffff" : "#ffefd1";
+        ctx.fillText(labelTxt, rn.sx, ly);
+      }
+      ctx.restore();
+
+      // Highlighted edge relation labels
+      for (let i = 0; i < highlightedEdgeLabels.length; i++) {
+        const el = highlightedEdgeLabels[i];
+        drawRoundedPill(el.x, el.y, el.label, "#ffe2a8", "rgba(255, 175, 65, 0.85)");
+      }
+
+      updateTooltip();
+      requestAnimationFrame(renderFrame);
+    }
+
+    // ================= POINTER & UI EVENTS =================
+    sphereCanvas.addEventListener("pointerdown", function(e) {
+      pointerDown = true;
+      pointerMoved = false;
+      targetCam = null;
+      velYaw = 0;
+      velPitch = 0;
+      const rect = sphereCanvas.getBoundingClientRect();
+      startPtrX = lastPtrX = pointerCanvasX = e.clientX - rect.left;
+      startPtrY = lastPtrY = pointerCanvasY = e.clientY - rect.top;
+      sphereCanvas.setPointerCapture(e.pointerId);
+    });
+
+    sphereCanvas.addEventListener("pointermove", function(e) {
+      const rect = sphereCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      pointerCanvasX = px;
+      pointerCanvasY = py;
+
+      if (pointerDown) {
+        const dx = px - lastPtrX;
+        const dy = py - lastPtrY;
+        if (Math.hypot(px - startPtrX, py - startPtrY) > 6) {
+          pointerMoved = true;
+        }
+        yaw += dx * 0.0085;
+        pitch = Math.max(-1.15, Math.min(1.15, pitch + dy * 0.0075));
+        velYaw = dx * 0.0045;
+        velPitch = dy * 0.0038;
+        lastPtrX = px;
+        lastPtrY = py;
+        hoveredNodeId = null;
+      } else {
+        const hit = hitTestNodes(px, py);
+        hoveredNodeId = hit;
+        sphereCanvas.style.cursor = hit ? "pointer" : "grab";
+      }
+    });
+
+    function finishPointer(e) {
+      if (!pointerDown) return;
+      pointerDown = false;
+      const rect = sphereCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      if (!pointerMoved) {
+        const hit = hitTestNodes(px, py);
+        selectedNodeId = (hit && hit === selectedNodeId) ? null : hit;
+        if (selectedNodeId) focusNodeOnSphere(selectedNodeId);
+        renderDetail();
+      }
+      hoveredNodeId = hitTestNodes(px, py);
+      sphereCanvas.style.cursor = hoveredNodeId ? "pointer" : "grab";
+    }
+
+    sphereCanvas.addEventListener("pointerup", finishPointer);
+    sphereCanvas.addEventListener("pointercancel", finishPointer);
+    sphereCanvas.addEventListener("pointerleave", function() {
+      if (!pointerDown) {
+        hoveredNodeId = null;
+        nodeTooltip.classList.remove("show");
+      }
+    });
+
+    sphereCanvas.addEventListener("wheel", function(e) {
+      e.preventDefault();
+      zoom = Math.max(0.72, Math.min(1.65, zoom - e.deltaY * 0.0007));
+    }, { passive: false });
+
+    toggleRotateBtn.addEventListener("click", function() {
+      autoRotate = !autoRotate;
+      toggleRotateBtn.textContent = "Rotire: " + (autoRotate ? "ON" : "OFF");
+      toggleRotateBtn.classList.toggle("active", autoRotate);
+    });
+
+    resetCamBtn.addEventListener("click", function() {
+      targetCam = { yaw: 0.35, pitch: 0.14 };
+      zoom = 1.0;
+      velYaw = 0;
+      velPitch = 0;
+    });
+
+    showCenterTextCheck.addEventListener("change", function() {
+      centerOverlay.classList.toggle("hidden", !showCenterTextCheck.checked);
     });
 
     addNodeBtn.addEventListener("click", addNode);
     addEdgeBtn.addEventListener("click", addEdge);
     deleteNodeBtn.addEventListener("click", deleteNodeSelected);
-    searchInput.addEventListener("input", renderGraph);
-    typeFilter.addEventListener("change", renderGraph);
 
     exportBtn.addEventListener("click", function() {
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), nodes: nodes, edges: edges }, null, 2)], { type: "application/json" });
@@ -1688,8 +2422,15 @@
       refreshData();
     });
 
-    loadPositions();
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(resizeCanvas).observe(sphereWrap);
+    } else {
+      window.addEventListener("resize", resizeCanvas);
+    }
+
+    resizeCanvas();
     refreshData();
+    requestAnimationFrame(renderFrame);
   </script>
 </body>
 </html>
