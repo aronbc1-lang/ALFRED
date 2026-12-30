@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.L.F.R.E.D. — Voice Lab (Demo)</title>
+  <title>A.L.F.R.E.D. — Voice Lab</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -35,13 +35,34 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 20px;
+      padding: 12px 18px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 { font-size: 18px; letter-spacing: 0.3px; }
-    header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .back-link:hover { border-color: var(--accent); }
+
+    header h1 { font-size: 17px; letter-spacing: 0.3px; }
+    header p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -49,28 +70,30 @@
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
     }
 
     button:hover { border-color: var(--accent); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #06121f; font-weight: 600; }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #06121f; }
     button.primary:hover { background: #38bdf8; }
-    button.warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fde68a; font-weight: 600; }
+    button.warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fde68a; }
     button.warn:hover { background: rgba(245, 158, 11, 0.28); }
     button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
     button.danger:hover { background: rgba(239, 68, 68, 0.28); }
-    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--ok); color: #a7f3d0; font-weight: 600; }
+    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--ok); color: #a7f3d0; }
+    button.small { padding: 6px 10px; font-size: 11.5px; }
 
     main {
       max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -94,7 +117,7 @@
     }
 
     .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
-    .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--accent); font-variant-numeric: tabular-nums; }
     .stat-value.ok { color: var(--ok); }
     .stat-value.warn { color: var(--warn); }
 
@@ -115,14 +138,14 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .card h2 {
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--text);
@@ -130,6 +153,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .tag {
@@ -173,10 +197,19 @@
     }
 
     select, textarea { padding: 8px 10px; }
-    textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+    textarea { min-height: 74px; resize: vertical; line-height: 1.45; }
     input[type="range"] { padding: 0; border: none; background: transparent; cursor: pointer; }
 
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
 
     .preview-box {
       background: #090e1c;
@@ -186,12 +219,71 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-height: 86px;
+      min-height: 82px;
     }
 
     .preview-stage { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; }
     .preview-text { font-size: 13.5px; line-height: 1.5; color: var(--text); white-space: pre-wrap; }
     .preview-result { font-size: 12px; color: var(--ok); margin-top: 2px; }
+
+    .compare-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmp-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cmp-title {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .cmp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cmp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-track {
+      height: 11px;
+      background: #090e1c;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cmp-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .cmp-fill.stream { background: linear-gradient(90deg, #0ea5e9, #34d399); }
+    .cmp-fill.batch { background: linear-gradient(90deg, #f59e0b, #fb923c); }
+
+    .cmp-summary {
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
 
     .meter-wrap {
       position: relative;
@@ -227,7 +319,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 440px;
+      max-height: 360px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -236,7 +328,7 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -247,30 +339,27 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
     }
 
     .history-metrics {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
     }
 
     .history-note { font-size: 11.5px; color: #b8c6e6; }
-
-    .empty { font-size: 13px; color: var(--muted); line-height: 1.45; }
-    .lesson-list { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .lesson-list strong { color: var(--text); }
+    .empty { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>A.L.F.R.E.D. — Voice Lab (Telemetrie Audio)</h1>
-      <p>Testeaza TTFT, primul sunet, streaming pe propozitii vs batch, double-clap si wake-word</p>
+    <div class="header-left">
+      <a class="back-link" href="../index.html">← Portal</a>
+      <div>
+        <h1>A.L.F.R.E.D. — Voice Lab</h1>
+        <p id="saveStatus">Telemetrie audio • Streaming vs Batch • Profil voce partajat cu /tv-hud</p>
+      </div>
     </div>
     <div class="header-actions">
       <button id="exportBtn" type="button">Exporta JSON</button>
@@ -333,7 +422,7 @@
               <input id="ttftRange" type="range" min="100" max="2000" step="20" value="320" />
             </div>
             <div class="field">
-              <label for="voiceSelect">Voce locala din browser</label>
+              <label for="voiceSelect">Voce preferata (se trimite in /tv-hud)</label>
               <select id="voiceSelect"></select>
             </div>
           </div>
@@ -355,8 +444,14 @@
             </div>
           </div>
 
+          <div class="btn-row">
+            <button id="saveVoiceBtn" type="button" class="ok small">Salveaza voce pentru /tv-hud</button>
+            <button id="testVoiceBtn" type="button" class="small">Testeaza vocea</button>
+            <span id="voiceSavedHint" class="info-line"></span>
+          </div>
+
           <div class="field">
-            <label for="sampleText">Text de test (pune 2-3 propozitii ca sa vezi diferenta clar)</label>
+            <label for="sampleText">Text de test (2-3 propozitii arata cel mai clar diferenta)</label>
             <textarea id="sampleText"></textarea>
           </div>
 
@@ -379,7 +474,7 @@
             <span id="micTag" class="tag">Oprit</span>
           </h2>
 
-          <p class="info-line">Aplauda scurt de doua ori (la distanta de 0.2 - 0.9 secunde) ca sa simulezi trezirea lui A.L.F.R.E.D. Daca browserul blocheaza microfonul pe fisiere locale, incearca in Chrome sau Edge si apasa Allow.</p>
+          <p class="info-line">Aplauda scurt de doua ori (la interval de 0.2 - 0.9 secunde) ca sa simulezi trezirea lui A.L.F.R.E.D. Apasa Allow daca browserul cere permisiunea de microfon.</p>
 
           <div class="field">
             <label for="thresholdRange">
@@ -400,6 +495,10 @@
           <div class="btn-row">
             <button id="clapBtn" type="button" class="ok">Porneste Microfon (Clap)</button>
             <button id="wakeBtn" type="button">Testeaza Wake-Word (Voce)</button>
+            <label class="check-row">
+              <input id="chimeToggle" type="checkbox" checked />
+              <span>Sunet confirmare la trigger</span>
+            </label>
           </div>
 
           <div class="info-line" id="wakeStatus">Wake-word asteapta comanda: "Alfred", "wake up" sau "trezeste-te".</div>
@@ -413,31 +512,29 @@
       <div class="col">
         <section class="card">
           <h2>
-            <span>Istoric masuratori</span>
-            <span id="historyCount" class="tag">0 teste</span>
+            <span>Grafic Streaming vs Batch</span>
+            <span class="tag">Live din teste</span>
           </h2>
-          <div id="historyList" class="history-list">
-            <div class="empty">Nu ai rulat niciun test inca. Apasa "Testeaza Streaming" si apoi "Testeaza Batch" ca sa compari numerele.</div>
-          </div>
+          <div id="compareBox" class="compare-box"></div>
         </section>
 
         <section class="card">
-          <h2>Ce inveti din acest test</h2>
-          <ul class="lesson-list">
-            <li><strong>TTFT (Time To First Token):</strong> cat astepti pana vine prima bucata de text de la AI.</li>
-            <li><strong>Primul sunet (First Audio):</strong> cat dureaza din momentul comenzii pana auzi efectiv prima silaba.</li>
-            <li><strong>De ce castiga Streaming:</strong> incepe sa vorbeasca imediat dupa prima propozitie, in timp ce RESTUL textului se genereaza in fundal.</li>
-            <li><strong>Double-Clap real:</strong> trebuie reglat pragul incat sa nu se declanseze de la muzica sau tastatura, ci doar la 2 varfuri rapide.</li>
-          </ul>
+          <h2>
+            <span>Istoric masuratori</span>
+            <span id="historyCount" class="tag">0 teste</span>
+          </h2>
+          <div id="historyList" class="history-list"></div>
         </section>
       </div>
     </div>
   </main>
 
   <script>
+    const VL_KEY = "alfred_voice_lab_v1";
+
     const SAMPLES = {
       en: "Good evening, sir. All local bridges and memory nodes are nominal. Your next calendar event begins in forty-five minutes.",
-      ro: "Buna seara, domnule. Toate bridge-urile locale si nodurile de memorie sunt functionale. Urmatorul eveniment din calendar incepe in patruzeci si cinci de minute."
+      ro: "Buna ziua, domnule. Toate bridge-urile locale si nodurile de memorie sunt functionale. Urmatorul eveniment din calendar incepe in patruzeci si cinci de minute."
     };
 
     const ENGINE_PRESETS = {
@@ -455,6 +552,9 @@
     const rateValue = document.getElementById("rateValue");
     const pitchRange = document.getElementById("pitchRange");
     const pitchValue = document.getElementById("pitchValue");
+    const saveVoiceBtn = document.getElementById("saveVoiceBtn");
+    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const voiceSavedHint = document.getElementById("voiceSavedHint");
     const sampleText = document.getElementById("sampleText");
     const runStreamBtn = document.getElementById("runStreamBtn");
     const runBatchBtn = document.getElementById("runBatchBtn");
@@ -463,11 +563,13 @@
     const simStage = document.getElementById("simStage");
     const simLiveText = document.getElementById("simLiveText");
     const simResult = document.getElementById("simResult");
+    const saveStatus = document.getElementById("saveStatus");
 
     const statTtft = document.getElementById("statTtft");
     const statFirstAudio = document.getElementById("statFirstAudio");
     const statTotal = document.getElementById("statTotal");
     const statTriggers = document.getElementById("statTriggers");
+    const compareBox = document.getElementById("compareBox");
 
     const thresholdRange = document.getElementById("thresholdRange");
     const thresholdValue = document.getElementById("thresholdValue");
@@ -478,6 +580,7 @@
     const clapBtn = document.getElementById("clapBtn");
     const micTag = document.getElementById("micTag");
     const wakeBtn = document.getElementById("wakeBtn");
+    const chimeToggle = document.getElementById("chimeToggle");
     const wakeStatus = document.getElementById("wakeStatus");
     const wakeTranscript = document.getElementById("wakeTranscript");
 
@@ -489,6 +592,8 @@
     let voices = [];
     let history = [];
     let triggersCount = 0;
+    let doubleClapHits = 0;
+    let savedVoiceName = "";
 
     let activeRunId = 0;
     let activeTimers = [];
@@ -501,33 +606,130 @@
     let lastPeakTime = 0;
     let firstClapTime = 0;
     let lastDoubleClapTime = 0;
-    let doubleClapHits = 0;
-    let lastClapInterval = null;
 
     let recognition = null;
     let wakeListening = false;
 
-    function nowTimeStr() {
-      return new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
     }
 
-    function setTag(el, text, kind) {
-      el.textContent = text;
-      el.className = "tag" + (kind ? " " + kind : "");
+    function nowTimeStr() {
+      const d = new Date();
+      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof text === "string") node.textContent = text;
+      return node;
+    }
+
+    function setTag(node, text, kind) {
+      node.textContent = text;
+      node.className = "tag" + (kind ? " " + kind : "");
     }
 
     function clearSimTimers() {
-      for (const id of activeTimers) clearTimeout(id);
+      for (let i = 0; i < activeTimers.length; i++) {
+        clearTimeout(activeTimers[i]);
+      }
       activeTimers = [];
     }
 
     function scheduleTimer(fn, ms) {
-      const id = setTimeout(() => {
-        activeTimers = activeTimers.filter(t => t !== id);
+      const id = setTimeout(function() {
+        activeTimers = activeTimers.filter(function(t) { return t !== id; });
         fn();
       }, ms);
       activeTimers.push(id);
       return id;
+    }
+
+    function getVoicePref() {
+      return {
+        lang: langSelect.value === "ro" ? "ro" : "en",
+        voiceName: voiceSelect.value || "",
+        rate: parseFloat(rateRange.value) || 1.0,
+        pitch: parseFloat(pitchRange.value) || 1.0
+      };
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          results: history.slice(0, 80),
+          triggersCount: triggersCount,
+          doubleClapHits: doubleClapHits,
+          voicePref: getVoicePref(),
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(VL_KEY, JSON.stringify(payload));
+        saveStatus.textContent = "Salvat local la " + nowTimeStr() + " • Profil voce sincronizat cu /tv-hud";
+      } catch (e) {
+        saveStatus.textContent = "Memorie temporara (localStorage indisponibil)";
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(VL_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        if (Array.isArray(parsed.results)) history = parsed.results;
+        if (typeof parsed.triggersCount === "number") triggersCount = parsed.triggersCount;
+        if (typeof parsed.doubleClapHits === "number") doubleClapHits = parsed.doubleClapHits;
+        if (parsed.voicePref && typeof parsed.voicePref === "object") {
+          if (parsed.voicePref.lang === "ro" || parsed.voicePref.lang === "en") {
+            langSelect.value = parsed.voicePref.lang;
+          }
+          if (typeof parsed.voicePref.voiceName === "string") {
+            savedVoiceName = parsed.voicePref.voiceName;
+          }
+          if (typeof parsed.voicePref.rate === "number") {
+            rateRange.value = String(parsed.voicePref.rate);
+            rateValue.textContent = parsed.voicePref.rate.toFixed(2) + "x";
+          }
+          if (typeof parsed.voicePref.pitch === "number") {
+            pitchRange.value = String(parsed.voicePref.pitch);
+            pitchValue.textContent = parsed.voicePref.pitch.toFixed(2);
+          }
+          voiceSavedHint.textContent = "Profil incarcat din memoria locala.";
+        }
+        clapMeta.textContent = "Clap detectate: " + doubleClapHits + " • Ultimul interval: —";
+      } catch (e) {}
+    }
+
+    function playChime() {
+      if (!chimeToggle.checked) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = audioCtx || new AudioCtx();
+        const shouldClose = !audioCtx;
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(function() {});
+        }
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+        if (shouldClose) {
+          setTimeout(function() {
+            ctx.close().catch(function() {});
+          }, 450);
+        }
+      } catch (e) {}
     }
 
     function populateVoices() {
@@ -542,7 +744,7 @@
 
       voices = window.speechSynthesis.getVoices() || [];
       const langPrefix = langSelect.value;
-      const prev = voiceSelect.value;
+      const targetVoice = voiceSelect.value || savedVoiceName;
 
       voiceSelect.innerHTML = "";
       const autoOpt = document.createElement("option");
@@ -550,40 +752,42 @@
       autoOpt.textContent = "Voce automata (" + langPrefix.toUpperCase() + ")";
       voiceSelect.appendChild(autoOpt);
 
-      const sorted = voices.slice().sort((a, b) => {
-        const aMatch = (a.lang || "").toLowerCase().startsWith(langPrefix) ? 0 : 1;
-        const bMatch = (b.lang || "").toLowerCase().startsWith(langPrefix) ? 0 : 1;
+      const sorted = voices.slice().sort(function(a, b) {
+        const aMatch = (a.lang || "").toLowerCase().indexOf(langPrefix) === 0 ? 0 : 1;
+        const bMatch = (b.lang || "").toLowerCase().indexOf(langPrefix) === 0 ? 0 : 1;
         if (aMatch !== bMatch) return aMatch - bMatch;
         return a.name.localeCompare(b.name);
       });
 
-      for (const v of sorted) {
+      for (let i = 0; i < sorted.length; i++) {
+        const v = sorted[i];
         const opt = document.createElement("option");
         opt.value = v.name;
-        const isMatch = (v.lang || "").toLowerCase().startsWith(langPrefix);
+        const isMatch = (v.lang || "").toLowerCase().indexOf(langPrefix) === 0;
         opt.textContent = (isMatch ? "[POTRIVITA] " : "") + v.name + " (" + v.lang + ")";
         voiceSelect.appendChild(opt);
       }
 
-      if (prev && sorted.some(v => v.name === prev)) {
-        voiceSelect.value = prev;
+      if (targetVoice && sorted.some(function(v) { return v.name === targetVoice; })) {
+        voiceSelect.value = targetVoice;
       }
     }
 
     function getSelectedVoice() {
       const chosenName = voiceSelect.value;
       if (chosenName) {
-        return voices.find(v => v.name === chosenName) || null;
+        const exact = voices.find(function(v) { return v.name === chosenName; });
+        if (exact) return exact;
       }
       const prefix = langSelect.value;
-      return voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix)) || null;
+      return voices.find(function(v) { return (v.lang || "").toLowerCase().indexOf(prefix) === 0; }) || null;
     }
 
     function splitSentences(raw) {
       const cleaned = raw.trim();
       if (!cleaned) return [];
       const parts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
-      return parts.map(p => p.trim()).filter(Boolean);
+      return parts.map(function(p) { return p.trim(); }).filter(Boolean);
     }
 
     function stopAllSpeech() {
@@ -599,7 +803,7 @@
     }
 
     function speakSentence(text, runId, onStartCallback) {
-      return new Promise((resolve) => {
+      return new Promise(function(resolve) {
         if (runId !== activeRunId) {
           resolve();
           return;
@@ -619,14 +823,30 @@
 
         let settled = false;
         let started = false;
-        const finish = () => {
+        let fallbackStartId = null;
+        let fallbackEndId = null;
+
+        function clearLocal() {
+          if (fallbackStartId) {
+            clearTimeout(fallbackStartId);
+            activeTimers = activeTimers.filter(function(t) { return t !== fallbackStartId; });
+            fallbackStartId = null;
+          }
+          if (fallbackEndId) {
+            clearTimeout(fallbackEndId);
+            activeTimers = activeTimers.filter(function(t) { return t !== fallbackEndId; });
+            fallbackEndId = null;
+          }
+        }
+
+        function finish() {
           if (settled) return;
           settled = true;
-          clearTimeout(fallbackTimer);
+          clearLocal();
           resolve();
-        };
+        }
 
-        const fallbackStart = scheduleTimer(() => {
+        fallbackStartId = scheduleTimer(function() {
           if (!started && runId === activeRunId && onStartCallback) {
             started = true;
             onStartCallback();
@@ -634,94 +854,139 @@
         }, 450);
 
         const maxMs = Math.max(4500, text.length * 160);
-        const fallbackTimer = scheduleTimer(finish, maxMs);
+        fallbackEndId = scheduleTimer(finish, maxMs);
 
-        utter.onstart = () => {
-          clearTimeout(fallbackStart);
+        utter.onstart = function() {
+          if (fallbackStartId) {
+            clearTimeout(fallbackStartId);
+            activeTimers = activeTimers.filter(function(t) { return t !== fallbackStartId; });
+            fallbackStartId = null;
+          }
           if (!started && runId === activeRunId && onStartCallback) {
             started = true;
             onStartCallback();
           }
         };
-        utter.onend = () => {
-          clearTimeout(fallbackStart);
-          finish();
-        };
-        utter.onerror = () => {
-          clearTimeout(fallbackStart);
-          finish();
-        };
+        utter.onend = finish;
+        utter.onerror = finish;
 
         window.speechSynthesis.speak(utter);
       });
     }
 
+    function avgOf(list, field) {
+      const vals = list
+        .filter(function(h) { return typeof h[field] === "number"; })
+        .map(function(h) { return h[field]; });
+      if (vals.length === 0) return null;
+      return Math.round(vals.reduce(function(a, b) { return a + b; }, 0) / vals.length);
+    }
+
+    function buildCompareBar(labelText, msVal, maxVal, kind) {
+      const row = el("div", "cmp-row");
+      const meta = el("div", "cmp-meta");
+      meta.appendChild(el("span", "", labelText));
+      meta.appendChild(el("strong", "", msVal === null ? "—" : (msVal + " ms")));
+      row.appendChild(meta);
+
+      const track = el("div", "cmp-track");
+      const fill = el("div", "cmp-fill " + kind);
+      const pct = msVal === null ? 0 : Math.max(5, Math.min(100, Math.round((msVal / maxVal) * 100)));
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+      row.appendChild(track);
+      return row;
+    }
+
+    function renderComparisonChart() {
+      compareBox.innerHTML = "";
+      const streams = history.filter(function(h) { return h.type === "stream"; });
+      const batches = history.filter(function(h) { return h.type === "batch"; });
+
+      if (streams.length === 0 && batches.length === 0) {
+        compareBox.appendChild(el("div", "empty", "Ruleaza un test Streaming si unul Batch ca sa vezi diferenta grafica intre timpi."));
+        return;
+      }
+
+      const sFirst = avgOf(streams, "firstAudioMs");
+      const bFirst = avgOf(batches, "firstAudioMs");
+      const sTotal = avgOf(streams, "totalMs");
+      const bTotal = avgOf(batches, "totalMs");
+
+      const maxVal = Math.max(500, sFirst || 0, bFirst || 0, sTotal || 0, bTotal || 0);
+
+      const g1 = el("div", "cmp-group");
+      g1.appendChild(el("div", "cmp-title", "Primul sunet (mai mic = mai rapid)"));
+      g1.appendChild(buildCompareBar("Streaming (" + streams.length + ")", sFirst, maxVal, "stream"));
+      g1.appendChild(buildCompareBar("Batch (" + batches.length + ")", bFirst, maxVal, "batch"));
+      compareBox.appendChild(g1);
+
+      const g2 = el("div", "cmp-group");
+      g2.appendChild(el("div", "cmp-title", "Timp total mediu"));
+      g2.appendChild(buildCompareBar("Streaming (" + streams.length + ")", sTotal, maxVal, "stream"));
+      g2.appendChild(buildCompareBar("Batch (" + batches.length + ")", bTotal, maxVal, "batch"));
+      compareBox.appendChild(g2);
+
+      if (sFirst !== null && bFirst !== null && bFirst > 0) {
+        const diff = bFirst - sFirst;
+        if (diff > 0) {
+          const pct = Math.round((diff / bFirst) * 100);
+          compareBox.appendChild(el("div", "cmp-summary", "Streaming incepe sa vorbeasca cu " + diff + " ms (" + pct + "%) mai repede decat Batch."));
+        } else {
+          compareBox.appendChild(el("div", "cmp-summary", "In aceste teste timpii la primul sunet sunt apropiati (diferenta: " + Math.abs(diff) + " ms)."));
+        }
+      }
+    }
+
     function recordMetric(entry) {
       history.unshift(entry);
+      saveState();
       renderStatsAndHistory();
     }
 
-    function avgOf(field) {
-      const vals = history.filter(h => typeof h[field] === "number").map(h => h[field]);
-      if (vals.length === 0) return null;
-      return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-    }
-
     function renderStatsAndHistory() {
-      const avgTtft = avgOf("ttftMs");
-      const avgFirst = avgOf("firstAudioMs");
-      const avgTotal = avgOf("totalMs");
+      const avgTtft = avgOf(history, "ttftMs");
+      const avgFirst = avgOf(history, "firstAudioMs");
+      const avgTotal = avgOf(history, "totalMs");
 
-      statTtft.textContent = avgTtft === null ? "—" : avgTtft + " ms";
-      statFirstAudio.textContent = avgFirst === null ? "—" : avgFirst + " ms";
-      statTotal.textContent = avgTotal === null ? "—" : avgTotal + " ms";
+      statTtft.textContent = avgTtft === null ? "—" : (avgTtft + " ms");
+      statFirstAudio.textContent = avgFirst === null ? "—" : (avgFirst + " ms");
+      statTotal.textContent = avgTotal === null ? "—" : (avgTotal + " ms");
       statTriggers.textContent = String(triggersCount);
+
+      renderComparisonChart();
 
       historyCount.textContent = history.length + (history.length === 1 ? " test" : " teste");
       historyList.innerHTML = "";
 
       if (history.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = "Nu ai rulat niciun test inca. Apasa Testeaza Streaming si apoi Testeaza Batch ca sa compari numerele.";
-        historyList.appendChild(empty);
+        historyList.appendChild(el("div", "empty", "Nu ai rulat niciun test inca. Apasa Testeaza Streaming si apoi Testeaza Batch ca sa compari numerele."));
         return;
       }
 
-      for (const item of history.slice(0, 40)) {
-        const box = document.createElement("div");
-        box.className = "history-item";
+      const shown = history.slice(0, 40);
+      for (let i = 0; i < shown.length; i++) {
+        const item = shown[i];
+        const box = el("div", "history-item");
 
-        const top = document.createElement("div");
-        top.className = "history-top";
+        const top = el("div", "history-top");
+        top.appendChild(el("span", "", item.label));
 
-        const title = document.createElement("span");
-        title.textContent = item.label;
-        top.appendChild(title);
+        const timeEl = el("span", "", item.time || "");
+        timeEl.style.color = "#93a3c7";
+        timeEl.style.fontWeight = "400";
+        top.appendChild(timeEl);
+        box.appendChild(top);
 
-        const time = document.createElement("span");
-        time.style.color = "#93a3c7";
-        time.style.fontWeight = "400";
-        time.textContent = item.time;
-        top.appendChild(time);
-
-        const metrics = document.createElement("div");
-        metrics.className = "history-metrics";
         const parts = [];
         if (typeof item.ttftMs === "number") parts.push("TTFT: " + item.ttftMs + " ms");
         if (typeof item.firstAudioMs === "number") parts.push("Primul sunet: " + item.firstAudioMs + " ms");
         if (typeof item.totalMs === "number") parts.push("Total: " + item.totalMs + " ms");
         if (item.engine) parts.push(item.engine);
-        metrics.textContent = parts.join(" • ");
-
-        box.appendChild(top);
-        box.appendChild(metrics);
+        box.appendChild(el("div", "history-metrics", parts.join(" • ")));
 
         if (item.note) {
-          const note = document.createElement("div");
-          note.className = "history-note";
-          note.textContent = item.note;
-          box.appendChild(note);
+          box.appendChild(el("div", "history-note", item.note));
         }
 
         historyList.appendChild(box);
@@ -748,8 +1013,8 @@
 
       const t0 = performance.now();
       let measuredFirstAudio = null;
-      let displayed = [];
-      let queue = [];
+      const displayed = [];
+      const queue = [];
       let speakingLoopRunning = false;
       let generationDone = false;
       let finished = false;
@@ -759,13 +1024,13 @@
       setTag(simTag, mode === "stream" ? "Streaming activ" : "Batch activ", "busy");
       simStage.textContent = "Astept primul token (" + ttftMs + " ms)...";
 
-      const markFirstAudio = () => {
+      function markFirstAudio() {
         if (measuredFirstAudio === null && runId === activeRunId) {
           measuredFirstAudio = Math.round(performance.now() - t0);
         }
-      };
+      }
 
-      const finishRun = () => {
+      function finishRun() {
         if (finished || runId !== activeRunId) return;
         finished = true;
         const totalMs = Math.round(performance.now() - t0);
@@ -773,7 +1038,7 @@
         runBatchBtn.disabled = false;
         setTag(simTag, "Finalizat", "live");
         simStage.textContent = "Gata (" + (mode === "stream" ? "Streaming" : "Batch") + ")";
-        const firstStr = measuredFirstAudio === null ? "—" : measuredFirstAudio + " ms";
+        const firstStr = measuredFirstAudio === null ? "—" : (measuredFirstAudio + " ms");
         simResult.textContent = "TTFT: " + ttftMs + " ms • Primul sunet: " + firstStr + " • Total: " + totalMs + " ms";
 
         recordMetric({
@@ -786,7 +1051,7 @@
           time: nowTimeStr(),
           note: parts.length + (parts.length === 1 ? " propozitie" : " propozitii")
         });
-      };
+      }
 
       async function pumpQueue() {
         if (speakingLoopRunning || runId !== activeRunId) return;
@@ -808,9 +1073,9 @@
         }
       }
 
-      parts.forEach((sentence, idx) => {
+      parts.forEach(function(sentence, idx) {
         const delay = ttftMs + idx * chunkMs;
-        scheduleTimer(() => {
+        scheduleTimer(function() {
           if (runId !== activeRunId) return;
           displayed.push(sentence);
           simLiveText.textContent = displayed.join(" ");
@@ -838,11 +1103,12 @@
         micRaf = null;
       }
       if (micStream) {
-        for (const t of micStream.getTracks()) t.stop();
+        const tracks = micStream.getTracks();
+        for (let i = 0; i < tracks.length; i++) tracks[i].stop();
         micStream = null;
       }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        audioCtx.close().catch(function() {});
         audioCtx = null;
       }
       analyser = null;
@@ -904,7 +1170,7 @@
                 lastDoubleClapTime = now;
                 doubleClapHits++;
                 triggersCount++;
-                lastClapInterval = gap;
+                playChime();
                 clapMeta.textContent = "Clap detectate: " + doubleClapHits + " • Ultimul interval: " + gap + " ms";
                 clapMeta.className = "info-line highlight";
                 recordMetric({
@@ -915,7 +1181,7 @@
                   time: nowTimeStr(),
                   note: "Interval intre cele 2 batai: " + gap + " ms"
                 });
-                scheduleTimer(() => { clapMeta.className = "info-line"; }, 1800);
+                scheduleTimer(function() { clapMeta.className = "info-line"; }, 1800);
               } else {
                 firstClapTime = now;
               }
@@ -958,7 +1224,7 @@
       recognition.interimResults = true;
       recognition.continuous = false;
 
-      recognition.onstart = () => {
+      recognition.onstart = function() {
         wakeListening = true;
         wakeBtn.textContent = "Asculta... (apasa ca sa opresti)";
         wakeBtn.className = "primary";
@@ -967,7 +1233,7 @@
       };
 
       let matchedThisRun = false;
-      recognition.onresult = (event) => {
+      recognition.onresult = function(event) {
         let txt = "";
         for (let i = 0; i < event.results.length; i++) {
           txt += event.results[i][0].transcript + " ";
@@ -977,14 +1243,15 @@
 
         const lower = cleaned.toLowerCase();
         const isWake =
-          lower.includes("alfred") ||
-          lower.includes("wake up") ||
-          lower.includes("trezeste") ||
-          lower.includes("trezește");
+          lower.indexOf("alfred") !== -1 ||
+          lower.indexOf("wake up") !== -1 ||
+          lower.indexOf("trezeste") !== -1 ||
+          lower.indexOf("trezește") !== -1;
 
         if (isWake && !matchedThisRun) {
           matchedThisRun = true;
           triggersCount++;
+          playChime();
           wakeStatus.textContent = "WAKE-WORD DETECTAT: " + cleaned;
           wakeStatus.className = "info-line highlight";
           recordMetric({
@@ -997,12 +1264,12 @@
         }
       };
 
-      recognition.onerror = (event) => {
+      recognition.onerror = function(event) {
         wakeStatus.textContent = "Eroare microfon / voce: " + event.error;
         wakeStatus.className = "info-line error";
       };
 
-      recognition.onend = () => {
+      recognition.onend = function() {
         wakeListening = false;
         wakeBtn.textContent = "Testeaza Wake-Word (Voce)";
         wakeBtn.className = "";
@@ -1019,12 +1286,27 @@
       }
     }
 
-    langSelect.addEventListener("change", () => {
+    function flashVoiceSaved(msg) {
+      voiceSavedHint.textContent = msg;
+      voiceSavedHint.className = "info-line highlight";
+      setTimeout(function() {
+        voiceSavedHint.className = "info-line";
+      }, 2800);
+    }
+
+    langSelect.addEventListener("change", function() {
       sampleText.value = SAMPLES[langSelect.value];
+      savedVoiceName = "";
       populateVoices();
+      saveState();
     });
 
-    engineSelect.addEventListener("change", () => {
+    voiceSelect.addEventListener("change", function() {
+      savedVoiceName = voiceSelect.value;
+      saveState();
+    });
+
+    engineSelect.addEventListener("change", function() {
       const preset = ENGINE_PRESETS[engineSelect.value];
       if (preset && preset.ttft !== null) {
         ttftRange.value = String(preset.ttft);
@@ -1032,32 +1314,63 @@
       }
     });
 
-    ttftRange.addEventListener("input", () => {
+    ttftRange.addEventListener("input", function() {
       ttftValue.textContent = ttftRange.value + " ms";
       engineSelect.value = "custom";
     });
 
-    rateRange.addEventListener("input", () => {
+    rateRange.addEventListener("input", function() {
       rateValue.textContent = parseFloat(rateRange.value).toFixed(2) + "x";
     });
+    rateRange.addEventListener("change", saveState);
 
-    pitchRange.addEventListener("input", () => {
+    pitchRange.addEventListener("input", function() {
       pitchValue.textContent = parseFloat(pitchRange.value).toFixed(2);
     });
+    pitchRange.addEventListener("change", saveState);
 
-    thresholdRange.addEventListener("input", () => {
+    saveVoiceBtn.addEventListener("click", function() {
+      savedVoiceName = voiceSelect.value;
+      saveState();
+      flashVoiceSaved("Vocea a fost salvata pentru /tv-hud!");
+    });
+
+    testVoiceBtn.addEventListener("click", function() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(
+        langSelect.value === "ro"
+          ? "Salut, domnule. Vocea este pregatita pentru ecranul TV."
+          : "Hello, sir. This voice profile is ready for the TV display."
+      );
+      const v = getSelectedVoice();
+      if (v) utter.voice = v;
+      utter.lang = langSelect.value === "ro" ? "ro-RO" : "en-US";
+      utter.rate = parseFloat(rateRange.value) || 1.0;
+      utter.pitch = parseFloat(pitchRange.value) || 1.0;
+      window.speechSynthesis.speak(utter);
+    });
+
+    thresholdRange.addEventListener("input", function() {
       thresholdValue.textContent = thresholdRange.value + "%";
       meterMarker.style.left = thresholdRange.value + "%";
     });
 
-    runStreamBtn.addEventListener("click", () => runSimulation("stream"));
-    runBatchBtn.addEventListener("click", () => runSimulation("batch"));
+    runStreamBtn.addEventListener("click", function() { runSimulation("stream"); });
+    runBatchBtn.addEventListener("click", function() { runSimulation("batch"); });
     stopSpeechBtn.addEventListener("click", stopAllSpeech);
     clapBtn.addEventListener("click", toggleMicrophone);
     wakeBtn.addEventListener("click", toggleWakeWord);
 
-    exportBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), triggersCount: triggersCount, results: history }, null, 2)], { type: "application/json" });
+    exportBtn.addEventListener("click", function() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        triggersCount: triggersCount,
+        doubleClapHits: doubleClapHits,
+        voicePref: getVoicePref(),
+        results: history
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1066,22 +1379,24 @@
       URL.revokeObjectURL(url);
     });
 
-    clearBtn.addEventListener("click", () => {
+    clearBtn.addEventListener("click", function() {
+      if (!window.confirm("Stergi istoricul testelor si contoarele de clap/wake?")) return;
       history = [];
       triggersCount = 0;
       doubleClapHits = 0;
-      lastClapInterval = null;
       clapMeta.textContent = "Clap detectate: 0 • Ultimul interval: —";
       simResult.textContent = "";
+      saveState();
       renderStatsAndHistory();
     });
 
-    window.addEventListener("beforeunload", () => {
+    window.addEventListener("beforeunload", function() {
       stopAllSpeech();
       stopMicrophone();
     });
 
-    sampleText.value = SAMPLES.en;
+    loadState();
+    sampleText.value = SAMPLES[langSelect.value];
     meterMarker.style.left = thresholdRange.value + "%";
     populateVoices();
     if ("speechSynthesis" in window) {
