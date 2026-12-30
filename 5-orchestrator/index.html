@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.L.F.R.E.D. — Orchestrator Sandbox</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #2a364d;
+      --text: #f3f6fb;
+      --muted: #93a2bd;
+      --cyan: #38bdf8;
+      --amber: #ffb020;
+      --orange: #ff6b00;
+      --green: #34d399;
+      --purple: #a78bfa;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #1b1824 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .back-link:hover { border-color: var(--cyan); }
+
+    header h1 { font-size: 17px; letter-spacing: 0.3px; }
+    header p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover { border-color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #041320; }
+    button.primary:hover { background: var(--cyan); }
+    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
+    button.ok:hover { background: rgba(52, 211, 153, 0.28); }
+    button.warn { background: rgba(255, 176, 32, 0.16); border-color: var(--amber); color: #fde68a; }
+    button.warn:hover { background: rgba(255, 176, 32, 0.28); }
+    button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fecaca; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.small { padding: 6px 10px; font-size: 11.5px; }
+
+    main {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card h2 {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .pipeline { grid-template-columns: 1fr; }
+    }
+
+    .stage {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+
+    .stage.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .stage.blocked {
+      border-color: var(--amber);
+      box-shadow: 0 0 18px rgba(255, 176, 32, 0.22);
+      background: rgba(255, 176, 32, 0.09);
+    }
+
+    .stage.done {
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.07);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stage-num {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .stage.active .stage-num { color: var(--cyan); border-color: var(--cyan); }
+    .stage.blocked .stage-num { color: var(--amber); border-color: var(--amber); }
+    .stage.done .stage-num { color: var(--green); border-color: var(--green); }
+
+    .stage-title { font-size: 14px; font-weight: 800; letter-spacing: 0.6px; }
+    .stage-agent { font-size: 11.5px; color: var(--muted); }
+    .stage-status { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .stage.active .stage-status { color: var(--cyan); }
+    .stage.blocked .stage-status { color: var(--amber); }
+    .stage.done .stage-status { color: var(--green); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 14px; }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    textarea, select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+    textarea:focus, select:focus { border-color: var(--cyan); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .gate-banner {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 176, 32, 0.12);
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .gate-banner.show { display: flex; }
+    .gate-title { font-size: 13.5px; font-weight: 700; color: #fde68a; }
+    .gate-desc { font-size: 12.5px; color: #fff3d1; line-height: 1.4; }
+
+    .log-box {
+      background: #080c13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d0dbef;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      padding: 6px 8px;
+      border-left: 3px solid var(--cyan);
+      background: rgba(25, 34, 51, 0.55);
+      border-radius: 0 7px 7px 0;
+    }
+
+    .log-entry.gate { border-left-color: var(--amber); }
+    .log-entry.ok { border-left-color: var(--green); }
+    .log-entry.err { border-left-color: var(--danger); }
+
+    .log-meta {
+      font-size: 10.5px;
+      color: var(--amber);
+      margin-bottom: 2px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .hist-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hist-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hist-goal { font-size: 12.5px; color: #e2e8f8; line-height: 1.35; }
+    .hist-lesson { font-size: 11.5px; color: #a7f3d0; line-height: 1.35; }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+    }
+
+    .badge.denied { background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+
+    .feedback {
+      font-size: 12px;
+      color: var(--green);
+      min-height: 16px;
+    }
+
+    .empty { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a class="back-link" href="../index.html">← Portal</a>
+      <div>
+        <h1>A.L.F.R.E.D. — Orchestrator Sandbox</h1>
+        <p id="saveNote">Simulare multi-agent: GOAL → PLAN → EXECUTE → REVIEW → IMPROVE</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="exportBtn" type="button">Exporta JSON</button>
+      <button id="clearHistBtn" type="button" class="danger">Sterge istoricul</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="pipeline" id="pipeline">
+      <div class="stage" data-stage="0">
+        <div class="stage-top">
+          <span class="stage-num">01</span>
+          <span class="stage-status" id="st-0">Asteapta</span>
+        </div>
+        <div class="stage-title">GOAL</div>
+        <div class="stage-agent">Agent: Intake & Intent</div>
+      </div>
+
+      <div class="stage" data-stage="1">
+        <div class="stage-top">
+          <span class="stage-num">02</span>
+          <span class="stage-status" id="st-1">Asteapta</span>
+        </div>
+        <div class="stage-title">PLAN</div>
+        <div class="stage-agent">Agent: Planner & Risk Check</div>
+      </div>
+
+      <div class="stage" data-stage="2">
+        <div class="stage-top">
+          <span class="stage-num">03</span>
+          <span class="stage-status" id="st-2">Asteapta</span>
+        </div>
+        <div class="stage-title">EXECUTE</div>
+        <div class="stage-agent">Agent: Executor & Guardian</div>
+      </div>
+
+      <div class="stage" data-stage="3">
+        <div class="stage-top">
+          <span class="stage-num">04</span>
+          <span class="stage-status" id="st-3">Asteapta</span>
+        </div>
+        <div class="stage-title">REVIEW</div>
+        <div class="stage-agent">Agent: QA Reviewer</div>
+      </div>
+
+      <div class="stage" data-stage="4">
+        <div class="stage-top">
+          <span class="stage-num">05</span>
+          <span class="stage-status" id="st-4">Asteapta</span>
+        </div>
+        <div class="stage-title">IMPROVE</div>
+        <div class="stage-agent">Agent: Memory Optimizer</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="col">
+        <section class="card">
+          <h2>
+            <span>1. Defineste obiectivul (GOAL)</span>
+            <span id="runStateLabel">Gata</span>
+          </h2>
+
+          <div class="presets">
+            <button type="button" class="small" data-preset="email">Preset: Trimite email (cu Gate)</button>
+            <button type="button" class="small" data-preset="agenda">Preset: Briefing agenda azi</button>
+            <button type="button" class="small" data-preset="audit">Preset: Audit repository GitHub</button>
+          </div>
+
+          <textarea id="goalInput" placeholder="Scrie obiectivul pe care vrei sa il orchestreze A.L.F.R.E.D..."></textarea>
+
+          <div class="controls-row">
+            <button id="runAutoBtn" type="button" class="primary">Ruleaza automat</button>
+            <button id="stepBtn" type="button" class="ok">Pasul urmator</button>
+            <button id="resetBtn" type="button">Reseteaza</button>
+            <label class="check-label">
+              <input id="requireGateCheck" type="checkbox" checked />
+              <span>Activeaza Approval Gate pe actiuni sensibile</span>
+            </label>
+          </div>
+
+          <div id="gateBanner" class="gate-banner">
+            <div class="gate-title">Approval Gate activ — actiune sensibila detectata</div>
+            <div id="gateDesc" class="gate-desc"></div>
+            <div class="controls-row">
+              <button id="approveGateBtn" type="button" class="ok small">Aproba executia</button>
+              <button id="denyGateBtn" type="button" class="danger small">Respinge</button>
+              <button id="sendTvGateBtn" type="button" class="warn small">Trimite si in /tv-hud</button>
+            </div>
+          </div>
+
+          <div id="feedback" class="feedback"></div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>2. Jurnal orchestrare multi-agent</span>
+            <span id="logCount">0 pasi</span>
+          </h2>
+          <div id="logBox" class="log-box">
+            <div class="empty">Alege un preset sau scrie un obiectiv si apasa "Ruleaza automat" sau "Pasul urmator".</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card">
+          <h2>
+            <span>3. Lecția finală (IMPROVE)</span>
+          </h2>
+          <div id="lessonBox" class="empty">Dupa finalizarea ciclului, concluzia de imbunatatire poate fi trimisa direct in Knowledge Graph ca nod de memorie.</div>
+          <button id="pushKgBtn" type="button" class="ok small" disabled>Salveaza lectia in Knowledge Graph</button>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>Istoric rulari</span>
+            <span id="histCount">0</span>
+          </h2>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const ORCH_KEY = "alfred_orchestrator_v1";
+    const KG_KEY = "alfred_knowledge_graph_v1";
+    const TV_KEY = "alfred_tv_hud_gates_v1";
+
+    const PRESETS = {
+      email: "Trimite email clientului cu rezumatul proiectului A.L.F.R.E.D. Mark IV si linkul GitHub.",
+      agenda: "Pregateste briefingul de azi din calendar si evidentiaza prioritatile ramase.",
+      audit: "Verifica repository-ul public GitHub pentru fisiere .env, chei API si actualizeaza README."
+    };
+
+    const SENSITIVE_WORDS = ["email", "trimite", "comanda", "platit", "sterge", "delete", "buy", "sell", "tranzactie", "ride", "bolt", "uber", "post"];
+
+    const goalInput = document.getElementById("goalInput");
+    const requireGateCheck = document.getElementById("requireGateCheck");
+    const runAutoBtn = document.getElementById("runAutoBtn");
+    const stepBtn = document.getElementById("stepBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const runStateLabel = document.getElementById("runStateLabel");
+    const gateBanner = document.getElementById("gateBanner");
+    const gateDesc = document.getElementById("gateDesc");
+    const approveGateBtn = document.getElementById("approveGateBtn");
+    const denyGateBtn = document.getElementById("denyGateBtn");
+    const sendTvGateBtn = document.getElementById("sendTvGateBtn");
+    const logBox = document.getElementById("logBox");
+    const logCount = document.getElementById("logCount");
+    const lessonBox = document.getElementById("lessonBox");
+    const pushKgBtn = document.getElementById("pushKgBtn");
+    const historyList = document.getElementById("historyList");
+    const histCount = document.getElementById("histCount");
+    const saveNote = document.getElementById("saveNote");
+    const feedback = document.getElementById("feedback");
+    const exportBtn = document.getElementById("exportBtn");
+    const clearHistBtn = document.getElementById("clearHistBtn");
+
+    let history = [];
+    let currentStep = -1;
+    let currentGoal = "";
+    let currentSensitive = false;
+    let currentApproved = null;
+    let currentLesson = "";
+    let autoTimer = null;
+    let logs = [];
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+
+    function detectSensitive(text) {
+      const low = String(text || "").toLowerCase();
+      return SENSITIVE_WORDS.some(function(w) { return low.indexOf(w) !== -1; });
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(ORCH_KEY, JSON.stringify({
+          runs: history.slice(0, 50),
+          updatedAt: new Date().toISOString()
+        }));
+        saveNote.textContent = "Salvat local la " + nowStamp() + " • Conectat cu Knowledge Graph si /tv-hud";
+      } catch (e) {}
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(ORCH_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.runs)) {
+          history = parsed.runs;
+        }
+      } catch (e) {}
+    }
+
+    function showFeedback(msg) {
+      feedback.textContent = msg;
+      setTimeout(function() {
+        if (feedback.textContent === msg) feedback.textContent = "";
+      }, 4000);
+    }
+
+    function updatePipelineUI(activeIdx, statusText, isBlocked) {
+      const cards = document.querySelectorAll(".stage");
+      for (let i = 0; i < cards.length; i++) {
+        const c = cards[i];
+        const st = document.getElementById("st-" + i);
+        c.className = "stage";
+        if (i < activeIdx) {
+          c.classList.add("done");
+          st.textContent = "Finalizat";
+        } else if (i === activeIdx) {
+          c.classList.add(isBlocked ? "blocked" : "active");
+          st.textContent = statusText || (isBlocked ? "Gate blocat" : "Activ");
+        } else {
+          st.textContent = "Asteapta";
+        }
+      }
+    }
+
+    function markAllDone() {
+      const cards = document.querySelectorAll(".stage");
+      for (let i = 0; i < cards.length; i++) {
+        cards[i].className = "stage done";
+        document.getElementById("st-" + i).textContent = "Finalizat";
+      }
+    }
+
+    function appendLog(agent, text, kind) {
+      if (logs.length === 0) {
+        logBox.innerHTML = "";
+      }
+      logs.push({ time: nowStamp(), agent: agent, text: text });
+      logCount.textContent = logs.length + (logs.length === 1 ? " pas" : " pasi");
+
+      const item = document.createElement("div");
+      item.className = "log-entry" + (kind ? " " + kind : "");
+
+      const meta = document.createElement("div");
+      meta.className = "log-meta";
+      meta.textContent = "[" + nowStamp() + "] " + agent;
+      item.appendChild(meta);
+
+      const body = document.createElement("div");
+      body.textContent = text;
+      item.appendChild(body);
+
+      logBox.appendChild(item);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function resetRun() {
+      stopAuto();
+      currentStep = -1;
+      currentGoal = "";
+      currentSensitive = false;
+      currentApproved = null;
+      currentLesson = "";
+      logs = [];
+      gateBanner.className = "gate-banner";
+      logBox.innerHTML = '<div class="empty">Alege un preset sau scrie un obiectiv si apasa "Ruleaza automat" sau "Pasul urmator".</div>';
+      logCount.textContent = "0 pasi";
+      lessonBox.className = "empty";
+      lessonBox.textContent = "Dupa finalizarea ciclului, concluzia de imbunatatire poate fi trimisa direct in Knowledge Graph ca nod de memorie.";
+      pushKgBtn.disabled = true;
+      runStateLabel.textContent = "Gata";
+      stepBtn.disabled = false;
+      runAutoBtn.disabled = false;
+      updatePipelineUI(-1);
+    }
+
+    function executeNextStep(isAuto) {
+      if (currentStep === -1) {
+        const g = goalInput.value.trim();
+        if (!g) {
+          showFeedback("Scrie mai intai un obiectiv sau alege un preset.");
+          return;
+        }
+        currentGoal = g;
+        currentSensitive = requireGateCheck.checked && detectSensitive(g);
+        currentApproved = null;
+        logs = [];
+        logBox.innerHTML = "";
+        currentStep = 0;
+      } else {
+        currentStep++;
+      }
+
+      if (currentStep === 0) {
+        runStateLabel.textContent = "1/5 GOAL";
+        updatePipelineUI(0, "Analiza");
+        appendLog("Intake Agent [GOAL]", "Obiectiv capturat: \"" + currentGoal + "\". Risc detectat: " + (currentSensitive ? "RIDICAT (necesita Approval Gate)" : "SCAZUT (executie directa)."));
+      } else if (currentStep === 1) {
+        runStateLabel.textContent = "2/5 PLAN";
+        updatePipelineUI(1, "Planificare");
+        const stepsTxt = currentSensitive
+          ? "Plan generat: (1) Pregateste datele, (2) Cere confirmare in Approval Gate, (3) Executa actiunea, (4) Verifica rezultatul."
+          : "Plan generat: (1) Colecteaza contextul local, (2) Genereaza rezultatul, (3) Valideaza acuratetea.";
+        appendLog("Planner Agent [PLAN]", stepsTxt);
+      } else if (currentStep === 2) {
+        if (currentSensitive && currentApproved === null) {
+          stopAuto();
+          runStateLabel.textContent = "BLOCAT (Gate)";
+          updatePipelineUI(2, "Asteapta OK", true);
+          gateDesc.textContent = "Obiectivul \"" + currentGoal + "\" contine o actiune sensibila. Confirma inainte ca Executorul sa continue.";
+          gateBanner.className = "gate-banner show";
+          stepBtn.disabled = true;
+          runAutoBtn.disabled = true;
+          appendLog("Guardian Agent [GATE]", "Executia a fost oprita preventiv. Astept aprobare explicita din UI sau /tv-hud.", "gate");
+          return;
+        }
+        runStateLabel.textContent = "3/5 EXECUTE";
+        updatePipelineUI(2, "Executie");
+        if (currentApproved === false) {
+          appendLog("Executor Agent [EXECUTE]", "Actiunea sensibila a fost ANULATA la cererea utilizatorului. Nicio modificare externa nu a fost facuta.", "err");
+        } else {
+          appendLog("Executor Agent [EXECUTE]", "Actiunea a fost executata in modul sandbox (simulat). Toate verificarile intermediare au trecut.", "ok");
+        }
+      } else if (currentStep === 3) {
+        runStateLabel.textContent = "4/5 REVIEW";
+        updatePipelineUI(3, "Evaluare");
+        const reviewMsg = currentApproved === false
+          ? "QA Reviewer confirma: oprirea preventiva a protejat datele si nu exista efecte secundare."
+          : "QA Reviewer confirma: rezultatul raspunde complet obiectivului, latenta estimata nominala, 0 secrete expuse.";
+        appendLog("QA Reviewer [REVIEW]", reviewMsg);
+      } else if (currentStep === 4) {
+        stopAuto();
+        runStateLabel.textContent = "5/5 IMPROVE";
+        markAllDone();
+        currentLesson = currentApproved === false
+          ? "Lectie: Pastrarea Approval Gate pentru \"" + currentGoal.slice(0, 48) + "\" a prevenit o actiune nedorita."
+          : "Lectie: Pipeline-ul a finalizat cu succes \"" + currentGoal.slice(0, 48) + "\". Sablonul poate fi reutilizat.";
+        appendLog("Memory Optimizer [IMPROVE]", currentLesson, "ok");
+
+        lessonBox.className = "";
+        lessonBox.style.fontSize = "13px";
+        lessonBox.style.lineHeight = "1.45";
+        lessonBox.style.color = "#d1fae5";
+        lessonBox.textContent = currentLesson;
+        pushKgBtn.disabled = false;
+        stepBtn.disabled = true;
+        runAutoBtn.disabled = false;
+
+        history.unshift({
+          id: "run_" + Date.now(),
+          goal: currentGoal,
+          status: currentApproved === false ? "denied" : "ok",
+          sensitive: currentSensitive,
+          lesson: currentLesson,
+          time: nowStamp()
+        });
+        saveHistory();
+        renderHistory();
+        currentStep = -1;
+        return;
+      }
+
+      if (isAuto) {
+        autoTimer = setTimeout(function() {
+          executeNextStep(true);
+        }, 780);
+      }
+    }
+
+    function renderHistory() {
+      histCount.textContent = String(history.length);
+      historyList.innerHTML = "";
+      if (history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Nicio rulare salvata inca.";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      const shown = history.slice(0, 20);
+      for (let i = 0; i < shown.length; i++) {
+        const r = shown[i];
+        const card = document.createElement("div");
+        card.className = "hist-item";
+
+        const top = document.createElement("div");
+        top.className = "hist-top";
+        const b = document.createElement("span");
+        b.className = "badge" + (r.status === "denied" ? " denied" : "");
+        b.textContent = r.status === "denied" ? "RESPINS DE GATE" : "FINALIZAT";
+        top.appendChild(b);
+        const t = document.createElement("span");
+        t.style.color = "#93a2bd";
+        t.style.fontWeight = "400";
+        t.textContent = r.time || "";
+        top.appendChild(t);
+        card.appendChild(top);
+
+        const g = document.createElement("div");
+        g.className = "hist-goal";
+        g.textContent = r.goal;
+        card.appendChild(g);
+
+        const l = document.createElement("div");
+        l.className = "hist-lesson";
+        l.textContent = r.lesson;
+        card.appendChild(l);
+
+        historyList.appendChild(card);
+      }
+    }
+
+    approveGateBtn.addEventListener("click", function() {
+      currentApproved = true;
+      gateBanner.className = "gate-banner";
+      stepBtn.disabled = false;
+      runAutoBtn.disabled = false;
+      appendLog("Utilizator [GATE]", "Aprobare acordata. Reiau executia...", "ok");
+      currentStep = 1;
+      executeNextStep(true);
+    });
+
+    denyGateBtn.addEventListener("click", function() {
+      currentApproved = false;
+      gateBanner.className = "gate-banner";
+      stepBtn.disabled = false;
+      runAutoBtn.disabled = false;
+      appendLog("Utilizator [GATE]", "Actiune respinsa. Continui catre REVIEW.", "err");
+      currentStep = 1;
+      executeNextStep(true);
+    });
+
+    sendTvGateBtn.addEventListener("click", function() {
+      try {
+        const raw = localStorage.getItem(TV_KEY);
+        const parsed = raw ? JSON.parse(raw) : { gates: [], gateSeq: 10 };
+        const gates = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.gates) ? parsed.gates : []);
+        const seq = typeof parsed.gateSeq === "number" ? parsed.gateSeq + 1 : Date.now();
+        gates.unshift({
+          id: seq,
+          title: "Orchestrator Gate",
+          desc: currentGoal,
+          source: "Orchestrator"
+        });
+        localStorage.setItem(TV_KEY, JSON.stringify({
+          gates: gates,
+          gateSeq: seq,
+          updatedAt: new Date().toISOString()
+        }));
+        showFeedback("Cererea a fost trimisa si in Dashboard /tv-hud!");
+        appendLog("Bridge [TV HUD]", "Approval Gate trimis catre /tv-hud.", "gate");
+      } catch (e) {
+        showFeedback("Nu am putut trimite catre /tv-hud.");
+      }
+    });
+
+    pushKgBtn.addEventListener("click", function() {
+      if (!currentLesson) return;
+      try {
+        const raw = localStorage.getItem(KG_KEY);
+        const parsed = raw ? JSON.parse(raw) : { nodes: [], edges: [], importedQcIds: [] };
+        if (!Array.isArray(parsed.nodes)) parsed.nodes = [];
+        if (!Array.isArray(parsed.edges)) parsed.edges = [];
+        const id = "orch_" + Date.now();
+        parsed.nodes.push({
+          id: id,
+          title: "Lectie Orchestrator",
+          type: "memorie",
+          date: new Date().toISOString().slice(0, 10),
+          note: currentLesson,
+          x: 450,
+          y: 300
+        });
+        const hub = parsed.nodes.find(function(n) {
+          return String(n.title || "").toLowerCase().indexOf("a.l.f.r.e.d") !== -1;
+        });
+        if (hub && hub.id !== id) {
+          parsed.edges.push({ source: id, target: hub.id, label: "invatat din" });
+        }
+        localStorage.setItem(KG_KEY, JSON.stringify(parsed));
+        pushKgBtn.disabled = true;
+        showFeedback("Lectia a fost salvata in Knowledge Graph!");
+      } catch (e) {
+        showFeedback("Nu am putut salva in Knowledge Graph.");
+      }
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        const key = btn.getAttribute("data-preset");
+        if (PRESETS[key]) {
+          goalInput.value = PRESETS[key];
+          resetRun();
+        }
+      });
+    });
+
+    runAutoBtn.addEventListener("click", function() {
+      if (currentStep === -1) resetRun();
+      stopAuto();
+      executeNextStep(true);
+    });
+
+    stepBtn.addEventListener("click", function() {
+      stopAuto();
+      executeNextStep(false);
+    });
+
+    resetBtn.addEventListener("click", resetRun);
+
+    exportBtn.addEventListener("click", function() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), runs: history }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alfred-orchestrator-history.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    clearHistBtn.addEventListener("click", function() {
+      if (!window.confirm("Stergi tot istoricul rularilor?")) return;
+      history = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    goalInput.value = PRESETS.email;
+    loadHistory();
+    renderHistory();
+  </script>
+</body>
+</html>
