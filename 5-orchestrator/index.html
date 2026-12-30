@@ -102,6 +102,51 @@
       gap: 14px;
     }
 
+    .backend-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .backend-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .backend-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .model-select {
+      width: auto;
+      min-width: 210px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -267,8 +312,8 @@
       font-size: 12px;
       line-height: 1.5;
       color: #d0dbef;
-      min-height: 220px;
-      max-height: 360px;
+      min-height: 240px;
+      max-height: 390px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -290,6 +335,11 @@
       font-size: 10.5px;
       color: var(--amber);
       margin-bottom: 2px;
+    }
+
+    .log-body {
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .history-list {
@@ -331,12 +381,15 @@
     }
 
     .badge.denied { background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+    .badge.real { background: rgba(56, 189, 248, 0.2); color: #bae6fd; margin-left: 5px; }
 
     .feedback {
       font-size: 12px;
       color: var(--green);
       min-height: 16px;
     }
+
+    .feedback.err { color: #fca5a5; }
 
     .empty { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   </style>
@@ -347,7 +400,7 @@
       <a class="back-link" href="../index.html">← Portal</a>
       <div>
         <h1>A.L.F.R.E.D. — Orchestrator Sandbox</h1>
-        <p id="saveNote">Simulare multi-agent: GOAL → PLAN → EXECUTE → REVIEW → IMPROVE</p>
+        <p id="saveNote">Conectat cu backend-ul Python + Ollama local (cu fallback simulat)</p>
       </div>
     </div>
     <div class="header-actions">
@@ -357,6 +410,23 @@
   </header>
 
   <main>
+    <section class="backend-bar">
+      <div class="backend-status-wrap">
+        <span id="backendDot" class="status-dot"></span>
+        <strong id="backendText">Verific serverul local http://127.0.0.1:8000...</strong>
+        <button id="pingBtn" type="button" class="small">Reconecteaza</button>
+      </div>
+      <div class="backend-controls">
+        <label class="check-label">
+          <input id="useBackendCheck" type="checkbox" checked />
+          <span>Foloseste Ollama real</span>
+        </label>
+        <select id="modelSelect" class="model-select" title="Model Ollama">
+          <option value="">Model implicit (.env)</option>
+        </select>
+      </div>
+    </section>
+
     <section class="pipeline" id="pipeline">
       <div class="stage" data-stage="0">
         <div class="stage-top">
@@ -413,9 +483,9 @@
           </h2>
 
           <div class="presets">
+            <button type="button" class="small" data-preset="morning">Preset: Dimineata productiva (AI direct)</button>
             <button type="button" class="small" data-preset="email">Preset: Trimite email (cu Gate)</button>
             <button type="button" class="small" data-preset="agenda">Preset: Briefing agenda azi</button>
-            <button type="button" class="small" data-preset="audit">Preset: Audit repository GitHub</button>
           </div>
 
           <textarea id="goalInput" placeholder="Scrie obiectivul pe care vrei sa il orchestreze A.L.F.R.E.D..."></textarea>
@@ -475,17 +545,24 @@
   </main>
 
   <script>
+    const BACKEND_URL = "http://127.0.0.1:8000";
     const ORCH_KEY = "alfred_orchestrator_v1";
     const KG_KEY = "alfred_knowledge_graph_v1";
     const TV_KEY = "alfred_tv_hud_gates_v1";
 
     const PRESETS = {
+      morning: "Propune 3 pasi simpli pentru o dimineata productiva.",
       email: "Trimite email clientului cu rezumatul proiectului A.L.F.R.E.D. Mark IV si linkul GitHub.",
-      agenda: "Pregateste briefingul de azi din calendar si evidentiaza prioritatile ramase.",
-      audit: "Verifica repository-ul public GitHub pentru fisiere .env, chei API si actualizeaza README."
+      agenda: "Pregateste briefingul de azi din calendar si evidentiaza prioritatile ramase."
     };
 
     const SENSITIVE_WORDS = ["email", "trimite", "comanda", "platit", "sterge", "delete", "buy", "sell", "tranzactie", "ride", "bolt", "uber", "post"];
+
+    const backendDot = document.getElementById("backendDot");
+    const backendText = document.getElementById("backendText");
+    const pingBtn = document.getElementById("pingBtn");
+    const useBackendCheck = document.getElementById("useBackendCheck");
+    const modelSelect = document.getElementById("modelSelect");
 
     const goalInput = document.getElementById("goalInput");
     const requireGateCheck = document.getElementById("requireGateCheck");
@@ -509,12 +586,18 @@
     const exportBtn = document.getElementById("exportBtn");
     const clearHistBtn = document.getElementById("clearHistBtn");
 
+    let backendOnline = false;
     let history = [];
     let currentStep = -1;
     let currentGoal = "";
     let currentSensitive = false;
     let currentApproved = null;
     let currentLesson = "";
+    let currentEngine = "simulat";
+    let currentGateId = null;
+    let currentResultText = "";
+    let currentPlanText = "";
+    let isBusy = false;
     let autoTimer = null;
     let logs = [];
 
@@ -553,11 +636,95 @@
       } catch (e) {}
     }
 
-    function showFeedback(msg) {
+    function showFeedback(msg, isErr) {
       feedback.textContent = msg;
+      feedback.className = "feedback" + (isErr ? " err" : "");
       setTimeout(function() {
         if (feedback.textContent === msg) feedback.textContent = "";
-      }, 4000);
+      }, 5000);
+    }
+
+    function setControlsDisabled(disabled) {
+      isBusy = disabled;
+      runAutoBtn.disabled = disabled;
+      stepBtn.disabled = disabled;
+      approveGateBtn.disabled = disabled;
+      denyGateBtn.disabled = disabled;
+    }
+
+    async function checkBackend() {
+      backendDot.className = "status-dot";
+      backendText.textContent = "Verific serverul local " + BACKEND_URL + "...";
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 3500);
+      try {
+        const resp = await fetch(BACKEND_URL + "/api/health", { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        backendOnline = true;
+        backendDot.className = "status-dot online";
+
+        const models = Array.isArray(data.ollama_models) ? data.ollama_models : [];
+        const defaultModel = data.ollama_model || "";
+        backendText.textContent = data.ollama_online
+          ? "Backend ONLINE • Ollama activ (" + (defaultModel || "conectat") + ")"
+          : "Backend ONLINE • Ollama oprit (va folosi fallback)";
+
+        const prevVal = modelSelect.value;
+        modelSelect.innerHTML = "";
+        const optDef = document.createElement("option");
+        optDef.value = "";
+        optDef.textContent = defaultModel ? "Implicit (.env): " + defaultModel : "Implicit (.env)";
+        modelSelect.appendChild(optDef);
+
+        models.forEach(function(m) {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m;
+          modelSelect.appendChild(opt);
+        });
+        if (prevVal && models.indexOf(prevVal) !== -1) {
+          modelSelect.value = prevVal;
+        }
+      } catch (e) {
+        clearTimeout(timer);
+        backendOnline = false;
+        backendDot.className = "status-dot offline";
+        backendText.textContent = "Backend OFFLINE (porneste serverul sau debifeaza Ollama real)";
+      }
+    }
+
+    async function callOrchestratorBackend(goal, requireGate) {
+      const payload = {
+        goal: goal,
+        require_gate: requireGate
+      };
+      const chosenModel = modelSelect.value.trim();
+      if (chosenModel) {
+        payload.model = chosenModel;
+      }
+      const resp = await fetch(BACKEND_URL + "/api/orchestrator/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) {
+        throw new Error("Eroare server: HTTP " + resp.status);
+      }
+      return await resp.json();
+    }
+
+    async function callResolveGateBackend(gateId, approved) {
+      const resp = await fetch(BACKEND_URL + "/api/gates/" + encodeURIComponent(String(gateId)) + "/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approved: approved })
+      });
+      if (!resp.ok) {
+        throw new Error("Eroare la aprobare: HTTP " + resp.status);
+      }
+      return await resp.json();
     }
 
     function updatePipelineUI(activeIdx, statusText, isBlocked) {
@@ -602,6 +769,7 @@
       item.appendChild(meta);
 
       const body = document.createElement("div");
+      body.className = "log-body";
       body.textContent = text;
       item.appendChild(body);
 
@@ -623,32 +791,116 @@
       currentSensitive = false;
       currentApproved = null;
       currentLesson = "";
+      currentEngine = "simulat";
+      currentGateId = null;
+      currentResultText = "";
+      currentPlanText = "";
       logs = [];
       gateBanner.className = "gate-banner";
       logBox.innerHTML = '<div class="empty">Alege un preset sau scrie un obiectiv si apasa "Ruleaza automat" sau "Pasul urmator".</div>';
       logCount.textContent = "0 pasi";
       lessonBox.className = "empty";
+      lessonBox.style.color = "";
       lessonBox.textContent = "Dupa finalizarea ciclului, concluzia de imbunatatire poate fi trimisa direct in Knowledge Graph ca nod de memorie.";
       pushKgBtn.disabled = true;
       runStateLabel.textContent = "Gata";
-      stepBtn.disabled = false;
-      runAutoBtn.disabled = false;
+      setControlsDisabled(false);
       updatePipelineUI(-1);
     }
 
-    function executeNextStep(isAuto) {
+    function finishRun(status, engineUsed, lessonText) {
+      stopAuto();
+      runStateLabel.textContent = "5/5 IMPROVE";
+      markAllDone();
+      currentLesson = lessonText;
+      appendLog("Memory Optimizer [IMPROVE]", currentLesson, "ok");
+
+      lessonBox.className = "";
+      lessonBox.style.fontSize = "13px";
+      lessonBox.style.lineHeight = "1.45";
+      lessonBox.style.color = "#d1fae5";
+      lessonBox.textContent = currentLesson;
+      pushKgBtn.disabled = false;
+      stepBtn.disabled = true;
+      runAutoBtn.disabled = false;
+
+      history.unshift({
+        id: "run_" + Date.now(),
+        goal: currentGoal,
+        status: status,
+        sensitive: currentSensitive,
+        engine: engineUsed,
+        lesson: currentLesson,
+        time: nowStamp()
+      });
+      saveHistory();
+      renderHistory();
+      currentStep = -1;
+    }
+
+    async function executeNextStep(isAuto) {
+      if (isBusy) return;
+
+      const wantsBackend = useBackendCheck.checked;
+
       if (currentStep === -1) {
         const g = goalInput.value.trim();
         if (!g) {
-          showFeedback("Scrie mai intai un obiectiv sau alege un preset.");
+          showFeedback("Scrie mai intai un obiectiv sau alege un preset.", true);
           return;
         }
         currentGoal = g;
         currentSensitive = requireGateCheck.checked && detectSensitive(g);
         currentApproved = null;
+        currentGateId = null;
+        currentResultText = "";
+        currentPlanText = "";
+        currentEngine = wantsBackend && backendOnline ? "backend" : "simulat";
         logs = [];
         logBox.innerHTML = "";
         currentStep = 0;
+
+        if (wantsBackend) {
+          runStateLabel.textContent = "Se conecteaza la AI...";
+          updatePipelineUI(0, "Se trimite");
+          appendLog("Intake Agent [GOAL]", "Trimit obiectivul catre serverul local (" + (modelSelect.value || "modelul din .env") + ")... prima rulare poate dura 10-30s.");
+          setControlsDisabled(true);
+          try {
+            const data = await callOrchestratorBackend(g, requireGateCheck.checked);
+            backendOnline = true;
+            backendDot.className = "status-dot online";
+            currentSensitive = Boolean(data.sensitive);
+            currentLesson = data.lesson || "";
+            currentPlanText = data.plan || "";
+            currentResultText = data.result || "";
+            currentEngine = data.engine || (data.status === "awaiting_gate" ? "guardian_gate" : "ollama");
+            if (data.status === "awaiting_gate") {
+              currentGateId = data.gate_id || null;
+              setControlsDisabled(false);
+              runStateLabel.textContent = "BLOCAT (Gate)";
+              updatePipelineUI(2, "Asteapta OK", true);
+              appendLog("Planner Agent [PLAN]", currentPlanText || "Plan generat cu oprire preventiva in Approval Gate.");
+              gateDesc.textContent = "Obiectivul \"" + currentGoal + "\" contine o actiune sensibila (gate_id: " + String(currentGateId) + " in alfred.db). Confirma inainte sa continue.";
+              gateBanner.className = "gate-banner show";
+              stepBtn.disabled = true;
+              runAutoBtn.disabled = true;
+              appendLog("Guardian Agent [GATE]", "Executia a fost oprita preventiv de serverul Python. Astept aprobare explicita.", "gate");
+              return;
+            }
+            setControlsDisabled(false);
+            currentStep = 1;
+          } catch (err) {
+            setControlsDisabled(false);
+            backendOnline = false;
+            backendDot.className = "status-dot offline";
+            backendText.textContent = "Backend OFFLINE sau blocat de browser";
+            appendLog("Conexiune [EROARE]", "Nu am putut vorbi cu " + BACKEND_URL + " (" + err.message + "). Verifica fereastra neagra cu serverul sau debifeaza 'Foloseste Ollama real' pentru modul simulat.", "err");
+            showFeedback("Nu am putut accesa serverul local.", true);
+            currentStep = -1;
+            runStateLabel.textContent = "Eroare";
+            return;
+          }
+        }
       } else {
         currentStep++;
       }
@@ -656,16 +908,18 @@
       if (currentStep === 0) {
         runStateLabel.textContent = "1/5 GOAL";
         updatePipelineUI(0, "Analiza");
-        appendLog("Intake Agent [GOAL]", "Obiectiv capturat: \"" + currentGoal + "\". Risc detectat: " + (currentSensitive ? "RIDICAT (necesita Approval Gate)" : "SCAZUT (executie directa)."));
+        appendLog("Intake Agent [GOAL]", "Obiectiv capturat (mod simulat): \"" + currentGoal + "\". Risc detectat: " + (currentSensitive ? "RIDICAT (necesita Approval Gate)" : "SCAZUT."));
       } else if (currentStep === 1) {
         runStateLabel.textContent = "2/5 PLAN";
         updatePipelineUI(1, "Planificare");
-        const stepsTxt = currentSensitive
-          ? "Plan generat: (1) Pregateste datele, (2) Cere confirmare in Approval Gate, (3) Executa actiunea, (4) Verifica rezultatul."
-          : "Plan generat: (1) Colecteaza contextul local, (2) Genereaza rezultatul, (3) Valideaza acuratetea.";
+        const stepsTxt = currentResultText
+          ? "Plan si raspuns primite de la motorul real: " + currentEngine
+          : (currentSensitive
+            ? "Plan generat: (1) Pregateste datele, (2) Cere confirmare in Approval Gate, (3) Executa actiunea, (4) Verifica rezultatul."
+            : "Plan generat: (1) Colecteaza contextul local, (2) Genereaza rezultatul, (3) Valideaza acuratetea.");
         appendLog("Planner Agent [PLAN]", stepsTxt);
       } else if (currentStep === 2) {
-        if (currentSensitive && currentApproved === null) {
+        if (currentSensitive && currentApproved === null && !currentResultText) {
           stopAuto();
           runStateLabel.textContent = "BLOCAT (Gate)";
           updatePipelineUI(2, "Asteapta OK", true);
@@ -679,53 +933,33 @@
         runStateLabel.textContent = "3/5 EXECUTE";
         updatePipelineUI(2, "Executie");
         if (currentApproved === false) {
-          appendLog("Executor Agent [EXECUTE]", "Actiunea sensibila a fost ANULATA la cererea utilizatorului. Nicio modificare externa nu a fost facuta.", "err");
+          appendLog("Executor Agent [EXECUTE]", "Actiunea sensibila a fost ANULATA la cererea utilizatorului.", "err");
+        } else if (currentResultText) {
+          appendLog("AI Executor [" + currentEngine + "]", currentResultText, "ok");
         } else {
-          appendLog("Executor Agent [EXECUTE]", "Actiunea a fost executata in modul sandbox (simulat). Toate verificarile intermediare au trecut.", "ok");
+          appendLog("Executor Agent [EXECUTE]", "Actiunea a fost executata in modul sandbox (simulat).", "ok");
         }
       } else if (currentStep === 3) {
         runStateLabel.textContent = "4/5 REVIEW";
         updatePipelineUI(3, "Evaluare");
         const reviewMsg = currentApproved === false
           ? "QA Reviewer confirma: oprirea preventiva a protejat datele si nu exista efecte secundare."
-          : "QA Reviewer confirma: rezultatul raspunde complet obiectivului, latenta estimata nominala, 0 secrete expuse.";
+          : (currentResultText
+            ? "QA Reviewer confirma: raspunsul real a fost generat prin " + currentEngine + " si salvat in alfred.db."
+            : "QA Reviewer confirma: rezultatul simulat raspunde complet obiectivului.");
         appendLog("QA Reviewer [REVIEW]", reviewMsg);
       } else if (currentStep === 4) {
-        stopAuto();
-        runStateLabel.textContent = "5/5 IMPROVE";
-        markAllDone();
-        currentLesson = currentApproved === false
+        const finalLesson = currentLesson || (currentApproved === false
           ? "Lectie: Pastrarea Approval Gate pentru \"" + currentGoal.slice(0, 48) + "\" a prevenit o actiune nedorita."
-          : "Lectie: Pipeline-ul a finalizat cu succes \"" + currentGoal.slice(0, 48) + "\". Sablonul poate fi reutilizat.";
-        appendLog("Memory Optimizer [IMPROVE]", currentLesson, "ok");
-
-        lessonBox.className = "";
-        lessonBox.style.fontSize = "13px";
-        lessonBox.style.lineHeight = "1.45";
-        lessonBox.style.color = "#d1fae5";
-        lessonBox.textContent = currentLesson;
-        pushKgBtn.disabled = false;
-        stepBtn.disabled = true;
-        runAutoBtn.disabled = false;
-
-        history.unshift({
-          id: "run_" + Date.now(),
-          goal: currentGoal,
-          status: currentApproved === false ? "denied" : "ok",
-          sensitive: currentSensitive,
-          lesson: currentLesson,
-          time: nowStamp()
-        });
-        saveHistory();
-        renderHistory();
-        currentStep = -1;
+          : "Lectie: Pipeline-ul a finalizat cu succes \"" + currentGoal.slice(0, 48) + "\".");
+        finishRun(currentApproved === false ? "denied" : "ok", currentEngine, finalLesson);
         return;
       }
 
       if (isAuto) {
         autoTimer = setTimeout(function() {
           executeNextStep(true);
-        }, 780);
+        }, 680);
       }
     }
 
@@ -748,10 +982,20 @@
 
         const top = document.createElement("div");
         top.className = "hist-top";
+        const leftWrap = document.createElement("span");
         const b = document.createElement("span");
         b.className = "badge" + (r.status === "denied" ? " denied" : "");
         b.textContent = r.status === "denied" ? "RESPINS DE GATE" : "FINALIZAT";
-        top.appendChild(b);
+        leftWrap.appendChild(b);
+
+        if (r.engine && r.engine.indexOf("ollama:") === 0) {
+          const engBadge = document.createElement("span");
+          engBadge.className = "badge real";
+          engBadge.textContent = "AI REAL";
+          leftWrap.appendChild(engBadge);
+        }
+
+        top.appendChild(leftWrap);
         const t = document.createElement("span");
         t.style.color = "#93a2bd";
         t.style.fontWeight = "400";
@@ -773,22 +1017,56 @@
       }
     }
 
-    approveGateBtn.addEventListener("click", function() {
+    approveGateBtn.addEventListener("click", async function() {
       currentApproved = true;
       gateBanner.className = "gate-banner";
-      stepBtn.disabled = false;
-      runAutoBtn.disabled = false;
+
+      if (currentGateId !== null) {
+        setControlsDisabled(true);
+        appendLog("Utilizator [GATE]", "Trimit aprobarea catre server (gate_id: " + String(currentGateId) + ") si rulez AI-ul...", "ok");
+        try {
+          await callResolveGateBackend(currentGateId, true);
+          const data = await callOrchestratorBackend(currentGoal, false);
+          currentResultText = data.result || "";
+          currentEngine = data.engine || "ollama";
+          currentLesson = data.lesson || "Aprobat si executat prin " + currentEngine;
+          currentGateId = null;
+          setControlsDisabled(false);
+          currentStep = 1;
+          executeNextStep(true);
+        } catch (err) {
+          setControlsDisabled(false);
+          appendLog("Conexiune [EROARE]", "Eroare la aprobare: " + err.message, "err");
+          showFeedback("Eroare la aprobarea in backend.", true);
+        }
+        return;
+      }
+
+      setControlsDisabled(false);
       appendLog("Utilizator [GATE]", "Aprobare acordata. Reiau executia...", "ok");
       currentStep = 1;
       executeNextStep(true);
     });
 
-    denyGateBtn.addEventListener("click", function() {
+    denyGateBtn.addEventListener("click", async function() {
       currentApproved = false;
       gateBanner.className = "gate-banner";
-      stepBtn.disabled = false;
-      runAutoBtn.disabled = false;
-      appendLog("Utilizator [GATE]", "Actiune respinsa. Continui catre REVIEW.", "err");
+
+      if (currentGateId !== null) {
+        setControlsDisabled(true);
+        try {
+          await callResolveGateBackend(currentGateId, false);
+          appendLog("Utilizator [GATE]", "Actiune respinsa si salvata in alfred.db (gate_id: " + String(currentGateId) + ").", "err");
+          currentGateId = null;
+        } catch (err) {
+          appendLog("Conexiune [EROARE]", "Nu am putut actualiza gate-ul in backend: " + err.message, "err");
+        }
+        setControlsDisabled(false);
+      } else {
+        appendLog("Utilizator [GATE]", "Actiune respinsa. Continui catre REVIEW.", "err");
+      }
+
+      currentLesson = "Lectie: Actiunea \"" + currentGoal.slice(0, 48) + "\" a fost oprita la aprobare.";
       currentStep = 1;
       executeNextStep(true);
     });
@@ -813,7 +1091,7 @@
         showFeedback("Cererea a fost trimisa si in Dashboard /tv-hud!");
         appendLog("Bridge [TV HUD]", "Approval Gate trimis catre /tv-hud.", "gate");
       } catch (e) {
-        showFeedback("Nu am putut trimite catre /tv-hud.");
+        showFeedback("Nu am putut trimite catre /tv-hud.", true);
       }
     });
 
@@ -844,7 +1122,7 @@
         pushKgBtn.disabled = true;
         showFeedback("Lectia a fost salvata in Knowledge Graph!");
       } catch (e) {
-        showFeedback("Nu am putut salva in Knowledge Graph.");
+        showFeedback("Nu am putut salva in Knowledge Graph.", true);
       }
     });
 
@@ -857,6 +1135,8 @@
         }
       });
     });
+
+    pingBtn.addEventListener("click", checkBackend);
 
     runAutoBtn.addEventListener("click", function() {
       if (currentStep === -1) resetRun();
@@ -888,9 +1168,10 @@
       renderHistory();
     });
 
-    goalInput.value = PRESETS.email;
+    goalInput.value = PRESETS.morning;
     loadHistory();
     renderHistory();
+    checkBackend();
   </script>
 </body>
 </html>
