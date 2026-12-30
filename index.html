@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.L.F.R.E.D. — Lab Portal</title>
+  <title>A.L.F.R.E.D. — Mark IV Lab Portal</title>
   <style>
     :root {
       --bg: #0b0f17;
       --panel: #131a26;
-      --panel-hover: #1b2537;
+      --panel-hover: #1a2436;
+      --panel-2: #0f1520;
       --border: #2a364d;
       --text: #f3f6fb;
       --muted: #93a2bd;
@@ -17,6 +18,7 @@
       --cyan: #38bdf8;
       --green: #34d399;
       --purple: #a78bfa;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,15 +31,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 36px 18px 40px;
+      padding: 28px 16px 38px;
     }
 
     .wrap {
       width: 100%;
-      max-width: 980px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 18px;
     }
 
     header {
@@ -49,37 +51,133 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px 24px;
+      padding: 18px 22px;
     }
 
     .brand { display: flex; align-items: center; gap: 14px; }
 
     .dot {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: var(--amber);
       box-shadow: 0 0 14px var(--orange);
       flex-shrink: 0;
     }
 
-    h1 { font-size: 22px; letter-spacing: 0.9px; }
-    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    h1 { font-size: 21px; letter-spacing: 0.8px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
     .clock {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       color: var(--amber);
       font-variant-numeric: tabular-nums;
     }
 
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn-label {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover, .btn-label:hover {
+      border-color: var(--amber);
+    }
+
+    .sync-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 13px;
+      color: #d8f1ff;
+    }
+
+    .sync-banner.show { display: flex; }
+
+    .backup-status {
+      display: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+    }
+
+    .backup-status.ok {
+      display: block;
+      background: rgba(52, 211, 153, 0.13);
+      border: 1px solid var(--green);
+      color: #a7f3d0;
+    }
+
+    .backup-status.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.13);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+      gap: 15px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -87,7 +185,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -101,6 +199,14 @@
       transform: translateY(-2px);
     }
 
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .tag {
       display: inline-block;
       font-size: 11px;
@@ -109,7 +215,6 @@
       text-transform: uppercase;
       padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 10px;
       color: #07101b;
     }
 
@@ -118,8 +223,58 @@
     .tag.amber { background: var(--amber); }
     .tag.green { background: var(--green); }
 
+    .card-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .card-badge.warn {
+      color: #fde68a;
+      border-color: var(--amber);
+      background: rgba(255, 176, 32, 0.14);
+    }
+
     .card h2 { font-size: 18px; margin-bottom: 6px; }
-    .card p { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+    .card p { font-size: 13px; line-height: 1.48; color: var(--muted); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .metric-val.amber { color: var(--amber); }
+    .metric-val.green { color: var(--green); }
+    .metric-val.cyan { color: var(--cyan); }
+    .metric-val.red { color: #fca5a5; }
 
     .actions {
       display: flex;
@@ -134,7 +289,7 @@
       padding: 9px 14px;
       border-radius: 9px;
       border: 1px solid var(--border);
-      background: #101722;
+      background: var(--panel-2);
       color: var(--text);
       transition: 0.15s ease;
     }
@@ -154,7 +309,11 @@
       font-size: 12px;
       color: var(--muted);
       line-height: 1.5;
+      padding-top: 4px;
     }
+
+    footer a { color: var(--amber); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -163,19 +322,58 @@
       <div class="brand">
         <span class="dot"></span>
         <div>
-          <h1>A.L.F.R.E.D. — Lab Portal</h1>
-          <div id="greeting" class="sub">Toate cele 4 micro-aplicatii sunt gata de deschis.</div>
+          <h1>A.L.F.R.E.D. — Mark IV Lab Portal</h1>
+          <div id="greeting" class="sub">Tablou de bord live conectat prin localStorage</div>
         </div>
       </div>
-      <div id="clock" class="clock">--:--</div>
+      <div class="header-right">
+        <div id="clock" class="clock">--:--</div>
+      </div>
     </header>
+
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <span class="live-dot"></span>
+        <span id="storageInfo">Date partajate intre cele 4 module pe acest dispozitiv</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="refreshBtn" type="button">Actualizeaza</button>
+        <button id="exportBackupBtn" type="button">Backup JSON</button>
+        <label class="btn-label" for="importBackupInput">Restaureaza JSON</label>
+        <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none" />
+      </div>
+    </section>
+
+    <div id="backupStatus" class="backup-status"></div>
+
+    <div id="syncBanner" class="sync-banner">
+      <span id="syncBannerText"></span>
+      <a class="btn primary" href="./1-knowledge-graph/index.html" style="padding:6px 12px;font-size:12px;">Deschide Knowledge Graph</a>
+    </div>
 
     <main class="grid">
       <article class="card">
         <div>
-          <span class="tag cyan">App #1</span>
+          <div class="card-top">
+            <span class="tag cyan">App #1</span>
+            <span id="kgNote" class="card-badge">Initial</span>
+          </div>
           <h2>Knowledge Graph</h2>
-          <p>Harta interactiva a nodurilor de memorie si a rezumatelor, cu filtrare, cautare, import/export JSON si alerta de duplicate.</p>
+          <p>Harta memoriei cu salvare locala, editare noduri/legaturi, unire duplicate si import direct din Quick Capture.</p>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Noduri</div>
+              <div id="kgNodes" class="metric-val cyan">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Conexiuni</div>
+              <div id="kgEdges" class="metric-val">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Duplicate</div>
+              <div id="kgDup" class="metric-val">—</div>
+            </div>
+          </div>
         </div>
         <div class="actions">
           <a class="btn primary" href="./1-knowledge-graph/index.html">Deschide</a>
@@ -185,9 +383,26 @@
 
       <article class="card">
         <div>
-          <span class="tag purple">App #2</span>
+          <div class="card-top">
+            <span class="tag purple">App #2</span>
+            <span id="vlNote" class="card-badge">Asteapta upgrade</span>
+          </div>
           <h2>Voice Lab</h2>
-          <p>Panou de telemetrie audio: comparatie Streaming SSE vs Batch (TTFT, primul sunet, total), double-clap si test wake-word.</p>
+          <p>Telemetrie audio: comparatie Streaming SSE vs Batch (TTFT, primul sunet, total), double-clap si test wake-word.</p>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Teste</div>
+              <div id="vlTests" class="metric-val">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">TTFT mediu</div>
+              <div id="vlTtft" class="metric-val cyan">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Trigger-uri</div>
+              <div id="vlTriggers" class="metric-val amber">—</div>
+            </div>
+          </div>
         </div>
         <div class="actions">
           <a class="btn primary" href="./2-voice-lab/index.html">Deschide</a>
@@ -197,9 +412,26 @@
 
       <article class="card">
         <div>
-          <span class="tag amber">App #3</span>
+          <div class="card-top">
+            <span class="tag amber">App #3</span>
+            <span id="tvNote" class="card-badge">Asteapta upgrade</span>
+          </div>
           <h2>Dashboard /tv-hud</h2>
-          <p>Companion fullscreen pentru LG webOS: agenda .ics, Approval Gates din taste, stare bridge-uri, jurnal SSAP si muzica locala.</p>
+          <p>Companion fullscreen pentru LG webOS: agenda .ics, Approval Gates din taste, bridge-uri, jurnal SSAP si muzica locala.</p>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Gates</div>
+              <div id="tvGates" class="metric-val amber">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Stare</div>
+              <div id="tvStatus" class="metric-val green">DEMO</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Sync Tab</div>
+              <div id="tvSync" class="metric-val cyan">ON</div>
+            </div>
+          </div>
         </div>
         <div class="actions">
           <a class="btn primary" href="./3-tv-hud/index.html">Deschide</a>
@@ -209,9 +441,26 @@
 
       <article class="card">
         <div>
-          <span class="tag green">App #4</span>
+          <div class="card-top">
+            <span class="tag green">App #4</span>
+            <span id="qcNote" class="card-badge">Live</span>
+          </div>
           <h2>Quick Capture</h2>
-          <p>Mini-PWA offline-first cu coada locala in browser, dictare vocala EN/RO si exemplu de link pentru iOS Shortcuts.</p>
+          <p>Mini-PWA offline-first cu coada locala in browser, dictare vocala EN/RO si suport parametri pentru iOS Shortcuts.</p>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">In coada</div>
+              <div id="qcPending" class="metric-val amber">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Sincronizate</div>
+              <div id="qcSynced" class="metric-val green">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Total note</div>
+              <div id="qcTotal" class="metric-val cyan">0</div>
+            </div>
+          </div>
         </div>
         <div class="actions">
           <a class="btn primary" href="./4-quick-capture/index.html">Deschide</a>
@@ -221,25 +470,245 @@
     </main>
 
     <footer>
-      Rulat 100% in browser — fara instalari, fara chei API si fara date personale..
+      A.L.F.R.E.D. Mark IV — rulat 100% in browser, fara instalari, fara chei API si fara date personale.<br />
+      Cod sursa: <a href="https://github.com/aronbc1-lang/ALFRED" target="_blank" rel="noopener">github.com/aronbc1-lang/ALFRED</a>
     </footer>
   </div>
 
   <script>
+    const KEY_KG = "alfred_knowledge_graph_v1";
+    const KEY_VL = "alfred_voice_lab_v1";
+    const KEY_TV = "alfred_tv_hud_gates_v1";
+    const KEY_QC = "alfred_quick_capture_queue_v1";
+    const ALLOWED_KEYS = [KEY_KG, KEY_VL, KEY_TV, KEY_QC];
+
+    const backupStatus = document.getElementById("backupStatus");
+    const syncBanner = document.getElementById("syncBanner");
+    const syncBannerText = document.getElementById("syncBannerText");
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function readJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function countDuplicateGroups(nodes) {
+      const counts = new Map();
+      for (let i = 0; i < nodes.length; i++) {
+        const title = String(nodes[i] && nodes[i].title ? nodes[i].title : "")
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, " ");
+        if (!title) continue;
+        counts.set(title, (counts.get(title) || 0) + 1);
+      }
+      let groups = 0;
+      counts.forEach(function(val) {
+        if (val > 1) groups++;
+      });
+      return groups;
+    }
+
+    function setBadge(id, text, isWarn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = isWarn ? "card-badge warn" : "card-badge";
+    }
+
+    function showBackupMsg(msg, ok) {
+      backupStatus.textContent = msg;
+      backupStatus.className = "backup-status " + (ok ? "ok" : "err");
+      setTimeout(function() {
+        backupStatus.className = "backup-status";
+      }, 4500);
+    }
+
     function updateGreetingAndClock() {
       const now = new Date();
       const h = now.getHours();
       const m = now.getMinutes();
-      const pad = function(n) { return n < 10 ? "0" + n : String(n); };
-      document.getElementById("clock").textContent = pad(h) + ":" + pad(m);
+      document.getElementById("clock").textContent = pad2(h) + ":" + pad2(m);
 
       let greet = "Buna ziua";
       if (h < 6) greet = "Noapte linistita";
       else if (h < 12) greet = "Buna dimineata";
       else if (h >= 18) greet = "Buna seara";
-      document.getElementById("greeting").textContent = greet + " — toate cele 4 micro-aplicatii sunt gata de deschis.";
+      document.getElementById("greeting").textContent = greet + " — toate cele 4 module sunt pregatite.";
     }
+
+    function renderStatus() {
+      const kg = readJson(KEY_KG);
+      let importedIds = new Set();
+
+      if (kg && Array.isArray(kg.nodes) && Array.isArray(kg.edges)) {
+        const dupGroups = countDuplicateGroups(kg.nodes);
+        document.getElementById("kgNodes").textContent = String(kg.nodes.length);
+        document.getElementById("kgEdges").textContent = String(kg.edges.length);
+        const dupEl = document.getElementById("kgDup");
+        dupEl.textContent = String(dupGroups);
+        dupEl.className = dupGroups > 0 ? "metric-val red" : "metric-val green";
+        setBadge("kgNote", dupGroups > 0 ? dupGroups + " duplicat" : "Salvat local", dupGroups > 0);
+        if (Array.isArray(kg.importedQcIds)) {
+          kg.importedQcIds.forEach(function(id) { importedIds.add(String(id)); });
+        }
+      } else {
+        document.getElementById("kgNodes").textContent = "11";
+        document.getElementById("kgEdges").textContent = "11";
+        const dupEl = document.getElementById("kgDup");
+        dupEl.textContent = "1";
+        dupEl.className = "metric-val red";
+        setBadge("kgNote", "Demo (deschide)", false);
+      }
+
+      const vl = readJson(KEY_VL);
+      if (vl && Array.isArray(vl.results)) {
+        const tests = vl.results;
+        const ttftVals = tests
+          .filter(function(r) { return typeof r.ttftMs === "number"; })
+          .map(function(r) { return r.ttftMs; });
+        const avgTtft = ttftVals.length > 0
+          ? Math.round(ttftVals.reduce(function(a, b) { return a + b; }, 0) / ttftVals.length) + "ms"
+          : "—";
+        document.getElementById("vlTests").textContent = String(tests.length);
+        document.getElementById("vlTtft").textContent = avgTtft;
+        document.getElementById("vlTriggers").textContent = String(vl.triggersCount || 0);
+        setBadge("vlNote", "Salvat local", false);
+      } else {
+        document.getElementById("vlTests").textContent = "—";
+        document.getElementById("vlTtft").textContent = "—";
+        document.getElementById("vlTriggers").textContent = "—";
+        setBadge("vlNote", "Pasul urmator", false);
+      }
+
+      const tv = readJson(KEY_TV);
+      if (Array.isArray(tv)) {
+        document.getElementById("tvGates").textContent = String(tv.length);
+        document.getElementById("tvStatus").textContent = "LIVE";
+        setBadge("tvNote", tv.length > 0 ? tv.length + " in asteptare" : "Curat", tv.length > 0);
+      } else if (tv && Array.isArray(tv.gates)) {
+        document.getElementById("tvGates").textContent = String(tv.gates.length);
+        document.getElementById("tvStatus").textContent = "LIVE";
+        setBadge("tvNote", tv.gates.length > 0 ? tv.gates.length + " in asteptare" : "Curat", tv.gates.length > 0);
+      } else {
+        document.getElementById("tvGates").textContent = "3";
+        document.getElementById("tvStatus").textContent = "DEMO";
+        setBadge("tvNote", "Pasul urmator", false);
+      }
+
+      const qcRaw = readJson(KEY_QC);
+      const qcItems = Array.isArray(qcRaw) ? qcRaw : [];
+      const pending = qcItems.filter(function(i) { return i && i.status === "pending"; }).length;
+      const synced = qcItems.filter(function(i) { return i && i.status === "synced"; }).length;
+
+      document.getElementById("qcPending").textContent = String(pending);
+      document.getElementById("qcSynced").textContent = String(synced);
+      document.getElementById("qcTotal").textContent = String(qcItems.length);
+      setBadge("qcNote", pending > 0 ? pending + " offline" : "Live", pending > 0);
+
+      const unimported = qcItems.filter(function(i) {
+        return i && typeof i.id === "string" && !importedIds.has(i.id);
+      }).length;
+
+      if (unimported > 0) {
+        syncBanner.className = "sync-banner show";
+        syncBannerText.textContent = "Ai " + unimported + (unimported === 1 ? " nota noua" : " note noi") + " in Quick Capture gata de importat ca noduri in Knowledge Graph.";
+      } else {
+        syncBanner.className = "sync-banner";
+      }
+
+      const tvSyncEl = document.getElementById("tvSync");
+      if (tvSyncEl) {
+        tvSyncEl.textContent = typeof BroadcastChannel !== "undefined" ? "ON" : "N/A";
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", function() {
+      updateGreetingAndClock();
+      renderStatus();
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", function() {
+      const data = {};
+      let count = 0;
+      for (let i = 0; i < ALLOWED_KEYS.length; i++) {
+        const k = ALLOWED_KEYS[i];
+        const val = readJson(k);
+        if (val !== null) {
+          data[k] = val;
+          count++;
+        }
+      }
+      if (count === 0) {
+        showBackupMsg("Nu exista inca date locale salvate pentru backup.", false);
+        return;
+      }
+      const payload = {
+        app: "ALFRED-Mark-IV",
+        exportedAt: new Date().toISOString(),
+        data: data
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alfred-mark4-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showBackupMsg("Backup exportat: alfred-mark4-backup.json (" + count + " module).", true);
+    });
+
+    document.getElementById("importBackupInput").addEventListener("change", function(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || typeof parsed !== "object" || !parsed.data || typeof parsed.data !== "object") {
+            throw new Error("invalid");
+          }
+          let restored = 0;
+          for (let i = 0; i < ALLOWED_KEYS.length; i++) {
+            const k = ALLOWED_KEYS[i];
+            if (Object.prototype.hasOwnProperty.call(parsed.data, k)) {
+              localStorage.setItem(k, JSON.stringify(parsed.data[k]));
+              restored++;
+            }
+          }
+          renderStatus();
+          showBackupMsg("Backup restaurat cu succes (" + restored + " module).", true);
+        } catch (e) {
+          showBackupMsg("Fisier de backup invalid. Foloseste un alfred-mark4-backup.json exportat de aici.", false);
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = "";
+    });
+
+    window.addEventListener("storage", renderStatus);
+    window.addEventListener("focus", renderStatus);
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden) renderStatus();
+    });
+
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        const ch = new BroadcastChannel("alfred_tv_hud_sync");
+        ch.addEventListener("message", renderStatus);
+      } catch (e) {}
+    }
+
     updateGreetingAndClock();
+    renderStatus();
     setInterval(updateGreetingAndClock, 15000);
   </script>
 </body>
