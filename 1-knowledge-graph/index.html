@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.L.F.R.E.D. — Knowledge Graph (Demo)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121930;
+      --panel-2: #18213d;
+      --border: #28355c;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --danger: #ef4444;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 { font-size: 18px; letter-spacing: 0.3px; }
+    header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button, .btn-label {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover, .btn-label:hover { border-color: var(--accent); }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #06121f; font-weight: 600; }
+    button.primary:hover { background: #38bdf8; }
+    button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-left: none; border-top: 1px solid var(--border); }
+    }
+
+    .canvas-area {
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+      min-height: 520px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .toolbar input[type="search"]:focus { border-color: var(--accent); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active { color: #06121f; font-weight: 600; border-color: transparent; }
+
+    .graph-box {
+      flex: 1;
+      background: radial-gradient(circle at center, #131c36 0%, #090e1c 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      min-height: 460px;
+    }
+
+    svg { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+      background: rgba(11, 16, 32, 0.78);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .card h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .dup-alert {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #fecaca;
+      cursor: pointer;
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .status.ok { display: block; background: rgba(52, 211, 153, 0.14); border: 1px solid #34d399; color: #a7f3d0; }
+    .status.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fecaca; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #06121f;
+      margin-bottom: 6px;
+    }
+
+    .node-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .node-date { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .node-note { font-size: 13px; line-height: 1.45; color: #d5e0fa; margin-bottom: 10px; }
+
+    .conn-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .conn-item {
+      text-align: left;
+      font-size: 12px;
+      padding: 6px 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    form { display: flex; flex-direction: column; gap: 8px; }
+    form input, form select, form textarea {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    form textarea { resize: vertical; min-height: 54px; }
+    .empty { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .stats { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>A.L.F.R.E.D. — Knowledge Graph (Demo read-only)</h1>
+      <p id="statsText" class="stats">Se incarca...</p>
+    </div>
+    <div class="header-actions">
+      <button id="exportBtn" title="Descarca datele ca fisier JSON">Exporta JSON</button>
+      <label class="btn-label" for="importInput" title="Incarca alt fisier JSON">Incarca JSON</label>
+      <input id="importInput" type="file" accept=".json,application/json" style="display:none" />
+      <button id="resetBtn">Reseteaza demo</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="canvas-area">
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Cauta o amintire, proiect sau decizie..." />
+      </div>
+      <div id="filters" class="filters"></div>
+      <div class="graph-box">
+        <svg id="graph" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="hint">Click pe o bulina pentru detalii • Trage cu mouse-ul ca sa o muti</div>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div id="statusBox" class="status"></div>
+      <div id="dupBox"></div>
+
+      <section class="card">
+        <h2>Detalii nod selectat</h2>
+        <div id="detailsBox" class="empty">Apasa pe orice bulina din harta ca sa vezi detaliile si conexiunile ei.</div>
+      </section>
+
+      <section class="card">
+        <h2>Adauga amintire de test</h2>
+        <form id="addForm">
+          <input id="newTitle" type="text" placeholder="Titlu (ex: Quick Capture)" required />
+          <select id="newType">
+            <option value="proiect">Proiect</option>
+            <option value="decizie">Decizie</option>
+            <option value="persoana">Persoana</option>
+            <option value="preferinta">Preferinta</option>
+            <option value="conversatie">Conversatie</option>
+          </select>
+          <textarea id="newNote" placeholder="Scurta descriere..."></textarea>
+          <select id="newLinkTo"></select>
+          <input id="newLinkLabel" type="text" placeholder="Eticheta legatura (ex: parte din)" />
+          <button type="submit" class="primary">Adauga in harta</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const TYPES = {
+      proiect: { label: "Proiect", color: "#38bdf8" },
+      decizie: { label: "Decizie", color: "#f59e0b" },
+      persoana: { label: "Persoana", color: "#a78bfa" },
+      preferinta: { label: "Preferinta", color: "#34d399" },
+      conversatie: { label: "Conversatie", color: "#f472b6" }
+    };
+
+    const DEFAULT_DATA = {
+      nodes: [
+        { id: "n1", title: "A.L.F.R.E.D.", type: "proiect", date: "2026-12-28", note: "Asistent personal bilingv (EN/RO) cu executie hibrida cloud si Ollama offline." },
+        { id: "n2", title: "Pipeline Vocal SSE", type: "proiect", date: "2026-12-20", note: "Wake-word, dublu aplaudat, streaming SSE si TTS pe propozitii." },
+        { id: "n3", title: "Approval Gates", type: "decizie", date: "2026-12-15", note: "Orice email, comanda platita sau actiune sensibila cere confirmare explicita." },
+        { id: "n4", title: "Mod offline Ollama", type: "decizie", date: "2026-12-18", note: "Revenire automata pe model local cand cloud-ul nu este disponibil." },
+        { id: "n5", title: "Bilingv EN/RO", type: "preferinta", date: "2026-12-10", note: "Raspunsuri naturale in romana si engleza." },
+        { id: "n6", title: "LG webOS /tv-hud", type: "proiect", date: "2026-12-22", note: "Ecran companion pentru TV cu agenda .ics si muzica locala." },
+        { id: "n7", title: "Prieten (idee app-uri)", type: "persoana", date: "2026-12-28", note: "A sugerat sa fac mai multe mini-proiecte pentru invatare rapida." },
+        { id: "n8", title: "Digest 28 dec: GitHub", type: "conversatie", date: "2026-12-28", note: "Curatare .env, chei API si fisiere audio inainte de publicare." },
+        { id: "n9", title: "Digest 29 dec: Micro-apps", type: "conversatie", date: "2026-12-29", note: "Ordinea aleasa: Knowledge Graph, Voice Lab, TV HUD, Quick Capture." },
+        { id: "n10", title: "Voice Lab", type: "proiect", date: "2026-12-29", note: "Mini-panou de testat TTFT, primul sunet si latenta totala." },
+        { id: "n11", title: "Approval Gates", type: "decizie", date: "2026-12-27", note: "Nod DUPLICAT pus intentionat ca sa vezi alerta de curatare a memoriei." }
+      ],
+      edges: [
+        { source: "n1", target: "n2", label: "foloseste" },
+        { source: "n1", target: "n3", label: "impune" },
+        { source: "n1", target: "n4", label: "suporta" },
+        { source: "n1", target: "n5", label: "prefera" },
+        { source: "n1", target: "n6", label: "extinde" },
+        { source: "n7", target: "n9", label: "a inspirat" },
+        { source: "n9", target: "n10", label: "propune" },
+        { source: "n2", target: "n10", label: "testat in" },
+        { source: "n8", target: "n1", label: "pregateste" },
+        { source: "n8", target: "n3", label: "verifica" },
+        { source: "n3", target: "n11", label: "duplicat?" }
+      ]
+    };
+
+    const svg = document.getElementById("graph");
+    const filtersEl = document.getElementById("filters");
+    const searchInput = document.getElementById("searchInput");
+    const detailsBox = document.getElementById("detailsBox");
+    const dupBox = document.getElementById("dupBox");
+    const statsText = document.getElementById("statsText");
+    const statusBox = document.getElementById("statusBox");
+    const newLinkTo = document.getElementById("newLinkTo");
+
+    let state = { nodes: [], edges: [] };
+    let activeFilter = "all";
+    let selectedId = null;
+    let dragNode = null;
+    let energy = 0;
+    let rafId = null;
+    let nodeEls = new Map();
+    let edgeEls = [];
+
+    function esc(str) {
+      const a = "&";
+      return String(str ?? "")
+        .replace(/&/g, a + "amp;")
+        .replace(/</g, a + "lt;")
+        .replace(/>/g, a + "gt;")
+        .replace(/"/g, a + "quot;")
+        .replace(/'/g, a + "#39;");
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function showStatus(msg, ok = true) {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + (ok ? "ok" : "err");
+      setTimeout(() => { statusBox.className = "status"; }, 4500);
+    }
+
+    function loadData(raw) {
+      const cleanNodes = raw.nodes.map((n, i) => {
+        const angle = (i / Math.max(1, raw.nodes.length)) * Math.PI * 2;
+        return {
+          id: String(n.id),
+          title: String(n.title || "Fara titlu"),
+          type: TYPES[n.type] ? n.type : "conversatie",
+          date: String(n.date || new Date().toISOString().slice(0, 10)),
+          note: String(n.note || ""),
+          x: 450 + Math.cos(angle) * 230,
+          y: 300 + Math.sin(angle) * 185,
+          vx: 0,
+          vy: 0
+        };
+      });
+      const validIds = new Set(cleanNodes.map(n => n.id));
+      const cleanEdges = raw.edges
+        .filter(e => validIds.has(String(e.source)) && validIds.has(String(e.target)) && String(e.source) !== String(e.target))
+        .map(e => ({ source: String(e.source), target: String(e.target), label: String(e.label || "legat de") }));
+
+      state = { nodes: cleanNodes, edges: cleanEdges };
+      selectedId = null;
+      rebuildAll();
+      kickSimulation(180);
+    }
+
+    function getDuplicateIds() {
+      const groups = new Map();
+      for (const n of state.nodes) {
+        const key = n.title.trim().toLowerCase();
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(n.id);
+      }
+      const dupIds = new Set();
+      const dupNames = [];
+      for (const [key, ids] of groups.entries()) {
+        if (ids.length > 1) {
+          ids.forEach(id => dupIds.add(id));
+          dupNames.push({ name: state.nodes.find(n => n.id === ids[0]).title, ids });
+        }
+      }
+      return { dupIds, dupNames };
+    }
+
+    function nodeMatches(n) {
+      const q = searchInput.value.trim().toLowerCase();
+      const okType = activeFilter === "all" || n.type === activeFilter;
+      const okSearch = !q || n.title.toLowerCase().includes(q) || n.note.toLowerCase().includes(q);
+      return okType && okSearch;
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "chip" + (activeFilter === "all" ? " active" : "");
+      allBtn.textContent = "Toate";
+      if (activeFilter === "all") allBtn.style.background = "#e8eefc";
+      allBtn.onclick = () => { activeFilter = "all"; rebuildAll(); };
+      filtersEl.appendChild(allBtn);
+
+      for (const [key, info] of Object.entries(TYPES)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeFilter === key ? " active" : "");
+        btn.textContent = info.label;
+        if (activeFilter === key) btn.style.background = info.color;
+        btn.onclick = () => { activeFilter = key; rebuildAll(); };
+        filtersEl.appendChild(btn);
+      }
+    }
+
+    function renderSelectOptions() {
+      const current = newLinkTo.value;
+      newLinkTo.innerHTML = `<option value="">-- Fara legatura initiala --</option>`;
+      for (const n of state.nodes) {
+        const opt = document.createElement("option");
+        opt.value = n.id;
+        opt.textContent = `Leaga de: ${n.title}`;
+        newLinkTo.appendChild(opt);
+      }
+      if (state.nodes.some(n => n.id === current)) newLinkTo.value = current;
+    }
+
+    function renderDuplicateAlert(dupNames) {
+      dupBox.innerHTML = "";
+      if (dupNames.length === 0) return;
+      const box = document.createElement("div");
+      box.className = "dup-alert";
+      const list = dupNames.map(d => `"${esc(d.name)}" (${d.ids.length}x)`).join(", ");
+      box.innerHTML = `<strong>Atentie — posibil duplicat:</strong> ${list}. Apasa aici ca sa il selectezi si sa il stergi daca nu mai e nevoie.`;
+      box.onclick = () => {
+        selectedId = dupNames[0].ids[dupNames[0].ids.length - 1];
+        rebuildAll();
+      };
+      dupBox.appendChild(box);
+    }
+
+    function renderDetails() {
+      const node = state.nodes.find(n => n.id === selectedId);
+      if (!node) {
+        detailsBox.className = "empty";
+        detailsBox.innerHTML = "Apasa pe orice bulina din harta ca sa vezi detaliile si conexiunile ei.";
+        return;
+      }
+
+      const info = TYPES[node.type];
+      const related = [];
+      for (const e of state.edges) {
+        if (e.source === node.id) {
+          const other = state.nodes.find(n => n.id === e.target);
+          if (other) related.push({ other, label: e.label });
+        } else if (e.target === node.id) {
+          const other = state.nodes.find(n => n.id === e.source);
+          if (other) related.push({ other, label: e.label });
+        }
+      }
+
+      detailsBox.className = "";
+      detailsBox.innerHTML = `
+        <span class="badge" style="background:${info.color}">${esc(info.label)}</span>
+        <div class="node-title">${esc(node.title)}</div>
+        <div class="node-date">Data: ${esc(node.date)} • ID: ${esc(node.id)}</div>
+        <div class="node-note">${esc(node.note || "Fara descriere.")}</div>
+        <div style="font-size:12px;color:#93a3c7;margin-bottom:6px;">Conexiuni (${related.length}):</div>
+        <div class="conn-list" id="connList"></div>
+        <button type="button" class="danger" id="deleteNodeBtn">Sterge acest nod</button>
+      `;
+
+      const connList = document.getElementById("connList");
+      if (related.length === 0) {
+        connList.innerHTML = `<div class="empty">Nicio conexiune inca.</div>`;
+      } else {
+        for (const r of related) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "conn-item";
+          btn.textContent = `${r.other.title} — (${r.label})`;
+          btn.onclick = () => { selectedId = r.other.id; rebuildAll(); };
+          connList.appendChild(btn);
+        }
+      }
+
+      document.getElementById("deleteNodeBtn").onclick = () => {
+        state.nodes = state.nodes.filter(n => n.id !== node.id);
+        state.edges = state.edges.filter(e => e.source !== node.id && e.target !== node.id);
+        selectedId = null;
+        rebuildAll();
+        showStatus(`Nodul "${node.title}" a fost sters.`);
+      };
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function rebuildGraph() {
+      svg.innerHTML = "";
+      nodeEls = new Map();
+      edgeEls = [];
+
+      const { dupIds } = getDuplicateIds();
+      const edgeGroup = createSvgEl("g");
+      const nodeGroup = createSvgEl("g");
+      svg.appendChild(edgeGroup);
+      svg.appendChild(nodeGroup);
+
+      const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+
+      for (const e of state.edges) {
+        const a = nodeMap.get(e.source);
+        const b = nodeMap.get(e.target);
+        if (!a || !b) continue;
+        const active = nodeMatches(a) && nodeMatches(b);
+        const isSel = selectedId && (e.source === selectedId || e.target === selectedId);
+
+        const line = createSvgEl("line", {
+          stroke: isSel ? "#38bdf8" : "#3a4c7a",
+          "stroke-width": isSel ? 2.6 : 1.5,
+          opacity: active ? (isSel ? 0.95 : 0.65) : 0.1
+        });
+        const label = createSvgEl("text", {
+          fill: isSel ? "#bae6fd" : "#7e90ba",
+          "font-size": 10,
+          "text-anchor": "middle",
+          opacity: active ? 0.9 : 0.08
+        });
+        label.textContent = e.label;
+
+        edgeGroup.appendChild(line);
+        edgeGroup.appendChild(label);
+        edgeEls.push({ e, a, b, line, label });
+      }
+
+      for (const n of state.nodes) {
+        const info = TYPES[n.type];
+        const match = nodeMatches(n);
+        const isSel = n.id === selectedId;
+        const isDup = dupIds.has(n.id);
+
+        const g = createSvgEl("g", {
+          opacity: match ? 1 : 0.18,
+          style: "cursor: grab;"
+        });
+
+        const circle = createSvgEl("circle", {
+          r: isSel ? 22 : 17,
+          fill: info.color,
+          stroke: isDup ? "#ef4444" : (isSel ? "#ffffff" : "#0b1020"),
+          "stroke-width": isDup ? 3.5 : (isSel ? 3 : 2)
+        });
+        if (isDup) circle.setAttribute("stroke-dasharray", "4 2");
+
+        const shortTitle = n.title.length > 22 ? n.title.slice(0, 20) + "…" : n.title;
+        const text = createSvgEl("text", {
+          y: 33,
+          fill: "#e8eefc",
+          "font-size": 12,
+          "font-weight": isSel ? 700 : 500,
+          "text-anchor": "middle"
+        });
+        text.textContent = shortTitle;
+
+        g.appendChild(circle);
+        g.appendChild(text);
+
+        g.addEventListener("pointerdown", (evt) => {
+          evt.stopPropagation();
+          dragNode = n;
+          selectedId = n.id;
+          g.style.cursor = "grabbing";
+          svg.setPointerCapture(evt.pointerId);
+          renderDetails();
+          refreshHighlight();
+        });
+
+        nodeGroup.appendChild(g);
+        nodeEls.set(n.id, g);
+      }
+
+      updatePositions();
+    }
+
+    function refreshHighlight() {
+      const { dupIds } = getDuplicateIds();
+      for (const n of state.nodes) {
+        const g = nodeEls.get(n.id);
+        if (!g) continue;
+        const isSel = n.id === selectedId;
+        const isDup = dupIds.has(n.id);
+        const circle = g.querySelector("circle");
+        circle.setAttribute("r", isSel ? 22 : 17);
+        circle.setAttribute("stroke", isDup ? "#ef4444" : (isSel ? "#ffffff" : "#0b1020"));
+        circle.setAttribute("stroke-width", isDup ? 3.5 : (isSel ? 3 : 2));
+      }
+      for (const item of edgeEls) {
+        const active = nodeMatches(item.a) && nodeMatches(item.b);
+        const isSel = selectedId && (item.e.source === selectedId || item.e.target === selectedId);
+        item.line.setAttribute("stroke", isSel ? "#38bdf8" : "#3a4c7a");
+        item.line.setAttribute("stroke-width", isSel ? 2.6 : 1.5);
+        item.line.setAttribute("opacity", active ? (isSel ? 0.95 : 0.65) : 0.1);
+        item.label.setAttribute("fill", isSel ? "#bae6fd" : "#7e90ba");
+      }
+    }
+
+    function updatePositions() {
+      for (const item of edgeEls) {
+        item.line.setAttribute("x1", item.a.x);
+        item.line.setAttribute("y1", item.a.y);
+        item.line.setAttribute("x2", item.b.x);
+        item.line.setAttribute("y2", item.b.y);
+        item.label.setAttribute("x", (item.a.x + item.b.x) / 2);
+        item.label.setAttribute("y", (item.a.y + item.b.y) / 2 - 4);
+      }
+      for (const n of state.nodes) {
+        const g = nodeEls.get(n.id);
+        if (g) g.setAttribute("transform", `translate(${n.x}, ${n.y})`);
+      }
+    }
+
+    function toSvgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 450, y: 300 };
+      const p = pt.matrixTransform(ctm.inverse());
+      return { x: p.x, y: p.y };
+    }
+
+    svg.addEventListener("pointermove", (evt) => {
+      if (!dragNode) return;
+      const p = toSvgPoint(evt);
+      dragNode.x = clamp(p.x, 70, 830);
+      dragNode.y = clamp(p.y, 55, 545);
+      dragNode.vx = 0;
+      dragNode.vy = 0;
+      updatePositions();
+      kickSimulation(30);
+    });
+
+    function stopDrag() {
+      if (!dragNode) return;
+      const g = nodeEls.get(dragNode.id);
+      if (g) g.style.cursor = "grab";
+      dragNode = null;
+    }
+
+    svg.addEventListener("pointerup", stopDrag);
+    svg.addEventListener("pointercancel", stopDrag);
+
+    function stepPhysics() {
+      const nodes = state.nodes;
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist < 220) {
+            const force = (220 - dist) * 0.025;
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            a.vx -= fx; a.vy -= fy;
+            b.vx += fx; b.vy += fy;
+          }
+        }
+      }
+
+      for (const e of state.edges) {
+        const a = nodeMap.get(e.source);
+        const b = nodeMap.get(e.target);
+        if (!a || !b) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = (dist - 150) * 0.02;
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        a.vx += fx; a.vy += fy;
+        b.vx -= fx; b.vy -= fy;
+      }
+
+      for (const n of nodes) {
+        if (n === dragNode) continue;
+        n.vx += (450 - n.x) * 0.006;
+        n.vy += (300 - n.y) * 0.006;
+        n.vx *= 0.78;
+        n.vy *= 0.78;
+        n.x = clamp(n.x + clamp(n.vx, -12, 12), 70, 830);
+        n.y = clamp(n.y + clamp(n.vy, -12, 12), 55, 545);
+      }
+
+      updatePositions();
+    }
+
+    function loop() {
+      if (energy <= 0 && !dragNode) {
+        rafId = null;
+        return;
+      }
+      stepPhysics();
+      energy = Math.max(0, energy - 1);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function kickSimulation(frames = 90) {
+      energy = Math.max(energy, frames);
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }
+
+    function rebuildAll() {
+      const { dupNames } = getDuplicateIds();
+      statsText.textContent = `${state.nodes.length} noduri • ${state.edges.length} conexiuni • ${dupNames.length} duplicate`;
+      renderFilters();
+      renderSelectOptions();
+      renderDuplicateAlert(dupNames);
+      renderDetails();
+      rebuildGraph();
+    }
+
+    searchInput.addEventListener("input", rebuildGraph);
+
+    document.getElementById("addForm").addEventListener("submit", (evt) => {
+      evt.preventDefault();
+      const title = document.getElementById("newTitle").value.trim();
+      if (!title) return;
+      const id = "n" + Date.now();
+      const type = document.getElementById("newType").value;
+      const note = document.getElementById("newNote").value.trim();
+      const targetId = newLinkTo.value;
+      const label = document.getElementById("newLinkLabel").value.trim() || "legat de";
+
+      state.nodes.push({
+        id,
+        title,
+        type,
+        date: new Date().toISOString().slice(0, 10),
+        note,
+        x: 450 + (Math.random() - 0.5) * 120,
+        y: 300 + (Math.random() - 0.5) * 120,
+        vx: 0,
+        vy: 0
+      });
+
+      if (targetId) state.edges.push({ source: id, target: targetId, label });
+
+      evt.target.reset();
+      selectedId = id;
+      rebuildAll();
+      kickSimulation(120);
+      showStatus(`Am adaugat "${title}".`);
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const clean = {
+        nodes: state.nodes.map(({ id, title, type, date, note }) => ({ id, title, type, date, note })),
+        edges: state.edges.map(({ source, target, label }) => ({ source, target, label }))
+      };
+      const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alfred-memory-graph.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus("Fisierul alfred-memory-graph.json a fost descarcat.");
+    });
+
+    document.getElementById("importInput").addEventListener("change", (evt) => {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
+            throw new Error("Format invalid");
+          }
+          loadData(parsed);
+          showStatus(`Am incarcat ${state.nodes.length} noduri din ${file.name}.`);
+        } catch {
+          showStatus("Nu am putut citi fisierul JSON. Trebuie sa contina 'nodes' si 'edges'.", false);
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = "";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      activeFilter = "all";
+      searchInput.value = "";
+      loadData(DEFAULT_DATA);
+      showStatus("Datele de test au fost resetate.");
+    });
+
+    loadData(DEFAULT_DATA);
+  </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.L.F.R.E.D. — Lab Portal</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-hover: #1b2537;
+      --border: #2a364d;
+      --text: #f3f6fb;
+      --muted: #93a2bd;
+      --amber: #ffb020;
+      --orange: #ff6b00;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #1d1b18 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 18px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 14px var(--orange);
+      flex-shrink: 0;
+    }
+
+    h1 { font-size: 22px; letter-spacing: 0.9px; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    .clock {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .card:hover {
+      background: var(--panel-hover);
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      color: #07101b;
+    }
+
+    .tag.cyan { background: var(--cyan); }
+    .tag.purple { background: var(--purple); }
+    .tag.amber { background: var(--amber); }
+    .tag.green { background: var(--green); }
+
+    .card h2 { font-size: 18px; margin-bottom: 6px; }
+    .card p { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    a.btn {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #101722;
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+
+    a.btn:hover { border-color: var(--amber); }
+
+    a.btn.primary {
+      background: rgba(255, 107, 0, 0.22);
+      border-color: var(--orange);
+      color: #ffe0b2;
+    }
+
+    a.btn.primary:hover { background: rgba(255, 107, 0, 0.36); }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <h1>A.L.F.R.E.D. — Lab Portal</h1>
+          <div id="greeting" class="sub">Toate cele 4 micro-aplicatii sunt gata de deschis.</div>
+        </div>
+      </div>
+      <div id="clock" class="clock">--:--</div>
+    </header>
+
+    <main class="grid">
+      <article class="card">
+        <div>
+          <span class="tag cyan">App #1</span>
+          <h2>Knowledge Graph</h2>
+          <p>Harta interactiva a nodurilor de memorie si a rezumatelor, cu filtrare, cautare, import/export JSON si alerta de duplicate.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./1-knowledge-graph/index.html">Deschide</a>
+          <a class="btn" href="./1-knowledge-graph/index.html" target="_blank" rel="noopener">Tab nou</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag purple">App #2</span>
+          <h2>Voice Lab</h2>
+          <p>Panou de telemetrie audio: comparatie Streaming SSE vs Batch (TTFT, primul sunet, total), double-clap si test wake-word.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./2-voice-lab/index.html">Deschide</a>
+          <a class="btn" href="./2-voice-lab/index.html" target="_blank" rel="noopener">Tab nou</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag amber">App #3</span>
+          <h2>Dashboard /tv-hud</h2>
+          <p>Companion fullscreen pentru LG webOS: agenda .ics, Approval Gates din taste, stare bridge-uri, jurnal SSAP si muzica locala.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./3-tv-hud/index.html">Deschide</a>
+          <a class="btn" href="./3-tv-hud/index.html" target="_blank" rel="noopener">Tab nou</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag green">App #4</span>
+          <h2>Quick Capture</h2>
+          <p>Mini-PWA offline-first cu coada locala in browser, dictare vocala EN/RO si exemplu de link pentru iOS Shortcuts.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./4-quick-capture/index.html">Deschide</a>
+          <a class="btn" href="./4-quick-capture/index.html" target="_blank" rel="noopener">Tab nou</a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Rulat 100% local din E:\ALFRED_lab — fara instalari, fara chei API si fara date personale expuse.
+    </footer>
+  </div>
+
+  <script>
+    function updateGreetingAndClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const pad = function(n) { return n < 10 ? "0" + n : String(n); };
+      document.getElementById("clock").textContent = pad(h) + ":" + pad(m);
+
+      let greet = "Buna ziua";
+      if (h < 6) greet = "Noapte linistita";
+      else if (h < 12) greet = "Buna dimineata";
+      else if (h >= 18) greet = "Buna seara";
+      document.getElementById("greeting").textContent = greet + " — toate cele 4 micro-aplicatii sunt gata de deschis.";
+    }
+    updateGreetingAndClock();
+    setInterval(updateGreetingAndClock, 15000);
+  </script>
+</body>
+</html>
