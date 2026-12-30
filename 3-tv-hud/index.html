@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.L.F.R.E.D. — /tv-hud (LG webOS Companion)</title>
+  <title>A.L.F.R.E.D. — TV HUD & Approval Gates</title>
   <style>
     :root {
-      --bg: #0c0f14;
-      --panel: #141922;
-      --panel-2: #1b2230;
-      --border: #2a3345;
-      --accent: #ff6b00;
-      --accent-bright: #ffb020;
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #2a364d;
       --text: #f3f6fb;
-      --muted: #98a4bc;
-      --ok: #34d399;
+      --muted: #93a2bd;
+      --cyan: #38bdf8;
+      --amber: #ffb020;
+      --green: #34d399;
+      --purple: #a78bfa;
       --danger: #ef4444;
     }
 
@@ -22,1167 +23,828 @@
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top center, #1c1a17 0%, var(--bg) 52%);
+      background: radial-gradient(circle at top center, #132238 0%, var(--bg) 52%);
       color: var(--text);
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      padding: 12px 16px;
-      gap: 12px;
     }
 
-    @media (max-width: 1040px) {
-      body { height: auto; min-height: 100vh; overflow-y: auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .back-link:hover { border-color: var(--cyan); }
+
+    header h1 { font-size: 18px; letter-spacing: 0.3px; }
+    header p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .clock-box {
+      text-align: right;
+      line-height: 1.15;
+    }
+
+    .clock-time {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.8px;
+      color: var(--cyan);
+    }
+
+    .clock-date {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .backend-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .backend-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .backend-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
     }
 
     button {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 9px;
-      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
     }
 
-    button:hover { border-color: var(--accent-bright); background: #232c3e; }
-
-    button:focus-visible {
-      outline: 3px solid var(--accent-bright);
-      outline-offset: 2px;
+    button:hover { border-color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #041320; }
+    button.primary:hover { background: var(--cyan); }
+    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
+    button.ok:hover { background: rgba(52, 211, 153, 0.28); }
+    button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fecaca; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.warn { background: rgba(255, 176, 32, 0.16); border-color: var(--amber); color: #fde68a; }
+    button.warn:hover { background: rgba(255, 176, 32, 0.28); }
+    button.small { padding: 6px 10px; font-size: 11.5px; }
+    button.tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #bae6fd;
     }
 
-    button.primary {
-      background: rgba(255, 107, 0, 0.2);
-      border-color: var(--accent);
-      color: #ffd39b;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 11px;
     }
 
-    button.primary:hover { background: rgba(255, 107, 0, 0.35); }
-
-    button.approve {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: var(--ok);
-      color: #a7f3d0;
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
-    button.approve:hover { background: rgba(52, 211, 153, 0.32); }
-
-    button.deny {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: var(--danger);
-      color: #fecaca;
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    button.deny:hover { background: rgba(239, 68, 68, 0.32); }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 18px;
-      flex-shrink: 0;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent-bright);
-      box-shadow: 0 0 12px var(--accent);
-      flex-shrink: 0;
-    }
-
-    .brand h1 { font-size: 20px; letter-spacing: 1.4px; text-transform: uppercase; }
-    .brand-sub { font-size: 12px; color: var(--accent-bright); letter-spacing: 0.6px; }
-
-    .clock-wrap { text-align: center; }
-    .clock-time { font-size: 32px; font-weight: 700; letter-spacing: 1px; line-height: 1; font-variant-numeric: tabular-nums; }
-    .clock-date { font-size: 12px; color: var(--muted); margin-top: 3px; text-transform: capitalize; }
-
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      background: rgba(52, 211, 153, 0.14);
-      border: 1px solid var(--ok);
-      color: #a7f3d0;
-    }
-
-    .grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1.05fr 1.2fr 1.05fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 1040px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 0;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .panel.grow { flex: 1; }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .panel-head h2 {
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: var(--accent-bright);
-    }
-
-    .count-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .count-badge.warn {
-      background: rgba(255, 107, 0, 0.18);
-      border-color: var(--accent);
-      color: #ffd39b;
-    }
-
-    .scroll-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      overflow-y: auto;
-      padding-right: 2px;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .event-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .event-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      align-items: baseline;
-    }
-
-    .event-time { font-size: 14px; font-weight: 700; color: var(--accent-bright); font-variant-numeric: tabular-nums; }
-    .event-status { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .event-title { font-size: 15px; font-weight: 600; }
-    .event-loc { font-size: 12px; color: var(--muted); }
-
-    .progress-track {
-      height: 6px;
-      background: #0d121a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 2px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-bright) 100%);
-      border-radius: 999px;
-    }
-
-    .sphere-panel {
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px;
-      background: radial-gradient(circle at center, #241b12 0%, var(--panel) 72%);
-      border-color: rgba(255, 107, 0, 0.35);
-      flex: 0.92;
-    }
-
-    .sphere-btn {
-      width: 126px;
-      height: 126px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 35%, #ffcf6e 0%, #ff6b00 48%, #3c1704 100%);
-      border: 3px solid rgba(255, 176, 32, 0.65);
-      box-shadow: 0 0 28px rgba(255, 107, 0, 0.45), inset 0 0 22px rgba(255, 224, 150, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: #160c03;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      padding: 0;
-    }
-
-    .sphere-btn:hover { transform: scale(1.05); }
-
-    .sphere-btn.listening {
-      animation: pulseRing 1.2s infinite ease-in-out;
-      box-shadow: 0 0 42px rgba(52, 211, 153, 0.65);
-      border-color: var(--ok);
-    }
-
-    .sphere-btn.thinking {
-      animation: pulseRing 0.9s infinite ease-in-out;
-      box-shadow: 0 0 44px rgba(56, 189, 248, 0.65);
-      border-color: #38bdf8;
-    }
-
-    .sphere-btn.speaking {
-      animation: pulseRing 0.65s infinite ease-in-out;
-      box-shadow: 0 0 50px rgba(255, 176, 32, 0.85);
-      border-color: #fff3c4;
-    }
-
-    @keyframes pulseRing {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-
-    .sphere-label { font-size: 13px; font-weight: 800; letter-spacing: 1.4px; }
-    .sphere-hint { font-size: 10px; font-weight: 700; opacity: 0.78; }
-
-    .last-reply {
-      font-size: 14px;
-      line-height: 1.42;
-      color: var(--text);
-      max-width: 96%;
-      background: rgba(12, 15, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
-
-    .gate-card {
-      background: var(--panel-2);
-      border: 1px solid rgba(255, 107, 0, 0.45);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .gate-title { font-size: 14px; font-weight: 700; color: #ffe0a3; }
-    .gate-desc { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-    .gate-actions { display: flex; gap: 8px; margin-top: 2px; }
-    .gate-actions button { flex: 1; padding: 7px 10px; font-size: 12.5px; }
-
-    .bridges-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .bridge-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 11px;
-      text-align: left;
+      border-radius: 12px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .bridge-card:hover { border-color: var(--accent-bright); }
-    .bridge-name { font-size: 13px; font-weight: 700; color: var(--text); }
-    .bridge-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .dot.online { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-    .dot.standby { background: var(--accent-bright); }
-    .dot.offline { background: var(--danger); }
-
-    .log-box {
-      background: #0a0d12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: #c7d2e8;
-      overflow-y: auto;
-      flex: 1;
-      min-height: 90px;
+    .kpi.alert {
+      border-color: var(--amber);
+      box-shadow: 0 0 18px rgba(255, 176, 32, 0.14);
     }
 
-    .log-line { padding: 3px 0; border-bottom: 1px solid rgba(42, 51, 69, 0.5); word-break: break-word; }
-    .log-line:last-child { border-bottom: none; }
-    .log-time { color: var(--accent-bright); margin-right: 6px; }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
 
-    .media-bar {
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .kpi.alert .kpi-value { color: var(--amber); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .layout {
       display: grid;
-      grid-template-columns: 1.2fr auto 1fr;
-      align-items: center;
-      gap: 16px;
+      grid-template-columns: 1.55fr 0.9fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 18px;
-      flex-shrink: 0;
+      border-radius: 13px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    @media (max-width: 900px) {
-      .media-bar { grid-template-columns: 1fr; text-align: center; }
-      .media-right { justify-content: center; }
-      .media-controls { justify-content: center; }
+    .card h2 {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .media-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .track-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-sub { font-size: 11.5px; color: var(--muted); }
-
-    .media-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .media-controls button { padding: 8px 14px; font-size: 13px; }
-
-    .media-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-
-    .eq { display: flex; align-items: flex-end; gap: 3px; height: 22px; width: 34px; }
-    .eq span {
-      flex: 1;
-      background: var(--accent-bright);
-      border-radius: 2px;
-      height: 5px;
-      transition: height 0.12s ease;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
     }
 
-    .eq.active span { animation: eqBounce 0.7s infinite alternate ease-in-out; }
-    .eq.active span:nth-child(2) { animation-delay: 0.18s; }
-    .eq.active span:nth-child(3) { animation-delay: 0.34s; }
-    .eq.active span:nth-child(4) { animation-delay: 0.1s; }
-    .eq.active span:nth-child(5) { animation-delay: 0.27s; }
-
-    @keyframes eqBounce {
-      from { height: 4px; }
-      to { height: 22px; }
+    .gates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
     }
 
-    .vol-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .vol-bar { width: 78px; height: 8px; background: #0a0d12; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-    .vol-fill { height: 100%; background: var(--accent-bright); width: 70%; }
+    .gate-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-    .empty-msg { font-size: 13px; color: var(--ok); padding: 8px 2px; }
-    .shortcut-hint { font-size: 11px; color: var(--muted); }
+    .gate-item.pending { border-left-color: var(--amber); }
+    .gate-item.approved { border-left-color: var(--green); }
+    .gate-item.denied { border-left-color: var(--danger); }
+
+    .gate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gate-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gate-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .gate-id {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge.pending { background: rgba(255, 176, 32, 0.18); color: #fde68a; }
+    .badge.approved { background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
+    .badge.denied { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
+    .badge.src { background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+
+    .gate-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #e2e8f8;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .gate-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea { min-height: 76px; resize: vertical; line-height: 1.4; }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+
+    .feedback {
+      font-size: 12px;
+      color: var(--green);
+      min-height: 17px;
+    }
+
+    .feedback.err { color: #fca5a5; }
+
+    .empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 16px 4px;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
+  <header>
+    <div class="header-left">
+      <a class="back-link" href="../index.html">← Portal</a>
+      <a class="back-link" href="../5-orchestrator/">Orchestrator</a>
       <div>
-        <h1>A.L.F.R.E.D. /tv-hud</h1>
-        <div id="brandSub" class="brand-sub">LG webOS Companion • Mod Demo</div>
+        <h1>A.L.F.R.E.D. — TV HUD & Approval Gates</h1>
+        <p id="subNote">Panou live conectat la alfred.db (cu fallback local daca serverul este oprit)</p>
       </div>
     </div>
-
-    <div class="clock-wrap">
-      <div id="clockTime" class="clock-time">00:00:00</div>
-      <div id="clockDate" class="clock-date">—</div>
-    </div>
-
-    <div class="top-actions">
-      <span class="pill" id="syncPill">SSAP SIMULAT</span>
-      <button id="langBtn" type="button">RO / EN</button>
-      <button id="fsBtn" type="button" class="primary">Ecran complet (F)</button>
+    <div class="clock-box">
+      <div id="clockTime" class="clock-time">--:--:--</div>
+      <div id="clockDate" class="clock-date"></div>
     </div>
   </header>
 
-  <main class="grid">
-    <section class="col">
-      <div class="panel grow">
-        <div class="panel-head">
-          <h2 id="agendaTitle">Agenda (.ics)</h2>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <span id="agendaCount" class="count-badge">0</span>
-            <button id="icsBtn" type="button" style="padding:5px 10px;font-size:11.5px;">Incarca .ics</button>
-            <input id="icsInput" type="file" accept=".ics,text/calendar" style="display:none" />
-          </div>
-        </div>
-        <div id="agendaList" class="scroll-list"></div>
+  <main>
+    <section class="backend-bar">
+      <div class="backend-status-wrap">
+        <span id="backendDot" class="status-dot"></span>
+        <strong id="backendText">Verific serverul local http://127.0.0.1:8000...</strong>
+        <button id="pingBtn" type="button" class="small">Reconecteaza</button>
+      </div>
+      <div class="backend-controls">
+        <label class="check-label">
+          <input id="autoRefreshCheck" type="checkbox" checked />
+          <span>Actualizare automata (5s)</span>
+        </label>
+        <button id="importLocalBtn" type="button" class="warn small" style="display:none;">Importa din browser</button>
       </div>
     </section>
 
-    <section class="col">
-      <div class="panel sphere-panel">
-        <button id="sphereBtn" type="button" class="sphere-btn" title="Schimba starea vocala">
-          <span id="sphereLabel" class="sphere-label">STANDBY</span>
-          <span id="sphereHint" class="sphere-hint">CLICK / TEST</span>
-        </button>
-        <div id="lastReply" class="last-reply"></div>
+    <section class="kpi-grid">
+      <div class="kpi" id="kpiGatesCard">
+        <span class="kpi-label">Approval Gates</span>
+        <span class="kpi-value" id="kpiGates">-</span>
+        <span class="kpi-sub">in asteptare</span>
       </div>
-
-      <div class="panel grow">
-        <div class="panel-head">
-          <h2 id="gatesTitle">Approval Gates</h2>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <span id="gatesCount" class="count-badge warn">0</span>
-            <button id="addGateBtn" type="button" style="padding:5px 10px;font-size:11.5px;">+ Cerere test</button>
-          </div>
-        </div>
-        <div id="gatesList" class="scroll-list"></div>
-        <div class="shortcut-hint" id="remoteHint">Taste rapide: A = Aproba prima cerere • R = Respinge • Space = Play/Pauza • Sageti Sus/Jos = Volum • F = Fullscreen</div>
+      <div class="kpi">
+        <span class="kpi-label">Orchestrator</span>
+        <span class="kpi-value" id="kpiOrchTotal">-</span>
+        <span class="kpi-sub" id="kpiOrchSub">rulari totale</span>
       </div>
-    </section>
-
-    <section class="col">
-      <div class="panel">
-        <div class="panel-head">
-          <h2 id="bridgesTitle">Bridge-uri & Dispozitive</h2>
-          <span id="bridgesCount" class="count-badge">6/6</span>
-        </div>
-        <div id="bridgesGrid" class="bridges-grid"></div>
+      <div class="kpi">
+        <span class="kpi-label">Quick Capture</span>
+        <span class="kpi-value" id="kpiCapture">-</span>
+        <span class="kpi-sub">note si comenzi</span>
       </div>
-
-      <div class="panel grow">
-        <div class="panel-head">
-          <h2 id="ssapTitle">Jurnal comenzi LG webOS (SSAP)</h2>
-          <button id="pingTvBtn" type="button" style="padding:5px 10px;font-size:11.5px;">Ping TV</button>
-        </div>
-        <div id="ssapLog" class="log-box"></div>
+      <div class="kpi">
+        <span class="kpi-label">Knowledge Graph</span>
+        <span class="kpi-value" id="kpiKgNodes">-</span>
+        <span class="kpi-sub" id="kpiKgSub">noduri / legaturi</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Voice Lab</span>
+        <span class="kpi-value" id="kpiVoice">-</span>
+        <span class="kpi-sub">teste salvate</span>
       </div>
     </section>
+
+    <div class="layout">
+      <section class="card">
+        <h2>
+          <span>Coada Approval Gates</span>
+          <span id="gatesCount">0 afisate</span>
+        </h2>
+
+        <div class="filter-row">
+          <button type="button" class="small tab active" data-filter="pending">In asteptare</button>
+          <button type="button" class="small tab" data-filter="approved">Aprobate</button>
+          <button type="button" class="small tab" data-filter="denied">Respinse</button>
+          <button type="button" class="small tab" data-filter="all">Toate</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+        <div id="gatesList" class="gates-list">
+          <div class="empty">Se incarca cererile din alfred.db...</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span>Creeaza cerere de test</span></h2>
+        <div class="field">
+          <label for="gateTitleInput">Titlu</label>
+          <input id="gateTitleInput" type="text" placeholder="Ex: Trimite raportul saptamanal" />
+        </div>
+        <div class="field">
+          <label for="gateDescInput">Descriere actiune</label>
+          <textarea id="gateDescInput" placeholder="Ex: Aproba trimiterea emailului catre echipa."></textarea>
+        </div>
+        <div class="field">
+          <label for="gateSourceInput">Sursa</label>
+          <select id="gateSourceInput">
+            <option value="tv_hud">tv_hud</option>
+            <option value="orchestrator">orchestrator</option>
+            <option value="quick_capture">quick_capture</option>
+          </select>
+        </div>
+        <button id="createGateBtn" type="button" class="primary">Adauga in coada (alfred.db)</button>
+      </section>
+    </div>
   </main>
 
-  <footer class="media-bar">
-    <div class="media-left">
-      <div id="trackTitle" class="track-title">ALFRED/music/ — Playlist demo</div>
-      <div id="trackSub" class="track-sub">Alege fisiere .mp3 reale sau foloseste modul demo</div>
-      <div class="progress-track">
-        <div id="musicProgress" class="progress-fill" style="width:22%"></div>
-      </div>
-    </div>
-
-    <div class="media-controls">
-      <button id="prevBtn" type="button" title="Melodia anterioara">Prev</button>
-      <button id="playBtn" type="button" class="primary">Play</button>
-      <button id="nextBtn" type="button" title="Melodia urmatoare">Next</button>
-      <button id="mp3Btn" type="button">Incarca .mp3</button>
-      <input id="mp3Input" type="file" accept="audio/*,.mp3,.wav" multiple style="display:none" />
-    </div>
-
-    <div class="media-right">
-      <div id="eqBars" class="eq">
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-      <button id="volDownBtn" type="button" style="padding:6px 10px;">-</button>
-      <div class="vol-wrap">
-        <div class="vol-bar"><div id="volFill" class="vol-fill"></div></div>
-        <span id="volText">70%</span>
-      </div>
-      <button id="volUpBtn" type="button" style="padding:6px 10px;">+</button>
-      <button id="muteBtn" type="button" style="padding:6px 10px;">Mute</button>
-    </div>
-  </footer>
-
-  <audio id="audioPlayer"></audio>
-
   <script>
-    const I18N = {
-      ro: {
-        sub: "LG webOS Companion • Mod Demo",
-        fsEnter: "Ecran complet (F)",
-        fsExit: "Iesi din fullscreen",
-        agenda: "Agenda (.ics)",
-        loadIcs: "Incarca .ics",
-        gates: "Approval Gates",
-        addGate: "+ Cerere test",
-        approve: "Aproba (A)",
-        deny: "Respinge (R)",
-        noGates: "Nicio cerere in asteptare. Totul este aprobat.",
-        bridges: "Bridge-uri & Dispozitive",
-        ssap: "Jurnal comenzi LG webOS (SSAP)",
-        pingTv: "Ping TV",
-        hint: "Taste rapide: A = Aproba prima cerere • R = Respinge • Space = Play/Pauza • Sageti Sus/Jos = Volum • F = Fullscreen",
-        loadMp3: "Incarca .mp3",
-        play: "Play",
-        pause: "Pauza",
-        mute: "Mute",
-        unmute: "Unmute",
-        clickTest: "CLICK / TEST",
-        defaultReply: "Buna seara, domnule. Ecranul companion TV este sincronizat si gata de comenzi.",
-        subDemo: "Alege fisiere .mp3 reale sau foloseste modul demo",
-        subReal: "Redare locala directa (fisierele raman in browser)",
-        allDay: "Toata ziua",
-        active: "In desfasurare",
-        upcoming: "Urmeaza",
-        done: "Finalizat"
-      },
-      en: {
-        sub: "LG webOS Companion • Demo Mode",
-        fsEnter: "Fullscreen (F)",
-        fsExit: "Exit fullscreen",
-        agenda: "Schedule (.ics)",
-        loadIcs: "Load .ics",
-        gates: "Approval Gates",
-        addGate: "+ Test request",
-        approve: "Approve (A)",
-        deny: "Deny (R)",
-        noGates: "No pending approval requests. All clear.",
-        bridges: "Bridges & Devices",
-        ssap: "LG webOS Command Log (SSAP)",
-        pingTv: "Ping TV",
-        hint: "Shortcuts: A = Approve top request • R = Deny • Space = Play/Pause • Up/Down = Volume • F = Fullscreen",
-        loadMp3: "Load .mp3",
-        play: "Play",
-        pause: "Pause",
-        mute: "Mute",
-        unmute: "Unmute",
-        clickTest: "CLICK / TEST",
-        defaultReply: "Good evening, sir. The TV companion display is synced and standing by.",
-        subDemo: "Pick real .mp3 files or use demo playback",
-        subReal: "Local playback active (files stay in browser)",
-        allDay: "All day",
-        active: "In progress",
-        upcoming: "Upcoming",
-        done: "Completed"
-      }
-    };
-
-    const VOICE_STATES = [
-      { id: "standby", label: "STANDBY", replyRo: "In asteptare. Spune Alfred sau apasa sfera pentru test.", replyEn: "Standing by. Say Alfred or click the sphere to test." },
-      { id: "listening", label: "LISTENING", replyRo: "Va ascult, domnule...", replyEn: "Listening, sir..." },
-      { id: "thinking", label: "THINKING", replyRo: "Analizez cererea si verific memoria semantica...", replyEn: "Analyzing request and checking semantic memory..." },
-      { id: "speaking", label: "SPEAKING", replyRo: "Toate bridge-urile locale functioneaza normal. Aveti 2 evenimente ramase azi.", replyEn: "All local bridges are nominal. You have 2 events remaining today." }
-    ];
-
-    let lang = "ro";
-    let voiceIdx = 0;
-
-    let events = [
-      { title: "Revizie arhitectura A.L.F.R.E.D.", start: "11:00", end: "12:15", location: "Workstation", allDay: false },
-      { title: "Test HUD & Voice Lab", start: "12:30", end: "14:00", location: "Living Room TV", allDay: false },
-      { title: "Curatare repository GitHub", start: "16:00", end: "17:00", location: "Local / GitHub Desktop", allDay: false },
-      { title: "Briefing de seara", start: "20:00", end: "20:30", location: "Bucharest", allDay: false }
-    ];
-
-    let gates = [
-      { id: 1, title: "Trimitere Email (SMTP)", desc: "Catre: client@exemplu.ro • Subiect: Walkthrough A.L.F.R.E.D." },
-      { id: 2, title: "Comanda / Ride platit", desc: "Bolt • Destinatie simulata: Centru • Estimare: 28 RON" },
-      { id: 3, title: "Verificare plafon tranzactie", desc: "BUY BTC/USDT • 250 USD (sub plafonul Guardian)" }
-    ];
-    let gateSeq = 4;
-
-    let bridges = [
-      { id: "ai", name: "AI Core (Hybrid)", status: "online" },
-      { id: "ollama", name: "Ollama Offline", status: "standby" },
-      { id: "win", name: "Windows Bridge", status: "online" },
-      { id: "ios", name: "iOS Shortcuts", status: "online" },
-      { id: "tv", name: "LG webOS SSAP", status: "online" },
-      { id: "smtp", name: "SMTP / IMAP", status: "standby" }
-    ];
-
-    let demoTracks = [
-      "Workshop Ambient — Demo Loop 01",
-      "Evening Telemetry — Demo Loop 02",
-      "Sovereign Night Shift — Demo Loop 03"
-    ];
-    let realTracks = [];
-    let trackIdx = 0;
-    let isPlaying = false;
-    let fakeProgress = 22;
-    let volume = 70;
-    let isMuted = false;
+    const BACKEND_URL = "http://127.0.0.1:8000";
+    const TV_KEY = "alfred_tv_hud_gates_v1";
 
     const clockTime = document.getElementById("clockTime");
     const clockDate = document.getElementById("clockDate");
-    const brandSub = document.getElementById("brandSub");
-    const langBtn = document.getElementById("langBtn");
-    const fsBtn = document.getElementById("fsBtn");
-    const agendaTitle = document.getElementById("agendaTitle");
-    const agendaCount = document.getElementById("agendaCount");
-    const agendaList = document.getElementById("agendaList");
-    const icsBtn = document.getElementById("icsBtn");
-    const icsInput = document.getElementById("icsInput");
-    const sphereBtn = document.getElementById("sphereBtn");
-    const sphereLabel = document.getElementById("sphereLabel");
-    const sphereHint = document.getElementById("sphereHint");
-    const lastReply = document.getElementById("lastReply");
-    const gatesTitle = document.getElementById("gatesTitle");
-    const gatesCount = document.getElementById("gatesCount");
+    const backendDot = document.getElementById("backendDot");
+    const backendText = document.getElementById("backendText");
+    const pingBtn = document.getElementById("pingBtn");
+    const autoRefreshCheck = document.getElementById("autoRefreshCheck");
+    const importLocalBtn = document.getElementById("importLocalBtn");
+    const subNote = document.getElementById("subNote");
+
+    const kpiGatesCard = document.getElementById("kpiGatesCard");
+    const kpiGates = document.getElementById("kpiGates");
+    const kpiOrchTotal = document.getElementById("kpiOrchTotal");
+    const kpiOrchSub = document.getElementById("kpiOrchSub");
+    const kpiCapture = document.getElementById("kpiCapture");
+    const kpiKgNodes = document.getElementById("kpiKgNodes");
+    const kpiKgSub = document.getElementById("kpiKgSub");
+    const kpiVoice = document.getElementById("kpiVoice");
+
     const gatesList = document.getElementById("gatesList");
-    const addGateBtn = document.getElementById("addGateBtn");
-    const remoteHint = document.getElementById("remoteHint");
-    const bridgesTitle = document.getElementById("bridgesTitle");
-    const bridgesCount = document.getElementById("bridgesCount");
-    const bridgesGrid = document.getElementById("bridgesGrid");
-    const ssapTitle = document.getElementById("ssapTitle");
-    const ssapLog = document.getElementById("ssapLog");
-    const pingTvBtn = document.getElementById("pingTvBtn");
-    const trackTitle = document.getElementById("trackTitle");
-    const trackSub = document.getElementById("trackSub");
-    const musicProgress = document.getElementById("musicProgress");
-    const prevBtn = document.getElementById("prevBtn");
-    const playBtn = document.getElementById("playBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const mp3Btn = document.getElementById("mp3Btn");
-    const mp3Input = document.getElementById("mp3Input");
-    const eqBars = document.getElementById("eqBars");
-    const volDownBtn = document.getElementById("volDownBtn");
-    const volUpBtn = document.getElementById("volUpBtn");
-    const volFill = document.getElementById("volFill");
-    const volText = document.getElementById("volText");
-    const muteBtn = document.getElementById("muteBtn");
-    const audioPlayer = document.getElementById("audioPlayer");
-    const syncPill = document.getElementById("syncPill");
+    const gatesCount = document.getElementById("gatesCount");
+    const feedback = document.getElementById("feedback");
 
-    function t(key) {
-      return I18N[lang][key] || key;
-    }
+    const gateTitleInput = document.getElementById("gateTitleInput");
+    const gateDescInput = document.getElementById("gateDescInput");
+    const gateSourceInput = document.getElementById("gateSourceInput");
+    const createGateBtn = document.getElementById("createGateBtn");
 
-    function pad2(n) {
-      return n < 10 ? "0" + n : String(n);
-    }
-
-    function nowStamp() {
-      const d = new Date();
-      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-    }
-
-    function logSsap(uri, note) {
-      const line = document.createElement("div");
-      line.className = "log-line";
-
-      const ts = document.createElement("span");
-      ts.className = "log-time";
-      ts.textContent = "[" + nowStamp() + "]";
-      line.appendChild(ts);
-
-      const txt = document.createElement("span");
-      txt.textContent = uri + (note ? " — " + note : "");
-      line.appendChild(txt);
-
-      ssapLog.insertBefore(line, ssapLog.firstChild);
-      while (ssapLog.children.length > 24) {
-        ssapLog.removeChild(ssapLog.lastChild);
-      }
-    }
+    let backendOnline = false;
+    let currentFilter = "pending";
+    let allGates = [];
+    let isBusy = false;
 
     function updateClock() {
       const now = new Date();
-      clockTime.textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
-      const loc = lang === "ro" ? "ro-RO" : "en-GB";
-      clockDate.textContent = now.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      clockTime.textContent = now.toLocaleTimeString("ro-RO", { hour12: false });
+      clockDate.textContent = now.toLocaleDateString("ro-RO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
     }
 
-    function toMinutes(hhmm) {
-      const parts = String(hhmm || "00:00").split(":");
-      const h = parseInt(parts[0], 10);
-      const m = parseInt(parts[1], 10);
-      if (isNaN(h) || isNaN(m)) return 0;
-      return h * 60 + m;
+    function formatIso(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("ro-RO");
     }
 
-    function renderAgenda() {
-      agendaList.innerHTML = "";
-      agendaCount.textContent = String(events.length);
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-
-      for (let i = 0; i < events.length; i++) {
-        const ev = events[i];
-        const card = document.createElement("div");
-        card.className = "event-card";
-
-        const top = document.createElement("div");
-        top.className = "event-top";
-
-        const timeEl = document.createElement("span");
-        timeEl.className = "event-time";
-        timeEl.textContent = ev.allDay ? t("allDay") : (ev.start + " - " + ev.end);
-        top.appendChild(timeEl);
-
-        let pct = 0;
-        let status = t("upcoming");
-        if (ev.allDay) {
-          pct = 50;
-          status = t("allDay");
-        } else {
-          const s = toMinutes(ev.start);
-          const e = Math.max(s + 1, toMinutes(ev.end));
-          if (nowMin >= e) { pct = 100; status = t("done"); }
-          else if (nowMin >= s) { pct = Math.round(((nowMin - s) / (e - s)) * 100); status = t("active"); }
-          else { pct = 0; status = t("upcoming") + " (" + (s - nowMin) + "m)"; }
-        }
-
-        const stEl = document.createElement("span");
-        stEl.className = "event-status";
-        stEl.textContent = status;
-        top.appendChild(stEl);
-        card.appendChild(top);
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "event-title";
-        titleEl.textContent = ev.title;
-        card.appendChild(titleEl);
-
-        if (ev.location) {
-          const locEl = document.createElement("div");
-          locEl.className = "event-loc";
-          locEl.textContent = ev.location;
-          card.appendChild(locEl);
-        }
-
-        const track = document.createElement("div");
-        track.className = "progress-track";
-        const fill = document.createElement("div");
-        fill.className = "progress-fill";
-        fill.style.width = pct + "%";
-        track.appendChild(fill);
-        card.appendChild(track);
-
-        agendaList.appendChild(card);
-      }
+    function showFeedback(msg, isErr) {
+      feedback.textContent = msg;
+      feedback.className = "feedback" + (isErr ? " err" : "");
+      setTimeout(function() {
+        if (feedback.textContent === msg) feedback.textContent = "";
+      }, 4500);
     }
 
-    function parseIcsTime(val) {
-      const clean = String(val || "").trim();
-      const idx = clean.indexOf("T");
-      if (idx === -1) return { time: "09:00", allDay: true };
-      const hh = parseInt(clean.slice(idx + 1, idx + 3), 10);
-      const mm = parseInt(clean.slice(idx + 3, idx + 5), 10);
-      if (isNaN(hh) || isNaN(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) {
-        return { time: "09:00", allDay: true };
-      }
-      return { time: pad2(hh) + ":" + pad2(mm), allDay: false };
+    function readLocalFallbackGates() {
+      try {
+        const raw = localStorage.getItem(TV_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.gates)) return parsed.gates;
+      } catch (e) {}
+      return [];
     }
 
-    function parseIcs(raw) {
-      const lines = raw.split(/\r?\n/);
-      const parsed = [];
-      let cur = null;
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (line === "BEGIN:VEVENT") {
-          cur = { title: "Eveniment", start: "09:00", end: "10:00", location: "", allDay: false };
-        } else if (line === "END:VEVENT" && cur) {
-          parsed.push(cur);
-          cur = null;
-        } else if (cur) {
-          const colon = line.indexOf(":");
-          if (colon === -1) continue;
-          const key = line.slice(0, colon).toUpperCase();
-          const val = line.slice(colon + 1).trim();
-          if (key === "SUMMARY") cur.title = val || cur.title;
-          else if (key === "LOCATION") cur.location = val;
-          else if (key.indexOf("DTSTART") === 0) {
-            const p = parseIcsTime(val);
-            cur.start = p.time;
-            cur.allDay = p.allDay;
-          } else if (key.indexOf("DTEND") === 0) {
-            const p2 = parseIcsTime(val);
-            cur.end = p2.time;
-          }
-        }
-      }
-      return parsed;
-    }
-
-    function renderSphere(customText) {
-      const st = VOICE_STATES[voiceIdx];
-      sphereBtn.className = "sphere-btn " + st.id;
-      sphereLabel.textContent = st.label;
-      sphereHint.textContent = t("clickTest");
-      if (customText) {
-        lastReply.textContent = customText;
+    function updateImportButton() {
+      const localItems = readLocalFallbackGates();
+      if (backendOnline && localItems.length > 0) {
+        importLocalBtn.style.display = "inline-block";
+        importLocalBtn.textContent = "Importa din browser (" + localItems.length + ")";
       } else {
-        lastReply.textContent = lang === "ro" ? st.replyRo : st.replyEn;
+        importLocalBtn.style.display = "none";
       }
     }
 
-    function resolveGate(id, approved) {
-      const idx = gates.findIndex(function(g) { return g.id === id; });
-      if (idx === -1) return;
-      const item = gates.splice(idx, 1)[0];
-      logSsap(
-        approved ? "gate://approved" : "gate://denied",
-        item.title
-      );
-      lastReply.textContent = approved
-        ? (lang === "ro" ? "Aprobat: " + item.title : "Approved: " + item.title)
-        : (lang === "ro" ? "Respins: " + item.title : "Denied: " + item.title);
-      renderGates();
+    function statusLabel(status) {
+      if (status === "approved") return "Aprobat";
+      if (status === "denied") return "Respins";
+      return "In asteptare";
+    }
+
+    function renderDashboard(dash) {
+      const pending = dash.tv_hud && typeof dash.tv_hud.pending_gates === "number" ? dash.tv_hud.pending_gates : 0;
+      kpiGates.textContent = String(pending);
+      kpiGatesCard.className = "kpi" + (pending > 0 ? " alert" : "");
+
+      const oTotal = dash.orchestrator ? dash.orchestrator.total : 0;
+      const oDone = dash.orchestrator ? dash.orchestrator.completed : 0;
+      const oWait = dash.orchestrator ? dash.orchestrator.awaiting_gate : 0;
+      kpiOrchTotal.textContent = String(oTotal);
+      kpiOrchSub.textContent = oDone + " ok / " + oWait + " gate";
+
+      kpiCapture.textContent = String(dash.quick_capture ? dash.quick_capture.total : 0);
+
+      const kgNodes = dash.knowledge_graph ? dash.knowledge_graph.nodes : 0;
+      const kgEdges = dash.knowledge_graph ? dash.knowledge_graph.edges : 0;
+      kpiKgNodes.textContent = String(kgNodes);
+      kpiKgSub.textContent = kgEdges + " legaturi";
+
+      kpiVoice.textContent = String(dash.voice_lab ? dash.voice_lab.tests : 0);
     }
 
     function renderGates() {
-      gatesList.innerHTML = "";
-      gatesCount.textContent = String(gates.length);
-      gatesCount.className = gates.length > 0 ? "count-badge warn" : "count-badge";
+      const filtered = currentFilter === "all"
+        ? allGates
+        : allGates.filter(function(g) { return (g.status || "pending") === currentFilter; });
 
-      if (gates.length === 0) {
-        const msg = document.createElement("div");
-        msg.className = "empty-msg";
-        msg.textContent = t("noGates");
-        gatesList.appendChild(msg);
+      gatesCount.textContent = filtered.length + (filtered.length === 1 ? " afisata" : " afisate");
+      gatesList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = currentFilter === "pending"
+          ? "Nu exista cereri in asteptare. Totul este aprobat sau curat."
+          : "Nicio cerere in aceasta categorie.";
+        gatesList.appendChild(empty);
         return;
       }
 
-      for (let i = 0; i < gates.length; i++) {
-        const g = gates[i];
-        const card = document.createElement("div");
-        card.className = "gate-card";
+      filtered.forEach(function(g) {
+        const status = g.status || "pending";
+        const item = document.createElement("div");
+        item.className = "gate-item " + status;
 
-        const title = document.createElement("div");
+        const top = document.createElement("div");
+        top.className = "gate-top";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "gate-title-wrap";
+
+        const idTag = document.createElement("span");
+        idTag.className = "gate-id";
+        idTag.textContent = "#" + String(g.id);
+        titleWrap.appendChild(idTag);
+
+        const title = document.createElement("span");
         title.className = "gate-title";
-        title.textContent = g.title;
-        card.appendChild(title);
+        title.textContent = g.title || "Approval Gate";
+        titleWrap.appendChild(title);
+
+        const srcBadge = document.createElement("span");
+        srcBadge.className = "badge src";
+        srcBadge.textContent = g.source || "orchestrator";
+        titleWrap.appendChild(srcBadge);
+
+        top.appendChild(titleWrap);
+
+        const stBadge = document.createElement("span");
+        stBadge.className = "badge " + status;
+        stBadge.textContent = statusLabel(status);
+        top.appendChild(stBadge);
+
+        item.appendChild(top);
 
         const desc = document.createElement("div");
         desc.className = "gate-desc";
-        desc.textContent = g.desc;
-        card.appendChild(desc);
+        desc.textContent = g.description || g.desc || "";
+        item.appendChild(desc);
 
-        const actions = document.createElement("div");
-        actions.className = "gate-actions";
+        const meta = document.createElement("div");
+        meta.className = "gate-meta";
 
-        const okBtn = document.createElement("button");
-        okBtn.type = "button";
-        okBtn.className = "approve";
-        okBtn.textContent = t("approve");
-        okBtn.addEventListener("click", function() { resolveGate(g.id, true); });
+        const createdSpan = document.createElement("span");
+        createdSpan.textContent = "Creat: " + formatIso(g.created_at);
+        meta.appendChild(createdSpan);
 
-        const noBtn = document.createElement("button");
-        noBtn.type = "button";
-        noBtn.className = "deny";
-        noBtn.textContent = t("deny");
-        noBtn.addEventListener("click", function() { resolveGate(g.id, false); });
-
-        actions.appendChild(okBtn);
-        actions.appendChild(noBtn);
-        card.appendChild(actions);
-
-        gatesList.appendChild(card);
-      }
-    }
-
-    function renderBridges() {
-      bridgesGrid.innerHTML = "";
-      let activeCount = 0;
-      const cycle = ["online", "standby", "offline"];
-
-      for (let i = 0; i < bridges.length; i++) {
-        const b = bridges[i];
-        if (b.status !== "offline") activeCount++;
-
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "bridge-card";
-        card.title = "Apasa ca sa schimbi starea";
-
-        const name = document.createElement("div");
-        name.className = "bridge-name";
-        name.textContent = b.name;
-        card.appendChild(name);
-
-        const row = document.createElement("div");
-        row.className = "bridge-row";
-
-        const dot = document.createElement("span");
-        dot.className = "dot " + b.status;
-        row.appendChild(dot);
-
-        const label = document.createElement("span");
-        label.textContent = b.status.toUpperCase();
-        row.appendChild(label);
-        card.appendChild(row);
-
-        card.addEventListener("click", function() {
-          const next = cycle[(cycle.indexOf(b.status) + 1) % cycle.length];
-          b.status = next;
-          logSsap("bridge://" + b.id, next.toUpperCase());
-          renderBridges();
-        });
-
-        bridgesGrid.appendChild(card);
-      }
-
-      bridgesCount.textContent = activeCount + "/" + bridges.length;
-    }
-
-    function activeTrackList() {
-      return realTracks.length > 0 ? realTracks : demoTracks;
-    }
-
-    function renderMedia() {
-      const list = activeTrackList();
-      if (trackIdx >= list.length) trackIdx = 0;
-      if (realTracks.length > 0) {
-        trackTitle.textContent = realTracks[trackIdx].name;
-        trackSub.textContent = t("subReal");
-      } else {
-        trackTitle.textContent = demoTracks[trackIdx];
-        trackSub.textContent = t("subDemo");
-      }
-
-      playBtn.textContent = isPlaying ? t("pause") : t("play");
-      eqBars.className = isPlaying ? "eq active" : "eq";
-      const shownVol = isMuted ? 0 : volume;
-      volFill.style.width = shownVol + "%";
-      volText.textContent = isMuted ? "MUTE" : (volume + "%");
-      muteBtn.textContent = isMuted ? t("unmute") : t("mute");
-      audioPlayer.volume = Math.max(0, Math.min(1, shownVol / 100));
-    }
-
-    function togglePlay() {
-      isPlaying = !isPlaying;
-      if (realTracks.length > 0) {
-        if (isPlaying) {
-          if (!audioPlayer.src) audioPlayer.src = realTracks[trackIdx].url;
-          audioPlayer.play().catch(function() { isPlaying = false; renderMedia(); });
-        } else {
-          audioPlayer.pause();
+        if (g.resolved_at) {
+          const resSpan = document.createElement("span");
+          resSpan.textContent = "Rezolvat: " + formatIso(g.resolved_at);
+          meta.appendChild(resSpan);
         }
-      }
-      logSsap(isPlaying ? "ssap://media.controls/play" : "ssap://media.controls/pause", trackTitle.textContent);
-      renderMedia();
-    }
+        item.appendChild(meta);
 
-    function switchTrack(delta) {
-      const list = activeTrackList();
-      trackIdx = (trackIdx + delta + list.length) % list.length;
-      fakeProgress = 0;
-      musicProgress.style.width = "0%";
-      if (realTracks.length > 0) {
-        audioPlayer.src = realTracks[trackIdx].url;
-        if (isPlaying) {
-          audioPlayer.play().catch(function() {});
+        if (status === "pending" && backendOnline && !g._localOnly) {
+          const actions = document.createElement("div");
+          actions.className = "gate-actions";
+
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "ok small";
+          approveBtn.textContent = "Aproba";
+          approveBtn.disabled = isBusy;
+          approveBtn.addEventListener("click", function() {
+            resolveGate(g.id, true);
+          });
+
+          const denyBtn = document.createElement("button");
+          denyBtn.type = "button";
+          denyBtn.className = "danger small";
+          denyBtn.textContent = "Respinge";
+          denyBtn.disabled = isBusy;
+          denyBtn.addEventListener("click", function() {
+            resolveGate(g.id, false);
+          });
+
+          actions.appendChild(approveBtn);
+          actions.appendChild(denyBtn);
+          item.appendChild(actions);
         }
-      }
-      logSsap("ssap://media.controls/skip", list[trackIdx].name || list[trackIdx]);
-      renderMedia();
-    }
 
-    function changeVolume(delta) {
-      volume = Math.max(0, Math.min(100, volume + delta));
-      if (delta > 0 && isMuted) isMuted = false;
-      logSsap(delta >= 0 ? "ssap://audio/volumeUp" : "ssap://audio/volumeDown", volume + "%");
-      renderMedia();
-    }
-
-    function toggleMute() {
-      isMuted = !isMuted;
-      logSsap("ssap://audio/setMute", isMuted ? "mute: true" : "mute: false");
-      renderMedia();
-    }
-
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(function() {});
-        }
-        logSsap("ssap://system.launcher/launch", "fullscreen /tv-hud");
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(function() {});
-      }
-    }
-
-    function applyLanguage() {
-      brandSub.textContent = t("sub");
-      fsBtn.textContent = document.fullscreenElement ? t("fsExit") : t("fsEnter");
-      agendaTitle.textContent = t("agenda");
-      icsBtn.textContent = t("loadIcs");
-      gatesTitle.textContent = t("gates");
-      addGateBtn.textContent = t("addGate");
-      remoteHint.textContent = t("hint");
-      bridgesTitle.textContent = t("bridges");
-      ssapTitle.textContent = t("ssap");
-      pingTvBtn.textContent = t("pingTv");
-      mp3Btn.textContent = t("loadMp3");
-      updateClock();
-      renderAgenda();
-      renderSphere();
-      renderGates();
-      renderBridges();
-      renderMedia();
-    }
-
-    langBtn.addEventListener("click", function() {
-      lang = lang === "ro" ? "en" : "ro";
-      applyLanguage();
-    });
-
-    fsBtn.addEventListener("click", toggleFullscreen);
-
-    document.addEventListener("fullscreenchange", function() {
-      fsBtn.textContent = document.fullscreenElement ? t("fsExit") : t("fsEnter");
-    });
-
-    sphereBtn.addEventListener("click", function() {
-      voiceIdx = (voiceIdx + 1) % VOICE_STATES.length;
-      renderSphere();
-      logSsap("hud://voice-state", VOICE_STATES[voiceIdx].label);
-    });
-
-    addGateBtn.addEventListener("click", function() {
-      const id = gateSeq++;
-      gates.push({
-        id: id,
-        title: "Actiune test #" + id,
-        desc: "Simulare Approval Gate trimisa catre TV HUD."
+        gatesList.appendChild(item);
       });
-      logSsap("gate://queued", "Actiune test #" + id);
-      renderGates();
-    });
+    }
 
-    pingTvBtn.addEventListener("click", function() {
-      logSsap("ssap://system/getSystemInfo", "OK (LG webOS simulator)");
-    });
-
-    icsBtn.addEventListener("click", function() { icsInput.click(); });
-    icsInput.addEventListener("change", function(evt) {
-      const file = evt.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function() {
-        const parsed = parseIcs(String(reader.result || ""));
-        if (parsed.length > 0) {
-          events = parsed;
-          renderAgenda();
-          logSsap("calendar://ics-loaded", parsed.length + " events (" + file.name + ")");
-        } else {
-          logSsap("calendar://ics-error", "Niciun VEVENT gasit in " + file.name);
-        }
-      };
-      reader.readAsText(file);
-      evt.target.value = "";
-    });
-
-    mp3Btn.addEventListener("click", function() { mp3Input.click(); });
-    mp3Input.addEventListener("change", function(evt) {
-      const files = Array.prototype.slice.call(evt.target.files || []);
-      if (files.length === 0) return;
-      for (let i = 0; i < realTracks.length; i++) {
-        URL.revokeObjectURL(realTracks[i].url);
-      }
-      realTracks = files.map(function(f) {
-        return { name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f) };
-      });
-      trackIdx = 0;
-      audioPlayer.src = realTracks[0].url;
-      isPlaying = true;
-      audioPlayer.play().catch(function() { isPlaying = false; renderMedia(); });
-      logSsap("music://folder-loaded", realTracks.length + " tracks");
-      renderMedia();
-      evt.target.value = "";
-    });
-
-    audioPlayer.addEventListener("timeupdate", function() {
-      if (audioPlayer.duration > 0) {
-        const pct = Math.min(100, Math.round((audioPlayer.currentTime / audioPlayer.duration) * 100));
-        musicProgress.style.width = pct + "%";
-      }
-    });
-
-    audioPlayer.addEventListener("ended", function() {
-      switchTrack(1);
-    });
-
-    prevBtn.addEventListener("click", function() { switchTrack(-1); });
-    playBtn.addEventListener("click", togglePlay);
-    nextBtn.addEventListener("click", function() { switchTrack(1); });
-    volDownBtn.addEventListener("click", function() { changeVolume(-10); });
-    volUpBtn.addEventListener("click", function() { changeVolume(10); });
-    muteBtn.addEventListener("click", toggleMute);
-
-    document.addEventListener("keydown", function(evt) {
-      const tag = (evt.target && evt.target.tagName) ? evt.target.tagName.toLowerCase() : "";
-      if (tag === "input" || tag === "textarea") return;
-      const k = evt.key.toLowerCase();
-      if (k === "f") {
-        toggleFullscreen();
-      } else if (k === "m") {
-        toggleMute();
-      } else if (k === "a" && gates.length > 0) {
-        resolveGate(gates[0].id, true);
-      } else if (k === "r" && gates.length > 0) {
-        resolveGate(gates[0].id, false);
-      } else if (evt.key === "ArrowUp") {
-        evt.preventDefault();
-        changeVolume(10);
-      } else if (evt.key === "ArrowDown") {
-        evt.preventDefault();
-        changeVolume(-10);
-      } else if (evt.key === " " && tag !== "button") {
-        evt.preventDefault();
-        togglePlay();
-      }
-    });
-
-    if (typeof BroadcastChannel !== "undefined") {
+    async function refreshData() {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 3500);
       try {
-        const ch = new BroadcastChannel("alfred_tv_hud_sync");
-        syncPill.textContent = "SYNC READY";
-        ch.addEventListener("message", function(ev) {
-          if (ev && ev.data && ev.data.message && ev.data.message.text) {
-            voiceIdx = 3;
-            renderSphere(String(ev.data.message.text));
-            logSsap("broadcast://alfred_tv_hud_sync", "Replica live primita");
-          }
+        const [dashResp, gatesResp] = await Promise.all([
+          fetch(BACKEND_URL + "/api/dashboard", { signal: controller.signal }),
+          fetch(BACKEND_URL + "/api/gates", { signal: controller.signal })
+        ]);
+        clearTimeout(timer);
+        if (!dashResp.ok || !gatesResp.ok) {
+          throw new Error("HTTP error");
+        }
+        const dash = await dashResp.json();
+        const gates = await gatesResp.json();
+        backendOnline = true;
+        backendDot.className = "status-dot online";
+        backendText.textContent = "Backend ONLINE • sincronizat cu alfred.db";
+        subNote.textContent = "Ultima sincronizare: " + new Date().toLocaleTimeString("ro-RO", { hour12: false });
+        allGates = Array.isArray(gates) ? gates : [];
+        renderDashboard(dash);
+        renderGates();
+        updateImportButton();
+      } catch (e) {
+        clearTimeout(timer);
+        backendOnline = false;
+        backendDot.className = "status-dot offline";
+        backendText.textContent = "Backend OFFLINE (afisez doar fallback local)";
+        const localItems = readLocalFallbackGates().map(function(item, idx) {
+          return {
+            id: item.id || ("local_" + idx),
+            title: item.title || "Approval Gate (local)",
+            description: item.desc || item.description || "",
+            source: item.source || "browser",
+            status: "pending",
+            created_at: "",
+            _localOnly: true
+          };
         });
-      } catch (e) {}
+        allGates = localItems;
+        renderGates();
+        updateImportButton();
+      }
     }
 
-    setInterval(function() {
-      updateClock();
-      if (isPlaying && realTracks.length === 0) {
-        fakeProgress = (fakeProgress + 1) % 101;
-        musicProgress.style.width = fakeProgress + "%";
+    async function resolveGate(gateId, approved) {
+      if (isBusy) return;
+      isBusy = true;
+      renderGates();
+      try {
+        const resp = await fetch(BACKEND_URL + "/api/gates/" + encodeURIComponent(String(gateId)) + "/resolve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ approved: approved })
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        showFeedback("Cererea #" + String(gateId) + " a fost " + (approved ? "aprobata" : "respinsa") + " in alfred.db.");
+      } catch (e) {
+        showFeedback("Eroare la actualizarea cererii #" + String(gateId) + ": " + e.message, true);
+      } finally {
+        isBusy = false;
+        await refreshData();
       }
-    }, 1000);
+    }
 
-    setInterval(renderAgenda, 30000);
+    createGateBtn.addEventListener("click", async function() {
+      const title = gateTitleInput.value.trim();
+      const description = gateDescInput.value.trim();
+      const source = gateSourceInput.value;
+      if (!title || !description) {
+        showFeedback("Completeaza atat titlul, cat si descrierea.", true);
+        return;
+      }
+      createGateBtn.disabled = true;
+      try {
+        const resp = await fetch(BACKEND_URL + "/api/gates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: title, description: description, source: source })
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        gateTitleInput.value = "";
+        gateDescInput.value = "";
+        showFeedback("Cerere noua adaugata in alfred.db.");
+        currentFilter = "pending";
+        document.querySelectorAll(".tab").forEach(function(btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-filter") === "pending");
+        });
+        await refreshData();
+      } catch (e) {
+        showFeedback("Nu am putut salva cererea: " + e.message, true);
+      } finally {
+        createGateBtn.disabled = false;
+      }
+    });
 
-    applyLanguage();
-    lastReply.textContent = t("defaultReply");
-    logSsap("ssap://system/connect", "TV HUD gata (port demo)");
+    importLocalBtn.addEventListener("click", async function() {
+      const items = readLocalFallbackGates();
+      if (items.length === 0) return;
+      importLocalBtn.disabled = true;
+      let okCount = 0;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        try {
+          const resp = await fetch(BACKEND_URL + "/api/gates", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: String(item.title || "Gate importat"),
+              description: String(item.desc || item.description || "Importat din localStorage"),
+              source: String(item.source || "browser")
+            })
+          });
+          if (resp.ok) okCount++;
+        } catch (e) {}
+      }
+      localStorage.removeItem(TV_KEY);
+      importLocalBtn.disabled = false;
+      showFeedback("Importate " + okCount + " cereri in alfred.db.");
+      await refreshData();
+    });
+
+    document.querySelectorAll(".tab").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        currentFilter = btn.getAttribute("data-filter") || "pending";
+        document.querySelectorAll(".tab").forEach(function(b) {
+          b.classList.toggle("active", b === btn);
+        });
+        renderGates();
+      });
+    });
+
+    pingBtn.addEventListener("click", refreshData);
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    refreshData();
+    setInterval(function() {
+      if (autoRefreshCheck.checked && !isBusy) {
+        refreshData();
+      }
+    }, 5000);
   </script>
 </body>
 </html>
