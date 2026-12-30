@@ -222,6 +222,7 @@
     .tag.purple { background: var(--purple); }
     .tag.amber { background: var(--amber); }
     .tag.green { background: var(--green); }
+    .tag.orange { background: var(--orange); color: #fff; }
 
     .card-badge {
       font-size: 11px;
@@ -334,7 +335,7 @@
     <section class="toolbar">
       <div class="toolbar-left">
         <span class="live-dot"></span>
-        <span id="storageInfo">Date partajate intre cele 4 module pe acest dispozitiv</span>
+        <span id="storageInfo">Date partajate intre cele 5 module pe acest dispozitiv</span>
       </div>
       <div class="toolbar-actions">
         <button id="refreshBtn" type="button">Actualizeaza</button>
@@ -467,6 +468,35 @@
           <a class="btn" href="./4-quick-capture/index.html" target="_blank" rel="noopener">Tab nou</a>
         </div>
       </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top">
+            <span class="tag orange">App #5</span>
+            <span id="orchNote" class="card-badge">Live</span>
+          </div>
+          <h2>Orchestrator Sandbox</h2>
+          <p>Pipeline multi-agent (GOAL → PLAN → EXECUTE → REVIEW → IMPROVE) cu Approval Gate si salvare lectii in Knowledge Graph.</p>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Rulari</div>
+              <div id="orchRuns" class="metric-val cyan">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Aprobate</div>
+              <div id="orchOk" class="metric-val green">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Respinse</div>
+              <div id="orchDenied" class="metric-val red">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./5-orchestrator/index.html">Deschide</a>
+          <a class="btn" href="./5-orchestrator/index.html" target="_blank" rel="noopener">Tab nou</a>
+        </div>
+      </article>
     </main>
 
     <footer>
@@ -480,7 +510,8 @@
     const KEY_VL = "alfred_voice_lab_v1";
     const KEY_TV = "alfred_tv_hud_gates_v1";
     const KEY_QC = "alfred_quick_capture_queue_v1";
-    const ALLOWED_KEYS = [KEY_KG, KEY_VL, KEY_TV, KEY_QC];
+    const KEY_ORCH = "alfred_orchestrator_v1";
+    const ALLOWED_KEYS = [KEY_KG, KEY_VL, KEY_TV, KEY_QC, KEY_ORCH];
 
     const backupStatus = document.getElementById("backupStatus");
     const syncBanner = document.getElementById("syncBanner");
@@ -542,7 +573,7 @@
       if (h < 6) greet = "Noapte linistita";
       else if (h < 12) greet = "Buna dimineata";
       else if (h >= 18) greet = "Buna seara";
-      document.getElementById("greeting").textContent = greet + " — toate cele 4 module sunt pregatite.";
+      document.getElementById("greeting").textContent = greet + " — toate cele 5 module sunt pregatite.";
     }
 
     function renderStatus() {
@@ -613,6 +644,22 @@
       document.getElementById("qcSynced").textContent = String(synced);
       document.getElementById("qcTotal").textContent = String(qcItems.length);
       setBadge("qcNote", pending > 0 ? pending + " offline" : "Live", pending > 0);
+
+      const orch = readJson(KEY_ORCH);
+      if (orch && Array.isArray(orch.runs)) {
+        const runs = orch.runs;
+        const okCount = runs.filter(function(r) { return r && r.status !== "denied"; }).length;
+        const deniedCount = runs.filter(function(r) { return r && r.status === "denied"; }).length;
+        document.getElementById("orchRuns").textContent = String(runs.length);
+        document.getElementById("orchOk").textContent = String(okCount);
+        document.getElementById("orchDenied").textContent = String(deniedCount);
+        setBadge("orchNote", runs.length > 0 ? "Salvat local" : "Live", false);
+      } else {
+        document.getElementById("orchRuns").textContent = "0";
+        document.getElementById("orchOk").textContent = "0";
+        document.getElementById("orchDenied").textContent = "0";
+        setBadge("orchNote", "Live", false);
+      }
 
       const unimported = qcItems.filter(function(i) {
         return i && typeof i.id === "string" && !importedIds.has(i.id);
