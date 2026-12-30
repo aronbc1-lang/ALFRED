@@ -3,22 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.L.F.R.E.D. — Quick Capture (Offline-First Demo)</title>
-  <link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#0b1020" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>A.L.F.R.E.D. — Quick Capture</title>
   <style>
     :root {
       --bg: #0b0f17;
       --panel: #131a26;
-      --panel-2: #1a2333;
+      --panel-2: #192233;
       --border: #2a364d;
-      --text: #f1f5fc;
+      --text: #f3f6fb;
       --muted: #93a2bd;
-      --accent: #38bdf8;
+      --cyan: #38bdf8;
       --amber: #ffb020;
-      --orange: #ff6b00;
-      --ok: #34d399;
+      --green: #34d399;
+      --purple: #a78bfa;
       --danger: #ef4444;
     }
 
@@ -26,942 +23,1177 @@
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top center, #182032 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top center, #132238 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      padding: 16px 12px 32px;
-    }
-
-    .phone-shell {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
       flex-direction: column;
-      gap: 12px;
     }
 
     header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .back-link:hover { border-color: var(--cyan); }
+
+    header h1 { font-size: 18px; letter-spacing: 0.3px; }
+    header p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    main {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .backend-bar {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 12px;
+      padding: 10px 14px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .brand h1 { font-size: 17px; letter-spacing: 0.4px; }
-    .brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-
-    .net-pill {
-      display: inline-flex;
+    .backend-status-wrap {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      border: 1px solid var(--ok);
-      background: rgba(52, 211, 153, 0.14);
-      color: #a7f3d0;
-      transition: 0.15s ease;
+      gap: 9px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
       flex-shrink: 0;
     }
 
-    .net-pill.offline {
-      border-color: var(--amber);
-      background: rgba(255, 176, 32, 0.15);
-      color: #fde68a;
+    .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .route-pill {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-    }
-
-    .net-pill.offline .dot {
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
-    .stat-val { font-size: 21px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .stat-val.pending { color: var(--amber); }
-    .stat-val.synced { color: var(--ok); }
-    .stat-val.total { color: var(--accent); }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card-head {
+    .backend-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-head h2 {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 8px;
-    }
-
-    select, textarea, input[type="text"] {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font-size: 13.5px;
-      font-family: inherit;
-      outline: none;
-    }
-
-    select:focus, textarea:focus, input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-      line-height: 1.45;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     button {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s ease;
     }
 
-    button:hover { border-color: var(--accent); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    button.mic-btn {
-      width: 100%;
-      padding: 13px;
-      font-size: 14.5px;
-      border-color: rgba(255, 107, 0, 0.55);
-      background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), rgba(255, 176, 32, 0.16));
-      color: #ffe2ad;
-    }
-
-    button.mic-btn.listening {
-      border-color: var(--ok);
-      background: rgba(52, 211, 153, 0.2);
-      color: #bbf7d0;
-      animation: pulse 1.1s infinite ease-in-out;
-    }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.35); }
-      50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
-    }
-
-    button.primary {
-      width: 100%;
-      padding: 11px;
-      background: #0ea5e9;
-      border-color: #0ea5e9;
-      color: #041320;
-      font-weight: 700;
-    }
-
-    button.primary:hover { background: #38bdf8; }
-
-    button.primary.offline-mode {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #1c1202;
-    }
-
-    button.small {
-      padding: 6px 10px;
-      font-size: 11.5px;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: var(--danger);
-      color: #fecaca;
-    }
-
-    .feedback {
-      font-size: 12.5px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
-      line-height: 1.4;
-    }
-
-    .feedback.ok { display: block; background: rgba(52, 211, 153, 0.14); border: 1px solid var(--ok); color: #a7f3d0; }
-    .feedback.warn { display: block; background: rgba(255, 176, 32, 0.14); border: 1px solid var(--amber); color: #fde68a; }
-    .feedback.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fecaca; }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .queue-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 310px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--ok);
-      border-radius: 10px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .item.pending {
-      border-left-color: var(--amber);
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
-      background: rgba(56, 189, 248, 0.16);
+    button:hover { border-color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0ea5e9; border-color: #0ea5e9; color: #041320; }
+    button.primary:hover { background: var(--cyan); }
+    button.ok { background: rgba(52, 211, 153, 0.16); border-color: var(--green); color: #a7f3d0; }
+    button.ok:hover { background: rgba(52, 211, 153, 0.28); }
+    button.warn { background: rgba(255, 176, 32, 0.16); border-color: var(--amber); color: #fde68a; }
+    button.warn:hover { background: rgba(255, 176, 32, 0.28); }
+    button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fecaca; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.28); }
+    button.recording { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); color: #fecaca; }
+    button.small { padding: 6px 10px; font-size: 11.5px; }
+    button.tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
       color: #bae6fd;
     }
 
-    .badge.pending { background: rgba(255, 176, 32, 0.18); color: #fde68a; }
-    .badge.synced { background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
+    .layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.35fr;
+      gap: 14px;
+      align-items: start;
+    }
 
-    .item-meta { font-size: 11px; color: var(--muted); }
-    .item-text { font-size: 13.5px; line-height: 1.42; word-break: break-word; }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
 
-    .item-btns { display: flex; gap: 6px; justify-content: flex-end; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-    .empty {
+    .card h2 {
       font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
       color: var(--muted);
-      line-height: 1.45;
-      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea { min-height: 118px; resize: vertical; line-height: 1.45; }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
     }
 
     .hint {
       font-size: 11.5px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
-    .url-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .url-row input {
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 11.5px;
-    }
-
-    .log-box {
-      background: #080c13;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 11px;
-      line-height: 1.45;
-      color: #c5d1e8;
-      max-height: 145px;
-      overflow-y: auto;
-    }
-
-    .log-line {
-      padding: 3px 0;
-      border-bottom: 1px solid rgba(42, 54, 77, 0.45);
+    .feedback {
+      font-size: 12px;
+      color: var(--green);
+      min-height: 17px;
       word-break: break-word;
     }
 
-    .log-line:last-child { border-bottom: none; }
-    .log-time { color: var(--amber); margin-right: 5px; }
+    .feedback.err { color: #fca5a5; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .search-input {
+      max-width: 240px;
+      padding: 6px 10px !important;
+      font-size: 12px !important;
+    }
+
+    .captures-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 580px;
+      overflow-y: auto;
+    }
+
+    .capture-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .capture-item.idea { border-left-color: var(--purple); }
+    .capture-item.task { border-left-color: var(--green); }
+    .capture-item.command { border-left-color: var(--amber); }
+
+    .capture-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .capture-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .capture-id {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+    }
+
+    .capture-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge.note { background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+    .badge.idea { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .badge.task { background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
+    .badge.command { background: rgba(255, 176, 32, 0.2); color: #fde68a; }
+    .badge.local { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
+
+    .capture-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .capture-body {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #e2e8f8;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .capture-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 14px 4px;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
-  <div class="phone-shell">
-    <header>
-      <div class="brand">
-        <a href="../index.html" style="text-decoration:none;background:#18213d;color:#e8eefc;border:1px solid #28355c;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-right:8px;">← Portal</a>
-        <h1>A.L.F.R.E.D. Quick Capture</h1>
-        <p>Mini-PWA Offline-First • iOS Shortcuts</p>
+  <header>
+    <div class="header-left">
+      <a class="back-link" href="../index.html">← Portal</a>
+      <a class="back-link" href="../3-tv-hud/">TV HUD</a>
+      <a class="back-link" href="../5-orchestrator/">Orchestrator</a>
+      <div>
+        <h1>A.L.F.R.E.D. — Quick Capture</h1>
+        <p id="saveNote">Conectat cu baza de date locala alfred.db (cu fallback in browser)</p>
       </div>
-      <button id="netBtn" type="button" class="net-pill" title="Apasa ca sa simulezi lipsa internetului">
-        <span id="netDot" class="dot"></span>
-        <span id="netText">ONLINE</span>
-      </button>
-    </header>
+    </div>
+    <div class="header-actions">
+      <button id="exportBtn" type="button">Exporta JSON</button>
+    </div>
+  </header>
 
-    <section class="stats">
-      <div class="stat">
-        <div class="stat-label">In coada</div>
-        <div id="statPending" class="stat-val pending">0</div>
+  <main>
+    <section class="backend-bar">
+      <div class="backend-status-wrap">
+        <span id="backendDot" class="status-dot"></span>
+        <strong id="backendText">Verific serverul local http://127.0.0.1:8000...</strong>
+        <span id="apiRouteBadge" class="route-pill" style="display:none;"></span>
+        <button id="pingBtn" type="button" class="small">Reconecteaza</button>
       </div>
-      <div class="stat">
-        <div class="stat-label">Sincronizate</div>
-        <div id="statSynced" class="stat-val synced">0</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Total salvate</div>
-        <div id="statTotal" class="stat-val total">0</div>
+      <div class="backend-controls">
+        <button id="importLocalBtn" type="button" class="warn small" style="display:none;">Importa din browser</button>
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Capturare rapida</h2>
-        <span id="storageNote" class="item-meta">Salvare locala activa</span>
-      </div>
+    <div class="layout">
+      <section class="card">
+        <h2>
+          <span>1. Captura noua</span>
+          <span id="captureCountBadge">0 salvate in DB</span>
+        </h2>
 
-      <div class="row">
-        <select id="langSelect" title="Limba dictarii">
-          <option value="ro">Romana (RO)</option>
-          <option value="en">Engleza (EN)</option>
-        </select>
-        <select id="typeSelect" title="Categoria notei">
-          <option value="nota">Nota rapida</option>
-          <option value="task">Task / De facut</option>
-          <option value="memorie">Memorie noua</option>
-          <option value="idee">Idee proiect</option>
-          <option value="comanda">Comanda vocala</option>
-        </select>
-      </div>
+        <div class="field">
+          <label for="captureTypeSelect">Tip inregistrare</label>
+          <select id="captureTypeSelect">
+            <option value="note">Nota</option>
+            <option value="idea">Idee</option>
+            <option value="task">Task</option>
+            <option value="command">Comanda (poate trimite Gate in TV HUD)</option>
+          </select>
+        </div>
 
-      <button id="micBtn" type="button" class="mic-btn">Dicteaza vocal (Chrome / Edge)</button>
+        <div class="field">
+          <label for="captureTitleInput">Titlu scurt (optional)</label>
+          <input id="captureTitleInput" type="text" placeholder="Ex: Idei pentru interfata vocala" />
+        </div>
 
-      <textarea id="noteInput" placeholder="Scrie sau dicteaza o nota rapida pentru A.L.F.R.E.D..."></textarea>
+        <div class="field">
+          <label for="captureTextInput">Continut</label>
+          <textarea id="captureTextInput" placeholder="Scrie o nota, o idee, un task sau o comanda... (Ctrl + Enter pentru salvare rapida)"></textarea>
+        </div>
 
-      <button id="saveBtn" type="button" class="primary">Trimite catre A.L.F.R.E.D.</button>
+        <label class="check-label">
+          <input id="sendGateCheck" type="checkbox" checked />
+          <span>Pentru tipul „Comanda”, trimite automat si in Approval Gate (TV HUD)</span>
+        </label>
 
-      <div id="feedbackBox" class="feedback"></div>
-    </section>
+        <div class="controls-row">
+          <button id="saveCaptureBtn" type="button" class="primary">Salveaza in alfred.db</button>
+          <button id="dictateBtn" type="button" class="ok">Dicteaza (RO)</button>
+        </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Coada si istoric</h2>
-        <span id="queueCount" class="item-meta">0 note</span>
-      </div>
+        <div id="feedback" class="feedback"></div>
+        <div class="hint">Sfat: apasa <strong>Ctrl + Enter</strong> in casuta de text ca sa salvezi instant.</div>
+      </section>
 
-      <div class="actions-row">
-        <button id="syncNowBtn" type="button" class="small">Sincronizeaza acum</button>
-        <button id="exportBtn" type="button" class="small">Exporta JSON</button>
-        <button id="clearSyncedBtn" type="button" class="small">Curata trimise</button>
-        <button id="clearAllBtn" type="button" class="small danger">Sterge tot</button>
-      </div>
+      <section class="card">
+        <h2>
+          <span>2. Inregistrari salvate</span>
+          <span id="listCount">0 afisate</span>
+        </h2>
 
-      <div id="queueList" class="queue-list"></div>
-    </section>
+        <div class="toolbar">
+          <div class="filter-row">
+            <button type="button" class="small tab active" data-filter="all">Toate</button>
+            <button type="button" class="small tab" data-filter="note">Note</button>
+            <button type="button" class="small tab" data-filter="idea">Idei</button>
+            <button type="button" class="small tab" data-filter="task">Task-uri</button>
+            <button type="button" class="small tab" data-filter="command">Comenzi</button>
+          </div>
+          <input id="searchInput" class="search-input" type="text" placeholder="Cauta..." />
+        </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Exemplu link pentru iOS Shortcuts</h2>
-      </div>
-      <p class="hint">Pe iPhone, un Shortcut poate deschide direct pagina cu parametri in link (cand o gazduiesti pe localhost sau GitHub Pages) si completeaza nota automat:</p>
-      <div class="url-row">
-        <input id="shortcutUrlInput" type="text" readonly />
-        <button id="copyShortcutBtn" type="button" class="small">Copiaza</button>
-      </div>
-      <button id="testUrlBtn" type="button" class="small">Testeaza precompletarea din link</button>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2>Jurnal Bridge API (simulat)</h2>
-      </div>
-      <div id="logBox" class="log-box"></div>
-    </section>
-  </div>
+        <div id="capturesList" class="captures-list">
+          <div class="empty">Se incarca inregistrarile...</div>
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script>
-    const STORAGE_KEY = "alfred_quick_capture_queue_v1";
+    const BACKEND_URL = "http://127.0.0.1:8000";
+    const LOCAL_KEY = "alfred_quick_capture_v1";
 
-    const TYPE_LABELS = {
-      nota: "NOTA",
-      task: "TASK",
-      memorie: "MEMORIE",
-      idee: "IDEE",
-      comanda: "COMANDA"
+    const saveNote = document.getElementById("saveNote");
+    const exportBtn = document.getElementById("exportBtn");
+    const backendDot = document.getElementById("backendDot");
+    const backendText = document.getElementById("backendText");
+    const apiRouteBadge = document.getElementById("apiRouteBadge");
+    const pingBtn = document.getElementById("pingBtn");
+    const importLocalBtn = document.getElementById("importLocalBtn");
+    const captureCountBadge = document.getElementById("captureCountBadge");
+    const captureTypeSelect = document.getElementById("captureTypeSelect");
+    const captureTitleInput = document.getElementById("captureTitleInput");
+    const captureTextInput = document.getElementById("captureTextInput");
+    const sendGateCheck = document.getElementById("sendGateCheck");
+    const saveCaptureBtn = document.getElementById("saveCaptureBtn");
+    const dictateBtn = document.getElementById("dictateBtn");
+    const feedback = document.getElementById("feedback");
+    const searchInput = document.getElementById("searchInput");
+    const capturesList = document.getElementById("capturesList");
+    const listCount = document.getElementById("listCount");
+
+    let backendOnline = false;
+    let isBusy = false;
+    let currentFilter = "all";
+    let allItems = [];
+    let recognition = null;
+    let isRecording = false;
+
+    const apiConfig = {
+      listPath: "/api/captures",
+      createPath: "/api/captures",
+      deletePathTemplate: null,
+      schemaName: "CaptureIn",
+      properties: null,
+      required: [],
+      discovered: false
     };
 
-    const netBtn = document.getElementById("netBtn");
-    const netText = document.getElementById("netText");
-    const statPending = document.getElementById("statPending");
-    const statSynced = document.getElementById("statSynced");
-    const statTotal = document.getElementById("statTotal");
-    const storageNote = document.getElementById("storageNote");
-    const langSelect = document.getElementById("langSelect");
-    const typeSelect = document.getElementById("typeSelect");
-    const micBtn = document.getElementById("micBtn");
-    const noteInput = document.getElementById("noteInput");
-    const saveBtn = document.getElementById("saveBtn");
-    const feedbackBox = document.getElementById("feedbackBox");
-    const queueCount = document.getElementById("queueCount");
-    const syncNowBtn = document.getElementById("syncNowBtn");
-    const exportBtn = document.getElementById("exportBtn");
-    const clearSyncedBtn = document.getElementById("clearSyncedBtn");
-    const clearAllBtn = document.getElementById("clearAllBtn");
-    const queueList = document.getElementById("queueList");
-    const shortcutUrlInput = document.getElementById("shortcutUrlInput");
-    const copyShortcutBtn = document.getElementById("copyShortcutBtn");
-    const testUrlBtn = document.getElementById("testUrlBtn");
-    const logBox = document.getElementById("logBox");
+    function showFeedback(msg, isErr) {
+      feedback.textContent = msg;
+      feedback.className = "feedback" + (isErr ? " err" : "");
+      setTimeout(function() {
+        if (feedback.textContent === msg) feedback.textContent = "";
+      }, 5000);
+    }
 
-    let queue = [];
-    let simOffline = false;
-    let isSyncing = false;
-    let recognition = null;
-    let isListening = false;
-    let feedbackTimer = null;
-    let broadcastCh = null;
+    function formatIso(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("ro-RO");
+    }
 
-    if (typeof BroadcastChannel !== "undefined") {
+    function resolveSchemaRef(spec, schema) {
+      if (!schema || typeof schema !== "object") return null;
+      if (schema.$ref && typeof schema.$ref === "string") {
+        const name = schema.$ref.split("/").pop();
+        return (spec.components && spec.components.schemas && spec.components.schemas[name]) || null;
+      }
+      if (Array.isArray(schema.anyOf)) {
+        for (let i = 0; i < schema.anyOf.length; i++) {
+          const resolved = resolveSchemaRef(spec, schema.anyOf[i]);
+          if (resolved && resolved.properties) return resolved;
+        }
+      }
+      return schema;
+    }
+
+    function getPropEnum(prop) {
+      if (!prop || typeof prop !== "object") return null;
+      if (Array.isArray(prop.enum) && prop.enum.length > 0) return prop.enum;
+      if (Array.isArray(prop.anyOf)) {
+        for (let i = 0; i < prop.anyOf.length; i++) {
+          if (prop.anyOf[i] && Array.isArray(prop.anyOf[i].enum) && prop.anyOf[i].enum.length > 0) {
+            return prop.anyOf[i].enum;
+          }
+        }
+      }
+      return null;
+    }
+
+    async function discoverCaptureApi() {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 3500);
       try {
-        broadcastCh = new BroadcastChannel("alfred_tv_hud_sync");
+        const resp = await fetch(BACKEND_URL + "/openapi.json", { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return false;
+        const spec = await resp.json();
+        const paths = spec && spec.paths ? spec.paths : {};
+        const pathKeys = Object.keys(paths);
+
+        let foundPost = null;
+        let foundGet = null;
+        let foundDelete = null;
+
+        for (let i = 0; i < pathKeys.length; i++) {
+          const p = pathKeys[i];
+          const ops = paths[p] || {};
+          const low = p.toLowerCase();
+
+          if (ops.post && p.indexOf("{") === -1) {
+            const reqSchema = ops.post.requestBody && ops.post.requestBody.content && ops.post.requestBody.content["application/json"] && ops.post.requestBody.content["application/json"].schema;
+            const refStr = reqSchema && reqSchema.$ref ? reqSchema.$ref.toLowerCase() : "";
+            if (refStr.indexOf("capture") !== -1 || low.indexOf("capture") !== -1) {
+              foundPost = {
+                path: p,
+                schema: resolveSchemaRef(spec, reqSchema),
+                refName: reqSchema && reqSchema.$ref ? reqSchema.$ref.split("/").pop() : "CaptureIn"
+              };
+            }
+          }
+          if (ops.get && p.indexOf("{") === -1 && low.indexOf("capture") !== -1) {
+            foundGet = p;
+          }
+          if (ops.delete && p.indexOf("{") !== -1 && low.indexOf("capture") !== -1) {
+            foundDelete = p;
+          }
+        }
+
+        if (foundPost) {
+          apiConfig.createPath = foundPost.path;
+          apiConfig.listPath = foundGet || foundPost.path;
+          apiConfig.deletePathTemplate = foundDelete;
+          if (foundPost.schema && foundPost.schema.properties) {
+            apiConfig.properties = foundPost.schema.properties;
+            apiConfig.required = Array.isArray(foundPost.schema.required) ? foundPost.schema.required : [];
+          }
+          apiConfig.schemaName = foundPost.refName || "CaptureIn";
+          apiConfig.discovered = true;
+          return true;
+        }
+        if (foundGet) {
+          apiConfig.listPath = foundGet;
+          apiConfig.deletePathTemplate = foundDelete;
+          return true;
+        }
       } catch (e) {
-        broadcastCh = null;
+        clearTimeout(timer);
       }
+      return false;
     }
 
-    function pad2(n) {
-      return n < 10 ? "0" + n : String(n);
-    }
-
-    function nowStamp() {
-      const d = new Date();
-      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-    }
-
-    function isOnline() {
-      const browserOnline = typeof navigator.onLine === "boolean" ? navigator.onLine : true;
-      return !simOffline && browserOnline;
-    }
-
-    function showFeedback(msg, kind) {
-      feedbackBox.textContent = msg;
-      feedbackBox.className = "feedback " + (kind || "ok");
-      if (feedbackTimer) clearTimeout(feedbackTimer);
-      feedbackTimer = setTimeout(function() {
-        feedbackBox.className = "feedback";
-      }, 4200);
-    }
-
-    function addLog(msg) {
-      const line = document.createElement("div");
-      line.className = "log-line";
-
-      const ts = document.createElement("span");
-      ts.className = "log-time";
-      ts.textContent = "[" + nowStamp() + "]";
-      line.appendChild(ts);
-
-      const text = document.createElement("span");
-      text.textContent = msg;
-      line.appendChild(text);
-
-      logBox.insertBefore(line, logBox.firstChild);
-      while (logBox.children.length > 25) {
-        logBox.removeChild(logBox.lastChild);
+    function buildPayload(title, text, selectedKind, sendGate) {
+      const props = apiConfig.properties;
+      if (!props || typeof props !== "object") {
+        const fallback = { text: text, kind: selectedKind, source: "quick_capture" };
+        if (title) fallback.title = title;
+        return fallback;
       }
+
+      const payload = {};
+      const reqList = Array.isArray(apiConfig.required) ? apiConfig.required : [];
+      const reqSet = new Set(reqList);
+      const keys = Object.keys(props);
+
+      const textKeys = ["text", "content", "body", "note", "message", "raw_text", "input", "description"];
+      const kindKeys = ["kind", "type", "capture_type", "category", "mode"];
+      const titleKeys = ["title", "name", "summary", "subject"];
+      const sourceKeys = ["source", "origin"];
+      const gateKeys = ["create_gate", "send_to_gate", "require_gate", "is_command", "needs_gate"];
+
+      let textFilled = false;
+      for (let i = 0; i < textKeys.length; i++) {
+        const k = textKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = text;
+          textFilled = true;
+          break;
+        }
+      }
+
+      for (let i = 0; i < kindKeys.length; i++) {
+        const k = kindKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          const allowed = getPropEnum(props[k]);
+          if (allowed) {
+            const lowerMap = allowed.map(function(v) { return String(v).toLowerCase(); });
+            const exactIdx = lowerMap.indexOf(selectedKind.toLowerCase());
+            if (exactIdx !== -1) {
+              payload[k] = allowed[exactIdx];
+            } else if (selectedKind === "command") {
+              const cmdIdx = lowerMap.findIndex(function(v) { return v.indexOf("cmd") !== -1 || v.indexOf("com") !== -1 || v.indexOf("action") !== -1; });
+              payload[k] = cmdIdx !== -1 ? allowed[cmdIdx] : allowed[0];
+            } else {
+              const noteIdx = lowerMap.findIndex(function(v) { return v.indexOf("note") !== -1 || v.indexOf("memo") !== -1 || v.indexOf("text") !== -1; });
+              payload[k] = noteIdx !== -1 ? allowed[noteIdx] : allowed[0];
+            }
+          } else {
+            payload[k] = selectedKind;
+          }
+          break;
+        }
+      }
+
+      for (let i = 0; i < titleKeys.length; i++) {
+        const k = titleKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          if (title || reqSet.has(k) || !textFilled) {
+            payload[k] = title || text.slice(0, 60);
+          }
+          break;
+        }
+      }
+
+      for (let i = 0; i < sourceKeys.length; i++) {
+        const k = sourceKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = "quick_capture";
+          break;
+        }
+      }
+
+      for (let i = 0; i < gateKeys.length; i++) {
+        const k = gateKeys[i];
+        if (keys.indexOf(k) !== -1) {
+          payload[k] = selectedKind === "command" && sendGate;
+          break;
+        }
+      }
+
+      for (let i = 0; i < reqList.length; i++) {
+        const k = reqList[i];
+        if (Object.prototype.hasOwnProperty.call(payload, k)) continue;
+        const prop = props[k] || {};
+        const allowed = getPropEnum(prop);
+        const t = prop.type || (Array.isArray(prop.anyOf) && prop.anyOf[0] ? prop.anyOf[0].type : "");
+        if (allowed) {
+          payload[k] = allowed[0];
+        } else if (t === "boolean") {
+          payload[k] = false;
+        } else if (t === "integer" || t === "number") {
+          payload[k] = 0;
+        } else if (t === "array") {
+          payload[k] = [];
+        } else {
+          payload[k] = textFilled ? "quick_capture" : text;
+        }
+      }
+
+      if (Object.keys(payload).length === 0) {
+        payload.text = text;
+      }
+      return payload;
     }
 
-    function loadQueue() {
+    function normalizeItem(raw, isLocal, idx) {
+      const text = String(raw.text || raw.content || raw.body || raw.note || raw.message || raw.raw_text || raw.description || raw.title || "");
+      const title = String(raw.title || raw.name || "");
+      const kindRaw = String(raw.kind || raw.type || raw.capture_type || raw.category || "note").toLowerCase();
+      let kind = "note";
+      if (kindRaw.indexOf("cmd") !== -1 || kindRaw.indexOf("com") !== -1) kind = "command";
+      else if (kindRaw.indexOf("idea") !== -1 || kindRaw.indexOf("idee") !== -1) kind = "idea";
+      else if (kindRaw.indexOf("task") !== -1 || kindRaw.indexOf("todo") !== -1) kind = "task";
+      return {
+        id: raw.id !== undefined && raw.id !== null ? raw.id : ("local_" + idx),
+        title: title && title !== text ? title : "",
+        text: text,
+        kind: kind,
+        kindLabel: raw.kind || raw.type || raw.capture_type || raw.category || kind,
+        created_at: raw.created_at || raw.timestamp || raw.date || "",
+        _localOnly: Boolean(isLocal)
+      };
+    }
+
+    function readLocalItems() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(LOCAL_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        return parsed.filter(function(item) {
-          return item && typeof item.text === "string" && typeof item.id === "string";
-        });
-      } catch (e) {
-        storageNote.textContent = "Memorie temporara (localStorage blocat)";
-        return [];
-      }
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.items)) return parsed.items;
+        if (parsed && Array.isArray(parsed.captures)) return parsed.captures;
+        if (parsed && Array.isArray(parsed.entries)) return parsed.entries;
+      } catch (e) {}
+      return [];
     }
 
-    function saveQueue() {
+    function writeLocalItems(items) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(queue));
-      } catch (e) {
-        storageNote.textContent = "Memorie temporara (localStorage blocat)";
-      }
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({
+          items: items.slice(0, 100),
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
     }
 
-    function updateNetworkUI() {
-      const online = isOnline();
-      if (online) {
-        netBtn.className = "net-pill";
-        netText.textContent = "ONLINE";
-        saveBtn.textContent = "Trimite catre A.L.F.R.E.D.";
-        saveBtn.className = "primary";
+    function updateImportButton() {
+      const localItems = readLocalItems();
+      if (backendOnline && localItems.length > 0) {
+        importLocalBtn.style.display = "inline-block";
+        importLocalBtn.textContent = "Importa din browser (" + localItems.length + ")";
       } else {
-        netBtn.className = "net-pill offline";
-        netText.textContent = simOffline ? "OFFLINE (SIMULAT)" : "OFFLINE";
-        saveBtn.textContent = "Salveaza in coada (Offline)";
-        saveBtn.className = "primary offline-mode";
+        importLocalBtn.style.display = "none";
       }
     }
 
-    function renderQueue() {
-      const pendingItems = queue.filter(function(i) { return i.status === "pending"; });
-      const syncedItems = queue.filter(function(i) { return i.status === "synced"; });
+    function kindDisplay(kind) {
+      if (kind === "idea") return "Idee";
+      if (kind === "task") return "Task";
+      if (kind === "command") return "Comanda";
+      return "Nota";
+    }
 
-      statPending.textContent = String(pendingItems.length);
-      statSynced.textContent = String(syncedItems.length);
-      statTotal.textContent = String(queue.length);
-      queueCount.textContent = queue.length + (queue.length === 1 ? " nota" : " note");
+    function renderList() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allItems.filter(function(item) {
+        if (currentFilter !== "all" && item.kind !== currentFilter) return false;
+        if (q) {
+          const hay = (item.title + " " + item.text).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
 
-      syncNowBtn.disabled = pendingItems.length === 0 || !isOnline() || isSyncing;
-      clearSyncedBtn.disabled = syncedItems.length === 0;
-      clearAllBtn.disabled = queue.length === 0;
-      exportBtn.disabled = queue.length === 0;
+      listCount.textContent = filtered.length + (filtered.length === 1 ? " afisata" : " afisate");
+      capturesList.innerHTML = "";
 
-      queueList.innerHTML = "";
-
-      if (queue.length === 0) {
+      if (filtered.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "Nicio nota salvata inca. Incearca sa opresti semnalul apasand pe butonul ONLINE de sus, scrie 2 note si apoi revino pe ONLINE.";
-        queueList.appendChild(empty);
+        empty.textContent = "Nicio inregistrare de afisat. Scrie ceva in stanga si apasa \"Salveaza in alfred.db\".";
+        capturesList.appendChild(empty);
         return;
       }
 
-      const ordered = pendingItems.concat(syncedItems);
-
-      for (let i = 0; i < ordered.length; i++) {
-        const item = ordered[i];
+      filtered.forEach(function(item) {
         const card = document.createElement("div");
-        card.className = item.status === "pending" ? "item pending" : "item";
+        card.className = "capture-item " + item.kind;
 
         const top = document.createElement("div");
-        top.className = "item-top";
+        top.className = "capture-top";
 
         const badges = document.createElement("div");
-        badges.className = "badges";
+        badges.className = "capture-badges";
 
-        const typeBadge = document.createElement("span");
-        typeBadge.className = "badge";
-        typeBadge.textContent = TYPE_LABELS[item.type] || "NOTA";
-        badges.appendChild(typeBadge);
+        const idTag = document.createElement("span");
+        idTag.className = "capture-id";
+        idTag.textContent = item._localOnly ? "LOCAL" : ("#" + String(item.id));
+        badges.appendChild(idTag);
 
-        const stBadge = document.createElement("span");
-        stBadge.className = item.status === "pending" ? "badge pending" : "badge synced";
-        stBadge.textContent = item.status === "pending" ? "IN COADA OFFLINE" : "SINCRONIZAT";
-        badges.appendChild(stBadge);
+        const kBadge = document.createElement("span");
+        kBadge.className = "badge " + item.kind;
+        kBadge.textContent = kindDisplay(item.kind);
+        badges.appendChild(kBadge);
+
+        if (item._localOnly) {
+          const lBadge = document.createElement("span");
+          lBadge.className = "badge local";
+          lBadge.textContent = "nesincronizat";
+          badges.appendChild(lBadge);
+        }
 
         top.appendChild(badges);
 
-        const meta = document.createElement("span");
-        meta.className = "item-meta";
-        meta.textContent = (item.lang || "ro").toUpperCase() + " • " + (item.time || "");
-        top.appendChild(meta);
+        const tSpan = document.createElement("span");
+        tSpan.className = "capture-time";
+        tSpan.textContent = formatIso(item.created_at);
+        top.appendChild(tSpan);
 
         card.appendChild(top);
 
-        const textEl = document.createElement("div");
-        textEl.className = "item-text";
-        textEl.textContent = item.text;
-        card.appendChild(textEl);
-
-        const btns = document.createElement("div");
-        btns.className = "item-btns";
-
-        if (item.status === "pending") {
-          const sendOne = document.createElement("button");
-          sendOne.type = "button";
-          sendOne.className = "small";
-          sendOne.disabled = !isOnline() || isSyncing;
-          sendOne.textContent = "Trimite acum";
-          sendOne.addEventListener("click", function() {
-            syncSingleItem(item.id);
-          });
-          btns.appendChild(sendOne);
+        if (item.title) {
+          const titleEl = document.createElement("div");
+          titleEl.className = "capture-title";
+          titleEl.textContent = item.title;
+          card.appendChild(titleEl);
         }
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "small danger";
-        delBtn.textContent = "Sterge";
-        delBtn.addEventListener("click", function() {
-          queue = queue.filter(function(x) { return x.id !== item.id; });
-          saveQueue();
-          renderQueue();
-        });
-        btns.appendChild(delBtn);
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "capture-body";
+        bodyEl.textContent = item.text;
+        card.appendChild(bodyEl);
 
-        card.appendChild(btns);
-        queueList.appendChild(card);
-      }
-    }
+        const actions = document.createElement("div");
+        actions.className = "capture-actions";
 
-    function sendToBridgeSimulated(item) {
-      return new Promise(function(resolve) {
-        setTimeout(function() {
-          item.status = "synced";
-          item.syncedAt = new Date().toISOString();
-          saveQueue();
-          addLog("POST /api/capture [200 OK] -> " + (TYPE_LABELS[item.type] || "NOTA") + ": " + item.text.slice(0, 48));
-          if (broadcastCh) {
-            try {
-              broadcastCh.postMessage({
-                message: { text: "Quick Capture (" + (TYPE_LABELS[item.type] || "NOTA") + "): " + item.text }
-              });
-            } catch (e) {}
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "small";
+        copyBtn.textContent = "Copiaza";
+        copyBtn.addEventListener("click", async function() {
+          try {
+            await navigator.clipboard.writeText(item.text);
+            showFeedback("Text copiat.");
+          } catch (e) {
+            showFeedback("Nu am putut copia automat.", true);
           }
-          resolve();
-        }, 320);
+        });
+        actions.appendChild(copyBtn);
+
+        if (backendOnline) {
+          const gateBtn = document.createElement("button");
+          gateBtn.type = "button";
+          gateBtn.className = "warn small";
+          gateBtn.textContent = "Trimite in TV HUD";
+          gateBtn.disabled = isBusy;
+          gateBtn.addEventListener("click", function() {
+            sendItemToGate(item);
+          });
+          actions.appendChild(gateBtn);
+        }
+
+        if (item._localOnly || (backendOnline && apiConfig.deletePathTemplate)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger small";
+          delBtn.textContent = "Sterge";
+          delBtn.disabled = isBusy;
+          delBtn.addEventListener("click", function() {
+            deleteItem(item);
+          });
+          actions.appendChild(delBtn);
+        }
+
+        card.appendChild(actions);
+        capturesList.appendChild(card);
       });
     }
 
-    async function syncSingleItem(id) {
-      if (!isOnline() || isSyncing) return;
-      const item = queue.find(function(x) { return x.id === id && x.status === "pending"; });
-      if (!item) return;
-      isSyncing = true;
-      renderQueue();
-      await sendToBridgeSimulated(item);
-      isSyncing = false;
-      renderQueue();
-      showFeedback("Nota a fost sincronizata catre Bridge API (simulat).", "ok");
-    }
-
-    async function syncAllPending() {
-      if (!isOnline() || isSyncing) return;
-      const pending = queue.filter(function(x) { return x.status === "pending"; });
-      if (pending.length === 0) return;
-      isSyncing = true;
-      renderQueue();
-      addLog("Sincronizare coada pornita (" + pending.length + " note)...");
-
-      for (let i = 0; i < pending.length; i++) {
-        if (!isOnline()) {
-          addLog("Sincronizare intrerupta: conexiune offline.");
-          break;
+    async function refreshData() {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 3500);
+      try {
+        if (!apiConfig.discovered) {
+          await discoverCaptureApi();
         }
-        await sendToBridgeSimulated(pending[i]);
-        renderQueue();
-      }
+        const [dashResp, listResp] = await Promise.all([
+          fetch(BACKEND_URL + "/api/dashboard", { signal: controller.signal }),
+          fetch(BACKEND_URL + apiConfig.listPath, { signal: controller.signal })
+        ]);
+        clearTimeout(timer);
+        if (!dashResp.ok) throw new Error("HTTP " + dashResp.status);
+        const dash = await dashResp.json();
 
-      isSyncing = false;
-      renderQueue();
-      const left = queue.filter(function(x) { return x.status === "pending"; }).length;
-      if (left === 0) {
-        showFeedback("Toate notele din coada au fost sincronizate!", "ok");
-      } else {
-        showFeedback("Au ramas " + left + " note in coada offline.", "warn");
-      }
-    }
+        backendOnline = true;
+        backendDot.className = "status-dot online";
+        backendText.textContent = "Backend ONLINE • sincronizat cu alfred.db";
+        apiRouteBadge.style.display = "inline-block";
+        apiRouteBadge.textContent = "POST " + apiConfig.createPath;
+        saveNote.textContent = "Ultima sincronizare: " + new Date().toLocaleTimeString("ro-RO", { hour12: false });
 
-    function captureNote(rawText, type, lang, source) {
-      const cleaned = String(rawText || "").trim();
-      if (!cleaned) {
-        showFeedback("Scrie sau dicteaza mai intai o nota.", "err");
-        return;
-      }
+        const dbTotal = dash.quick_capture && typeof dash.quick_capture.total === "number" ? dash.quick_capture.total : 0;
+        captureCountBadge.textContent = dbTotal + " salvate in DB";
 
-      const item = {
-        id: "qc_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        text: cleaned,
-        type: TYPE_LABELS[type] ? type : "nota",
-        lang: lang === "en" ? "en" : "ro",
-        source: source || "manual",
-        status: "pending",
-        time: nowStamp(),
-        createdAt: new Date().toISOString(),
-        syncedAt: null
-      };
-
-      queue.unshift(item);
-      saveQueue();
-      renderQueue();
-
-      if (isOnline()) {
-        showFeedback("Trimit catre Bridge API...", "ok");
-        syncSingleItem(item.id);
-      } else {
-        addLog("QUEUED (offline) -> " + (TYPE_LABELS[item.type] || "NOTA") + ": " + item.text.slice(0, 48));
-        showFeedback("Salvat in siguranta in coada locala. Se trimite automat cand revii ONLINE.", "warn");
-      }
-    }
-
-    function toggleNetwork() {
-      simOffline = !simOffline;
-      updateNetworkUI();
-      if (isOnline()) {
-        addLog("Conexiune revenita: ONLINE");
-        const hasPending = queue.some(function(x) { return x.status === "pending"; });
-        if (hasPending) {
-          syncAllPending();
+        if (listResp.ok) {
+          const rawList = await listResp.json();
+          const arr = Array.isArray(rawList)
+            ? rawList
+            : (rawList && Array.isArray(rawList.items) ? rawList.items : (rawList && Array.isArray(rawList.captures) ? rawList.captures : []));
+          allItems = arr.map(function(item, idx) { return normalizeItem(item, false, idx); });
         } else {
-          showFeedback("Esti ONLINE. Notele noi se trimit imediat.", "ok");
+          showFeedback("Endpoint lista nu a raspuns (HTTP " + listResp.status + "): " + apiConfig.listPath, true);
         }
-      } else {
-        addLog("Mod OFFLINE simulat activat.");
-        showFeedback("Simulezi lipsa internetului: notele noi raman in coada locala.", "warn");
+
+        renderList();
+        updateImportButton();
+      } catch (e) {
+        clearTimeout(timer);
+        backendOnline = false;
+        backendDot.className = "status-dot offline";
+        backendText.textContent = "Backend OFFLINE (se salveaza temporar in browser)";
+        apiRouteBadge.style.display = "none";
+        const localRaw = readLocalItems();
+        allItems = localRaw.map(function(item, idx) { return normalizeItem(item, true, idx); });
+        captureCountBadge.textContent = allItems.length + " in browser";
+        renderList();
+        updateImportButton();
       }
-      renderQueue();
     }
 
-    function toggleMic() {
-      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!Rec) {
-        showFeedback("Browserul nu suporta dictare vocala nativa. Foloseste Chrome sau Edge (sau scrie text).", "err");
+    async function saveCapture() {
+      if (isBusy) return;
+      const text = captureTextInput.value.trim();
+      const title = captureTitleInput.value.trim();
+      const selectedKind = captureTypeSelect.value;
+      const sendGate = sendGateCheck.checked;
+
+      if (!text) {
+        showFeedback("Scrie mai intai un text in casuta de continut.", true);
         return;
       }
-      if (isListening && recognition) {
+
+      if (!backendOnline) {
+        const current = readLocalItems();
+        current.unshift({
+          id: "local_" + Date.now(),
+          title: title,
+          text: text,
+          kind: selectedKind,
+          created_at: new Date().toISOString()
+        });
+        writeLocalItems(current);
+        captureTitleInput.value = "";
+        captureTextInput.value = "";
+        allItems = current.map(function(item, idx) { return normalizeItem(item, true, idx); });
+        captureCountBadge.textContent = allItems.length + " in browser";
+        renderList();
+        showFeedback("Server oprit — salvat temporar in browser.");
+        return;
+      }
+
+      isBusy = true;
+      saveCaptureBtn.disabled = true;
+
+      let beforePending = 0;
+      if (selectedKind === "command" && sendGate) {
+        try {
+          const dResp = await fetch(BACKEND_URL + "/api/dashboard");
+          if (dResp.ok) {
+            const dJson = await dResp.json();
+            beforePending = dJson.tv_hud && typeof dJson.tv_hud.pending_gates === "number" ? dJson.tv_hud.pending_gates : 0;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const payload = buildPayload(title, text, selectedKind, sendGate);
+        const resp = await fetch(BACKEND_URL + apiConfig.createPath, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          let errDetail = "HTTP " + resp.status;
+          try {
+            const errJson = await resp.json();
+            if (errJson && errJson.detail) {
+              errDetail += " — " + (typeof errJson.detail === "string" ? errJson.detail : JSON.stringify(errJson.detail));
+            }
+          } catch (e) {}
+          throw new Error(errDetail);
+        }
+        let created = {};
+        try { created = await resp.json(); } catch (e) {}
+
+        let gateMsg = "";
+        const autoGateCreated = Boolean(created && (created.gate_id || created.gate || created.created_gate));
+        if (selectedKind === "command" && sendGate && !autoGateCreated) {
+          let gateIncreased = false;
+          try {
+            const afterResp = await fetch(BACKEND_URL + "/api/dashboard");
+            if (afterResp.ok) {
+              const afterDash = await afterResp.json();
+              const afterPending = afterDash.tv_hud && typeof afterDash.tv_hud.pending_gates === "number" ? afterDash.tv_hud.pending_gates : beforePending;
+              gateIncreased = afterPending > beforePending;
+            }
+          } catch (e) {}
+
+          if (!gateIncreased) {
+            try {
+              const gResp = await fetch(BACKEND_URL + "/api/gates", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  title: title || "Comanda Quick Capture",
+                  description: text,
+                  source: "quick_capture"
+                })
+              });
+              if (gResp.ok) {
+                gateMsg = " + trimisa in Approval Gate (TV HUD)";
+              }
+            } catch (e) {}
+          } else {
+            gateMsg = " + trimisa automat in Approval Gate (TV HUD)";
+          }
+        } else if (autoGateCreated) {
+          gateMsg = " + Approval Gate #" + String(created.gate_id || "nou");
+        }
+
+        captureTitleInput.value = "";
+        captureTextInput.value = "";
+        showFeedback("Salvat in alfred.db" + gateMsg + ".");
+      } catch (e) {
+        showFeedback("Eroare la salvare: " + e.message, true);
+      } finally {
+        isBusy = false;
+        saveCaptureBtn.disabled = false;
+        await refreshData();
+      }
+    }
+
+    async function sendItemToGate(item) {
+      if (isBusy) return;
+      isBusy = true;
+      try {
+        const resp = await fetch(BACKEND_URL + "/api/gates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: item.title || ("Quick Capture: " + kindDisplay(item.kind)),
+            description: item.text,
+            source: "quick_capture"
+          })
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        showFeedback("Trimis in coada Approval Gates din TV HUD.");
+      } catch (e) {
+        showFeedback("Nu am putut crea gate: " + e.message, true);
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    async function deleteItem(item) {
+      if (item._localOnly) {
+        const next = readLocalItems().filter(function(raw, idx) {
+          const id = raw.id !== undefined && raw.id !== null ? raw.id : ("local_" + idx);
+          return String(id) !== String(item.id);
+        });
+        writeLocalItems(next);
+        allItems = next.map(function(raw, idx) { return normalizeItem(raw, true, idx); });
+        renderList();
+        showFeedback("Inregistrare stearsa din browser.");
+        return;
+      }
+
+      if (!apiConfig.deletePathTemplate || isBusy) return;
+      if (!window.confirm("Stergi inregistrarea #" + String(item.id) + " din alfred.db?")) return;
+      isBusy = true;
+      try {
+        const url = BACKEND_URL + apiConfig.deletePathTemplate.replace(/\{[^}]+\}/, encodeURIComponent(String(item.id)));
+        const resp = await fetch(url, { method: "DELETE" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        showFeedback("Inregistrarea #" + String(item.id) + " a fost stearsa.");
+      } catch (e) {
+        showFeedback("Eroare la stergere: " + e.message, true);
+      } finally {
+        isBusy = false;
+        await refreshData();
+      }
+    }
+
+    importLocalBtn.addEventListener("click", async function() {
+      const items = readLocalItems();
+      if (items.length === 0 || isBusy) return;
+      isBusy = true;
+      importLocalBtn.disabled = true;
+      let okCount = 0;
+      for (let i = 0; i < items.length; i++) {
+        const norm = normalizeItem(items[i], true, i);
+        if (!norm.text) continue;
+        try {
+          const payload = buildPayload(norm.title, norm.text, norm.kind, false);
+          const resp = await fetch(BACKEND_URL + apiConfig.createPath, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) okCount++;
+        } catch (e) {}
+      }
+      localStorage.removeItem(LOCAL_KEY);
+      isBusy = false;
+      importLocalBtn.disabled = false;
+      showFeedback("Importate " + okCount + " inregistrari in alfred.db.");
+      await refreshData();
+    });
+
+    dictateBtn.addEventListener("click", function() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showFeedback("Browserul nu suporta dictare vocala (incearca Chrome/Edge).", true);
+        return;
+      }
+      if (isRecording && recognition) {
         recognition.stop();
         return;
       }
-
-      recognition = new Rec();
-      recognition.lang = langSelect.value === "en" ? "en-US" : "ro-RO";
-      recognition.interimResults = true;
+      recognition = new SR();
+      recognition.lang = "ro-RO";
+      recognition.interimResults = false;
       recognition.continuous = false;
 
-      const baseText = noteInput.value.trim();
-
       recognition.onstart = function() {
-        isListening = true;
-        micBtn.textContent = "Ascult... (apasa ca sa opresti)";
-        micBtn.className = "mic-btn listening";
+        isRecording = true;
+        dictateBtn.className = "recording";
+        dictateBtn.textContent = "Opreste dictarea...";
       };
-
       recognition.onresult = function(event) {
-        let spoken = "";
-        for (let i = 0; i < event.results.length; i++) {
-          spoken += event.results[i][0].transcript + " ";
+        const transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
+        if (transcript) {
+          const cur = captureTextInput.value.trim();
+          captureTextInput.value = cur ? (cur + " " + transcript) : transcript;
+          showFeedback("Text dictat adaugat.");
         }
-        const trimmed = spoken.trim();
-        noteInput.value = baseText ? (baseText + " " + trimmed) : trimmed;
       };
-
       recognition.onerror = function(event) {
-        showFeedback("Eroare microfon: " + event.error, "err");
+        showFeedback("Eroare microfon/dictare: " + (event.error || "necunoscuta"), true);
       };
-
       recognition.onend = function() {
-        isListening = false;
-        micBtn.textContent = "Dicteaza vocal (Chrome / Edge)";
-        micBtn.className = "mic-btn";
+        isRecording = false;
+        dictateBtn.className = "ok";
+        dictateBtn.textContent = "Dicteaza (RO)";
       };
+      recognition.start();
+    });
 
-      try {
-        recognition.start();
-      } catch (e) {
-        showFeedback("Nu am putut porni microfonul.", "err");
+    saveCaptureBtn.addEventListener("click", saveCapture);
+
+    captureTextInput.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        saveCapture();
       }
-    }
+    });
 
-    function buildShortcutExample() {
-      const base = window.location.href.split("?")[0];
-      return base + "?text=Cumpara+cafea+si+verifica+agenda&type=task&lang=ro";
-    }
-
-    function copyString(str) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(str).then(function() {
-          showFeedback("Linkul de test a fost copiat!", "ok");
-        }).catch(function() {
-          fallbackCopy(str);
+    document.querySelectorAll(".tab").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        document.querySelectorAll(".tab").forEach(function(b) {
+          b.classList.toggle("active", b === btn);
         });
-      } else {
-        fallbackCopy(str);
-      }
-    }
-
-    function fallbackCopy(str) {
-      try {
-        shortcutUrlInput.select();
-        document.execCommand("copy");
-        showFeedback("Linkul de test a fost copiat!", "ok");
-      } catch (e) {
-        showFeedback("Selecteaza textul manual si apasa Ctrl+C.", "warn");
-      }
-    }
-
-    function applyUrlParams() {
-      const params = new URLSearchParams(window.location.search);
-      const paramText = params.get("text") || params.get("note");
-      const paramType = params.get("type");
-      const paramLang = params.get("lang");
-      const autoSave = params.get("save");
-
-      if (paramLang === "en" || paramLang === "ro") {
-        langSelect.value = paramLang;
-      }
-      if (paramType && TYPE_LABELS[paramType]) {
-        typeSelect.value = paramType;
-      }
-      if (paramText) {
-        noteInput.value = paramText;
-        addLog("Parametru preluat din URL (Shortcut): " + paramText.slice(0, 48));
-        if (autoSave === "1") {
-          captureNote(paramText, typeSelect.value, langSelect.value, "ios-shortcut");
-          noteInput.value = "";
-        } else {
-          showFeedback("Nota a fost precompletata din link (mod iOS Shortcut)!", "ok");
-        }
-        try {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        } catch (e) {}
-      }
-    }
-
-    netBtn.addEventListener("click", toggleNetwork);
-    micBtn.addEventListener("click", toggleMic);
-
-    saveBtn.addEventListener("click", function() {
-      captureNote(noteInput.value, typeSelect.value, langSelect.value, "manual");
-      if (noteInput.value.trim()) {
-        noteInput.value = "";
-      }
+        renderList();
+      });
     });
 
-    noteInput.addEventListener("keydown", function(evt) {
-      if ((evt.ctrlKey || evt.metaKey) && evt.key === "Enter") {
-        evt.preventDefault();
-        captureNote(noteInput.value, typeSelect.value, langSelect.value, "manual");
-        if (noteInput.value.trim()) {
-          noteInput.value = "";
-        }
-      }
-    });
-
-    syncNowBtn.addEventListener("click", syncAllPending);
+    searchInput.addEventListener("input", renderList);
 
     exportBtn.addEventListener("click", function() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        source: "alfred-quick-capture",
-        items: queue
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), items: allItems }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "alfred-quick-capture.json";
       a.click();
       URL.revokeObjectURL(url);
-      addLog("Export JSON creat: alfred-quick-capture.json (" + queue.length + " note)");
     });
 
-    clearSyncedBtn.addEventListener("click", function() {
-      queue = queue.filter(function(x) { return x.status === "pending"; });
-      saveQueue();
-      renderQueue();
-      showFeedback("Notele deja sincronizate au fost curatate din lista.", "ok");
+    pingBtn.addEventListener("click", function() {
+      apiConfig.discovered = false;
+      refreshData();
     });
 
-    clearAllBtn.addEventListener("click", function() {
-      queue = [];
-      saveQueue();
-      renderQueue();
-      addLog("Coada locala a fost golita complet.");
-    });
-
-    copyShortcutBtn.addEventListener("click", function() {
-      copyString(shortcutUrlInput.value);
-    });
-
-    testUrlBtn.addEventListener("click", function() {
-      typeSelect.value = "task";
-      langSelect.value = "ro";
-      noteInput.value = "Cumpara cafea si verifica agenda";
-      addLog("Simulare lansare iOS Shortcut (?type=task&lang=ro)");
-      showFeedback("Exact asa se precompleteaza nota cand o deschizi dintr-un iOS Shortcut!", "ok");
-    });
-
-    window.addEventListener("online", function() {
-      updateNetworkUI();
-      addLog("Browserul a detectat revenirea internetului.");
-      if (isOnline()) syncAllPending();
-      renderQueue();
-    });
-
-    window.addEventListener("offline", function() {
-      updateNetworkUI();
-      addLog("Browserul a intrat offline.");
-      renderQueue();
-    });
-
-    queue = loadQueue();
-    shortcutUrlInput.value = buildShortcutExample();
-    updateNetworkUI();
-    renderQueue();
-    addLog("Quick Capture gata. Note incarcate din memoria locala: " + queue.length);
-    applyUrlParams();
-    if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js").catch(function() {});
-  });
-}
+    refreshData();
   </script>
 </body>
 </html>
